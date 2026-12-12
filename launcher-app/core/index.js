@@ -174,6 +174,8 @@ async function play(options) {
       javaPath: built.javaPath,
       args: built.jvmArgs.concat([built.mainClass], built.gameArgs),
       cwd: built.cwd,
+      accessToken: selected.accessToken,
+      refreshToken: selected.refreshToken,
       onLog: opts.onLog,
       onExit: (code, signal) => {
         if (code === 0 || code == null) emitStatus(status, 'idle', 'Minecraft closed');

@@ -203,14 +203,21 @@ function buildCommand(context) {
   };
 }
 
+/** Replaces every occurrence of a secret with asterisks. */
+function redactText(text, secrets) {
+  let output = String(text);
+  for (const secret of (secrets || [])) {
+    const value = secret == null ? '' : String(secret);
+    if (value.length < 4) continue;
+    output = output.split(value).join('********');
+  }
+  return output;
+}
+
 /** Args with the session token masked; safe to write to launcher.log. */
 function redactArgs(args, token) {
-  const secret = token && token !== '0' ? String(token) : null;
-  return args.map((arg) => {
-    if (!secret) return arg;
-    if (arg === secret) return '********';
-    return String(arg).split(secret).join('********');
-  });
+  const secrets = token && token !== '0' ? [token] : [];
+  return args.map((arg) => redactText(arg, secrets));
 }
 
 const EVENT_ATTR = /(logger|timestamp|level|thread)="([^"]*)"/g;
@@ -247,18 +254,20 @@ function rotateLog(file) {
   }
 }
 
-function createLogWriter(file, onLog) {
+function createLogWriter(file, onLog, secrets) {
   util.mkdirp(path.dirname(file));
   rotateLog(file);
   const stream = fs.createWriteStream(file, { flags: 'a' });
+  const secretList = (secrets || []).filter((secret) => secret && String(secret) !== '0');
   let pending = '';
   let event = null;
 
   function emit(line) {
     if (!line) return;
-    try { stream.write(`${line}\n`); } catch (_) { /* ignore */ }
+    const safe = redactText(line, secretList);
+    try { stream.write(`${safe}\n`); } catch (_) { /* ignore */ }
     if (typeof onLog === 'function') {
-      try { onLog(line); } catch (_) { /* UI callback must not break the game */ }
+      try { onLog(safe); } catch (_) { /* UI callback must not break the game */ }
     }
   }
 
@@ -310,7 +319,7 @@ async function launchGame(options) {
   util.mkdirp(path.join(gameDir, 'logs'));
   util.mkdirp(path.join(gameDir, 'dragclient'));
 
-  const writer = createLogWriter(p.gameLog, opts.onLog);
+  const writer = createLogWriter(p.gameLog, opts.onLog, [opts.accessToken, opts.refreshToken]);
   const child = spawn(opts.javaPath, opts.args, {
     cwd: gameDir,
     detached: true,
@@ -346,6 +355,7 @@ module.exports = {
   artifactKey,
   substitute,
   expand,
+  redactText,
   redactArgs,
   formatEvent,
   createLogWriter,

@@ -46,12 +46,14 @@ Owns only `launcher-app/core/**` and this file.
 - `NOT_APPROVED` exact contract message on Minecraft 403/401, `NO_OWNERSHIP`
   on 404 profile, `AUTH_DECLINED` on decline/cancel.
 - Tokens never logged, never returned to callers (`play` reads them internally
-  by `accountId`). Launch command is redacted before logging.
+  by `accountId`). The launch command is redacted before logging, and the
+  game's own output (which prints `Session ID is token:<token>:<uuid>`) is
+  scrubbed before it reaches `launcher.log` or `onLog`.
 - CLI uses `devPlaintextCrypto` and warns every run; Electron must inject
   `safeStorage` (convert the Buffer to a base64 string before injecting).
-- Unit tests: 18/18 pass with mocked HTTP; covers full auth chain, pending,
+- Unit tests: 19/19 pass with mocked HTTP; covers full auth chain, pending,
   declined, cancel, not approved, no ownership, refresh, offline UUID,
-  encrypted store, launch arg builder.
+  encrypted store, launch arg builder and log-token redaction.
 
 ### Checkpoint 4 — robustness/docs: DONE
 - Retries with exponential backoff, resume-safe downloads, clearer

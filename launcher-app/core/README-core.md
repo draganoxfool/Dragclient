@@ -92,7 +92,9 @@ instances\1.8.9\       game directory, mods\, dragclient\, logs\launcher.log
   the session is within 5 minutes of expiry.
 - Tokens are encrypted with the injected `crypto` adapter before they touch
   `accounts.json`, are never logged, and are never returned to callers. A
-  failed decrypt or refresh is `AUTH_EXPIRED`.
+  failed decrypt or refresh is `AUTH_EXPIRED`. The launch command **and the
+  game's own log lines** (1.8.9 prints the session token) are scrubbed before
+  they reach `launcher.log` or `onLog`.
 - The CLI uses a **dev-only plaintext adapter** (`devPlaintextCrypto`) and warns
   on every run. Never ship that adapter in the Electron app.
 

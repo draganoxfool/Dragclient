@@ -143,3 +143,10 @@ test('redactArgs hides the session token everywhere', () => {
   assert.deepEqual(launch.redactArgs(args, 'secret'), ['--accessToken', '********', '--x', 'prefix-********-suffix', '********']);
   assert.deepEqual(launch.redactArgs(['a'], '0'), ['a']);
 });
+
+test('redactText removes Microsoft session tokens from game log lines', () => {
+  const line = '[Client thread/INFO] Session ID is token:eyJhbGciOiJSUzI1NiJ9.long.token:uuid';
+  const safe = launch.redactText(line, ['eyJhbGciOiJSUzI1NiJ9.long.token']);
+  assert.equal(safe, '[Client thread/INFO] Session ID is token:********:uuid');
+  assert.equal(launch.redactText('token:0:uuid', ['0']), 'token:0:uuid');
+});
