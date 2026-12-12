@@ -107,6 +107,7 @@ function buildCommand(context) {
   const p = paths();
   const librariesDir = ctx.librariesDir || p.libraries;
   const gameDir = path.resolve(ctx.gameDir || p.instance);
+  const clientData = path.resolve(ctx.clientData || p.clientData);
   const nativesDir = path.resolve(ctx.nativesDir || p.natives);
   const assetsRoot = path.resolve(ctx.assetsRoot || p.assets);
   const assetsIndex = ctx.assetsIndex || json.assets || json.id;
@@ -159,7 +160,8 @@ function buildCommand(context) {
     '-XX:G1HeapRegionSize=32M',
     `-Djava.library.path=${nativesDir}`,
     '-Dfile.encoding=UTF-8',
-    `-Ddragclient.dataDir=${path.join(gameDir, 'dragclient')}`,
+    `-Ddragclient.dataDir=${clientData}`,
+    `-Dcoolclient.dataDir=${clientData}`,
   ];
   if (ctx.loggingArg) jvmArgs.push(ctx.loggingArg);
 
@@ -317,7 +319,7 @@ async function launchGame(options) {
   util.mkdirp(gameDir);
   util.mkdirp(path.join(gameDir, 'mods'));
   util.mkdirp(path.join(gameDir, 'logs'));
-  util.mkdirp(path.join(gameDir, 'dragclient'));
+  util.mkdirp(opts.clientData || p.clientData);
 
   const writer = createLogWriter(p.gameLog, opts.onLog, [opts.accessToken, opts.refreshToken]);
   const child = spawn(opts.javaPath, opts.args, {

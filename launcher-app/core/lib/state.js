@@ -57,6 +57,39 @@ function log(...args) {
   }
 }
 
+/** Prefer the new client data folder, keep using a legacy one until it is migrated. */
+function resolveClientData(instance) {
+  const modern = path.join(instance, 'dragclient');
+  const legacy = path.join(instance, 'coolclient');
+  if (fs.existsSync(modern)) return modern;
+  if (fs.existsSync(legacy)) return legacy;
+  return modern;
+}
+
+const CLIENT_DATA_ENTRIES = ['profiles', 'client.json', 'cosmetics.json', 'cosmetics', 'waypoints.json', 'skyboxes'];
+
+/**
+ * Moves an old `<instance>/coolclient` folder to `<instance>/dragclient` once. Called before a
+ * launch so the game and the launcher always agree on one folder. Returns whether it migrated.
+ */
+function migrateLegacyClientData() {
+  const instance = paths().instance;
+  const modern = path.join(instance, 'dragclient');
+  const legacy = path.join(instance, 'coolclient');
+  if (fs.existsSync(modern) || !fs.existsSync(legacy)) return false;
+  try {
+    fs.renameSync(legacy, modern);
+  } catch (error) {
+    fs.mkdirSync(modern, { recursive: true });
+    for (const name of CLIENT_DATA_ENTRIES) {
+      const source = path.join(legacy, name);
+      if (fs.existsSync(source)) fs.cpSync(source, path.join(modern, name), { recursive: true });
+    }
+  }
+  log(`[core] Moved client data from ${legacy} to ${modern}`);
+  return true;
+}
+
 /** All filesystem locations used by the core, derived from the active dataDir. */
 function paths() {
   const base = getState().dataDir;
@@ -74,9 +107,12 @@ function paths() {
     mods: path.join(instance, 'mods'),
     instanceLogs: path.join(instance, 'logs'),
     gameLog: path.join(instance, 'logs', 'launcher.log'),
-    clientData: path.join(instance, 'dragclient'),
+    clientData: resolveClientData(instance),
     natives: path.join(base, 'versions', '1.8.9', 'natives'),
   };
 }
 
-module.exports = { state, init, ensureInit, getState, defaultDataDir, paths, log };
+module.exports = {
+  state, init, ensureInit, getState, defaultDataDir, paths, log,
+  resolveClientData, migrateLegacyClientData,
+};

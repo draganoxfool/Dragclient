@@ -95,6 +95,7 @@ async function play(options) {
   const version = VERSION;
 
   try {
+    stateModule.migrateLegacyClientData();
     emitStatus(status, 'installing', `Preparing Minecraft ${version}`);
 
     const store = getStore();
@@ -144,6 +145,7 @@ async function play(options) {
       assetsRoot: installed.vanilla.assetsRoot,
       assetsIndex: installed.vanilla.assetIndex,
       gameDir: stateModule.paths().instance,
+      clientData: stateModule.paths().clientData,
       javaPath: installed.javaPath,
       memoryMb,
       account: selected,
@@ -174,6 +176,7 @@ async function play(options) {
       javaPath: built.javaPath,
       args: built.jvmArgs.concat([built.mainClass], built.gameArgs),
       cwd: built.cwd,
+      clientData: stateModule.paths().clientData,
       accessToken: selected.accessToken,
       refreshToken: selected.refreshToken,
       onLog: opts.onLog,

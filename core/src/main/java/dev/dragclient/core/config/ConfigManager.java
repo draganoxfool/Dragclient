@@ -35,6 +35,7 @@ public final class ConfigManager {
     public ConfigManager(File gameDir) {
         // The launcher points every version (and itself) at one shared folder.
         String shared = System.getProperty("dragclient.dataDir");
+        if (shared == null || shared.isEmpty()) shared = System.getProperty("coolclient.dataDir");
         this.dir = shared != null && !shared.isEmpty() ? new File(shared) : new File(gameDir, "dragclient");
         this.profilesDir = new File(dir, "profiles");
         this.clientFile = new File(dir, "client.json");
