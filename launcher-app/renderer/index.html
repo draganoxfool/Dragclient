@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://textures.minecraft.net; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Drag Client</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<symbol id="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+</defs></svg>
+
+<main class="win" id="win">
+  <div class="bg"><div class="blob b1"></div><div class="blob b2"></div></div>
+  <div class="grain"></div>
+
+  <header class="top dim">
+    <svg class="mark" viewBox="0 0 24 24" aria-label="Drag Client"><path d="M5 4h7a8 8 0 0 1 0 16H5z"/><path d="M5 12h8"/></svg>
+    <nav class="nav" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-v="home">Play</button>
+      <button role="tab" aria-selected="false" data-v="cos">Cosmetics</button>
+      <button role="tab" aria-selected="false" data-v="mods">Mods</button>
+      <button role="tab" aria-selected="false" data-v="set">Settings</button>
+    </nav>
+    <div class="sp"></div>
+    <button class="chip" id="accountChip" aria-haspopup="dialog">
+      <span class="av" id="chipAvatar">M</span><span id="chipName">Muneeb</span>
+      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg>
+    </button>
+    <div class="wc">
+      <button id="winMin" aria-label="Minimize"><svg class="ic" viewBox="0 0 16 16"><path d="M4 8h8"/></svg></button>
+      <button id="winMax" aria-label="Maximize"><svg class="ic" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg></button>
+      <button id="winClose" aria-label="Close"><svg class="ic" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+  </header>
+
+  <div class="views">
+    <!-- Play -->
+    <section class="view home on" id="home">
+      <div class="hero">
+        <h1 class="word">Drag Client</h1>
+        <div class="stat" id="stat">Minecraft 1.8.9. Up to date.</div>
+        <div class="playwrap" id="pw">
+          <button class="play" id="play">Play</button>
+          <div class="prog" aria-live="polite"><div class="row"><span id="pl">Downloading</span><span id="pp" class="sub">0%</span></div><div class="track"><div class="fill" id="pf"></div></div></div>
+          <div class="play-error" id="playError" hidden>
+            <div class="err-sentence" id="playErrorText"></div>
+            <button class="btn" id="retry">Try again</button>
+          </div>
+        </div>
+        <div class="fields dim">
+          <button class="field" id="versionField" aria-haspopup="listbox"><span id="versionLabel">1.8.9</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></button>
+          <button class="field" id="memoryField" aria-haspopup="listbox"><span id="memoryLabel">Memory 3 GB</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></button>
+        </div>
+      </div>
+      <aside class="g slab setup dim focus">
+        <h2>Your setup</h2>
+        <div class="kv"><span>Version</span><span id="setupVersion">1.8.9</span></div>
+        <div class="kv"><span>Profile</span><span id="setupProfile">Default</span></div>
+        <div class="kv"><span>Mods</span><span id="setupMods">0 on</span></div>
+        <div class="kv"><span>Cosmetics</span><span id="setupCosmetics">0 worn</span></div>
+        <div class="kv"><span>Memory</span><span id="setupMemory">3 GB</span></div>
+        <button class="btn" id="openFolder">Open folder</button>
+      </aside>
+    </section>
+
+    <!-- Cosmetics -->
+    <section class="view cos" id="cos">
+      <div class="col">
+        <h2 class="title">Cosmetics</h2>
+        <div class="sub">Pick what you wear in game.</div>
+        <div class="sub-tabs" id="ct" role="tablist" aria-label="Cosmetic types">
+          <button role="tab" aria-selected="true" data-f="all">All</button>
+          <button role="tab" aria-selected="false" data-f="capes">Capes</button>
+          <button role="tab" aria-selected="false" data-f="hats">Hats</button>
+          <button role="tab" aria-selected="false" data-f="wings">Wings</button>
+        </div>
+        <div class="tiles" id="cosTiles"></div>
+      </div>
+      <aside class="g slab prev">
+        <div class="doll"><i class="c"></i><i class="h"></i><i class="b"></i><i class="l"></i></div>
+        <div class="note">Only you can see cosmetics.</div>
+      </aside>
+    </section>
+
+    <!-- Mods -->
+    <section class="view mods-view" id="mods">
+      <div class="col mods-col">
+        <h2 class="title">Mods</h2>
+        <div class="sub" id="mc"></div>
+        <div class="sub-tabs" id="mt" role="tablist" aria-label="Mod categories">
+          <button role="tab" aria-selected="true" data-f="all">All</button>
+          <button role="tab" aria-selected="false" data-f="hud">HUD</button>
+          <button role="tab" aria-selected="false" data-f="pvp">PvP</button>
+          <button role="tab" aria-selected="false" data-f="visual">Visual</button>
+          <button role="tab" aria-selected="false" data-f="utility">Utility</button>
+        </div>
+        <input class="search" id="modSearch" placeholder="Search mods" aria-label="Search mods">
+        <div class="g rows" id="modList"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view set" id="set">
+      <div class="col">
+        <h2 class="title">Settings</h2>
+        <div class="sub">Appearance and game.</div>
+        <div class="g rows group">
+          <div class="r"><div>Accent color<small>Applies to the launcher and in game</small></div>
+            <div class="sw" id="sw">
+              <button class="s-white" aria-pressed="true" aria-label="White" data-a="#ffffff"></button>
+              <button class="s-silver" aria-pressed="false" aria-label="Silver" data-a="#C9CED6"></button>
+              <button class="s-crimson" aria-pressed="false" aria-label="Crimson" data-a="#FF3B4E"></button>
+              <button class="s-ember" aria-pressed="false" aria-label="Ember" data-a="#FF8A3D"></button>
+              <button class="s-lime" aria-pressed="false" aria-label="Lime" data-a="#B6F23C"></button>
+              <button class="s-ice" aria-pressed="false" aria-label="Ice" data-a="#7DD3FC"></button>
+              <button class="s-violet" aria-pressed="false" aria-label="Violet" data-a="#A78BFA"></button>
+            </div></div>
+          <div class="r"><div>Background motion</div><button class="tg" id="bgm" role="switch" aria-checked="true" aria-label="Background motion"></button></div>
+          <div class="r"><div>Reduce motion</div><button class="tg" id="rm" role="switch" aria-checked="false" aria-label="Reduce motion"></button></div>
+          <div class="r"><div>UI scale</div><input class="range" id="scale" type="range" min="80" max="140" value="100" aria-label="UI scale"></div>
+          <div class="r"><div>Microsoft app ID<small>From your Azure app registration</small></div><input class="inp" id="msAppId" placeholder="Paste app ID" aria-label="Microsoft app ID"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Accounts -->
+  <div class="scrim" id="accountModal" hidden>
+    <div class="g slab modal" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="accTitle">Accounts</h2>
+          <div class="sub">Choose the account the game launches with.</div>
+        </div>
+        <button class="ghost x" id="closeAccounts" aria-label="Close">Close</button>
+      </div>
+      <div class="accounts" id="accountList"></div>
+      <div class="modal-actions">
+        <button class="btn" id="addMs">Add Microsoft account</button>
+      </div>
+      <div class="add-offline">
+        <input class="inp" id="offlineName" placeholder="Username" maxlength="16" aria-label="Offline username">
+        <button class="btn" id="addOffline">Add offline account</button>
+      </div>
+      <p class="err" id="accErr" hidden></p>
+    </div>
+  </div>
+
+  <!-- Microsoft sign-in -->
+  <div class="scrim" id="msModal" hidden>
+    <div class="g slab modal ms" role="dialog" aria-modal="true" aria-labelledby="msTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="msTitle">Sign in with Microsoft</h2>
+          <div class="sub">Open the link and enter this code.</div>
+        </div>
+      </div>
+      <div class="code" id="msCode">----</div>
+      <div class="ms-row">
+        <span class="ms-link" id="msLink">https://microsoft.com/link</span>
+        <button class="btn small" id="copyCode">Copy code</button>
+      </div>
+      <div class="wait"><span class="pulse" aria-hidden="true"></span><span id="msWait">Waiting for you to finish in the browser</span></div>
+      <p class="err" id="msErr" hidden></p>
+      <div class="modal-actions"><button class="btn" id="cancelMs">Cancel</button></div>
+    </div>
+  </div>
+</main>
+
+<script src="mock-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

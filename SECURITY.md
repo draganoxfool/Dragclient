@@ -1,6 +1,6 @@
 # Security
 
-## Is Cool Client safe to run?
+## Is Drag Client safe to run?
 
 You shouldn't have to take anyone's word for it, so here is what you can check without reading code:
 
@@ -13,9 +13,8 @@ You shouldn't have to take anyone's word for it, so here is what you can check w
 - **No obfuscation, no hidden downloads.** The mod jars are plain, readable Java. The client
   doesn't download or run any code at runtime; the launcher only downloads Minecraft, Java and
   the official mod loaders (see [PRIVACY.md](PRIVACY.md)).
-- **Your password never touches Cool Client.** Microsoft sign-in happens on microsoft.com.
-  The Cool Client server verifies accounts the same way Minecraft servers do, so it never
-  receives your Microsoft or Minecraft token.
+- **Your password never touches Drag Client.** Microsoft sign-in happens on microsoft.com.
+  Drag Client has no server of its own and never receives your Microsoft or Minecraft token.
 
 ## Reporting a vulnerability
 
@@ -26,7 +25,7 @@ aim to reply within 72 hours and will credit you in the release notes unless you
 ## Release signing checklist (maintainers)
 
 1. Tag the commit (`git tag v0.x.y && git push --tags`); the release workflow builds a draft.
-2. Code-sign `Cool Client.exe` before publishing (SignPath's free open-source program or Azure
+2. Code-sign `Drag Client.exe` before publishing (SignPath's free open-source program or Azure
    Trusted Signing) so Windows SmartScreen doesn't warn.
 3. Scan the files on VirusTotal and link the results in the release notes.
 4. Publish the draft. Never upload files built on a personal machine.
