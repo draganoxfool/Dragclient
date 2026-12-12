@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "coolclient",
+  "id": "dragclient",
   "version": "${version}",
-  "name": "Cool Client",
+  "name": "Drag Client",
   "description": "Open-source PvP client: shader-drawn UI, themes, skyboxes, 60+ legit modules and animated cosmetics.",
-  "authors": ["Cool Client Team"],
+  "authors": ["Drag Client Team"],
   "license": "GPL-3.0-only",
   "contact": {
     "homepage": "https://github.com/XonistReal/coolclient",
     "sources": "https://github.com/XonistReal/coolclient",
     "issues": "https://github.com/XonistReal/coolclient/issues"
   },
-  "icon": "assets/coolclient/icon.png",
+  "icon": "assets/dragclient/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.coolclient.v1_21_4.CoolClientMod"]
+    "client": ["dev.dragclient.v1_21_4.DragClientMod"]
   },
-  "mixins": ["coolclient.mixins.json"],
+  "mixins": ["dragclient.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "1.21.4",

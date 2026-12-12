@@ -8,8 +8,14 @@ files, `launcher-app/` except `core/`, and this file. The core agent owns
 
 - Step 1 scaffold: done.
 - Step 2 UI against the mock API: done and visually checked.
-- Steps 3-6 (rebrand, network removal, launcher module removal, safety skim):
-  not started.
+- Step 3 rebrand: done (Java packages moved to `dev.dragclient`, mod id
+  `dragclient`, config paths, docs, workflows, logo, NOTICE, THIRD_PARTY).
+- Step 4 network removal: done. `server/`, `MONETIZATION.md`, `ApiClient`,
+  `RemoteCatalog`, `Entitlements` sync and online features are gone. Cosmetics
+  are local only.
+- Step 5 old Java launcher: removed from `settings.gradle` and deleted.
+- Step 6 build: `:platform:v1_8_9:build` passes and writes
+  `dragclient-1.8.9-0.1.7-beta.jar`.
 
 ## What exists
 
@@ -51,18 +57,36 @@ Known cosmetic point: the account dialog's first focus (Close) shows the
 keyboard focus ring after Escape was used; that is expected focus-visible
 behavior, not a layout bug.
 
-## Next step (step 3, rebrand)
+## Rebranch details
 
-1. Replace user-facing Cool Client/CoolClient/coolclient with Drag Client /
-   DragClient / dragclient; move Java package dirs `dev.coolclient` ->
-   `dev.dragclient`; update config, property, asset paths, README, workflows.
-2. New mark from the design: `logo.svg`, 256px PNG, `.ico`.
-3. Keep GPL-3.0, LICENSE and upstream headers; add our copyright line; add
-   `NOTICE` with exactly: `Drag Client is a fork of Cool Client by XonistReal,
-   licensed under GPL-3.0.`; add `THIRD_PARTY.md` (Unbounded, Hanken Grotesk,
-   Electron, and the rest).
-4. Do not touch `launcher-app/core/`.
-5. Commit at the end of the step.
+- Logo: `logo.svg` (the design's D mark), `logo-256.png`, `icon-128.png`,
+  `icon.ico` (16-256 px). The in-game icon is copied to both platform resource
+  folders as `assets/dragclient/icon.png`; do not add it to `core` resources
+  too, or `processResources` fails with a duplicate entry.
+- NOTICE has the required upstream sentence and our copyright line.
+  `THIRD_PARTY.md` lists Electron, both OFL fonts, Gradle, Loom, Loader, JUnit.
+- Kept the upstream repo URL `https://github.com/XonistReal/coolclient` where it
+  is attribution (source link, fabric.mod.json, TRADEMARKS.md). Everything else
+  is Drag Client.
+- Removed tests for deleted server code (`CatalogSyncTest`, `RemoteCatalogTest`,
+  `GivenCosmeticsTest`). `SeasonalCosmeticsTest` now checks dates only.
+
+## Safety skim
+
+- Outbound hosts in the mod: none beyond Minecraft, Mojang, Legacy Fabric and
+  player skins; the API client and catalog downloader are deleted.
+- Launcher: no auto-updater, no telemetry, no `window.open`, navigation blocked.
+  The renderer CSP allows only `textures.minecraft.net` as a remote image host.
+- No bundled binaries: only the two OFL variable fonts are committed.
+- No token logging; the mock never touches real accounts.
+
+## Known requests for other agents
+
+- `launcher-app/core/` (core agent) still contains its own naming and will be
+  merged separately; it was not edited here. The integration agent should check
+  that it writes `%APPDATA%\\.dragclient` and the `dragclient-*.jar` name.
+- Packaging (electron-builder, code signing) is not done; that is integration
+  work.
 
 Reminder: `write_file`/`str_replace` need absolute `/d/Python/drag-ui/...` paths;
 relative paths land in the main worktree `D:/Python/Drag`.

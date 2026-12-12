@@ -1,0 +1,188 @@
+package dev.dragclient.core.modules;
+
+import dev.dragclient.core.module.ModuleManager;
+import dev.dragclient.core.modules.client.ClientSettings;
+import dev.dragclient.core.modules.cpvp.CrystalPvpTweaks;
+import dev.dragclient.core.modules.cpvp.TotemPopCounter;
+import dev.dragclient.core.modules.hud.ArmorStatusHud;
+import dev.dragclient.core.modules.hud.ClockHud;
+import dev.dragclient.core.modules.hud.ComboCounterHud;
+import dev.dragclient.core.modules.hud.CooldownsHud;
+import dev.dragclient.core.modules.hud.CoordinatesHud;
+import dev.dragclient.core.modules.hud.CpsGraphHud;
+import dev.dragclient.core.modules.hud.CpsHud;
+import dev.dragclient.core.modules.hud.CustomTextHud;
+import dev.dragclient.core.modules.hud.DayCounterHud;
+import dev.dragclient.core.modules.hud.DirectionHud;
+import dev.dragclient.core.modules.hud.DurabilityAlertsHud;
+import dev.dragclient.core.modules.hud.FpsHud;
+import dev.dragclient.core.modules.hud.ItemCounterHud;
+import dev.dragclient.core.modules.hud.KeystrokesHud;
+import dev.dragclient.core.modules.hud.MemoryHud;
+import dev.dragclient.core.modules.hud.PackDisplayHud;
+import dev.dragclient.core.modules.hud.PingHud;
+import dev.dragclient.core.modules.hud.PotionEffectsHud;
+import dev.dragclient.core.modules.hud.ReachDisplayHud;
+import dev.dragclient.core.modules.hud.SaturationHud;
+import dev.dragclient.core.modules.hud.ServerAddressHud;
+import dev.dragclient.core.modules.hud.SessionTimeHud;
+import dev.dragclient.core.modules.hud.SpeedHud;
+import dev.dragclient.core.modules.hud.StopwatchHud;
+import dev.dragclient.core.modules.hud.TotemCounterHud;
+import dev.dragclient.core.modules.legacy.LegacyModules;
+import dev.dragclient.core.modules.perf.PerformanceModules;
+import dev.dragclient.core.modules.utility.AutoGG;
+import dev.dragclient.core.modules.utility.AutoText;
+import dev.dragclient.core.modules.utility.UtilityModules;
+import dev.dragclient.core.modules.visual.BlockOutline;
+import dev.dragclient.core.modules.visual.Crosshair;
+import dev.dragclient.core.modules.visual.Freelook;
+import dev.dragclient.core.modules.visual.HandChams;
+import dev.dragclient.core.modules.visual.Skybox;
+import dev.dragclient.core.modules.visual.ToggleSprint;
+import dev.dragclient.core.modules.visual.ViewModel;
+import dev.dragclient.core.modules.visual.VisualTweaks;
+import dev.dragclient.core.modules.visual.Zoom;
+import dev.dragclient.core.modules.hud.AttackIndicatorHud;
+import dev.dragclient.core.modules.hud.BlockInfoHud;
+import dev.dragclient.core.modules.hud.HeldItemInfoHud;
+import dev.dragclient.core.modules.hud.HorseStatsHud;
+import dev.dragclient.core.modules.hud.MouseStrokesHud;
+import dev.dragclient.core.modules.hud.PaperdollHud;
+import dev.dragclient.core.modules.hud.PickupLogHud;
+import dev.dragclient.core.modules.hud.SystemInfoHud;
+import dev.dragclient.core.modules.hud.TargetHud;
+import dev.dragclient.core.modules.hud.TpsHud;
+import dev.dragclient.core.modules.utility.DeathInfo;
+import dev.dragclient.core.modules.utility.LogCleaner;
+import dev.dragclient.core.modules.utility.Screenshots;
+import dev.dragclient.core.modules.utility.UtilityTweaks;
+import dev.dragclient.core.modules.utility.WorldBackups;
+import dev.dragclient.core.modules.visual.AutoPerspective;
+import dev.dragclient.core.modules.visual.HitMarkers;
+import dev.dragclient.core.modules.visual.RenderTweaks;
+import dev.dragclient.core.modules.visual.Snaplook;
+import dev.dragclient.core.modules.visual.WorldOverlays;
+
+/** The full module list. Version-gated modules are filtered by {@link ModuleManager#register}. */
+public final class Modules {
+    private Modules() {}
+
+    public static void registerAll(ModuleManager m) {
+        m.register(new ClientSettings());
+
+        // HUD
+        m.register(new FpsHud());
+        m.register(new CpsHud());
+        m.register(new KeystrokesHud());
+        m.register(new PingHud());
+        m.register(new CoordinatesHud());
+        m.register(new DirectionHud());
+        m.register(new ArmorStatusHud());
+        m.register(new PotionEffectsHud());
+        m.register(new ClockHud());
+        m.register(new MemoryHud());
+        m.register(new ServerAddressHud());
+        m.register(new ReachDisplayHud());
+        m.register(new ComboCounterHud());
+        m.register(new SpeedHud());
+        m.register(new SaturationHud());
+        m.register(new ItemCounterHud());
+        m.register(new TotemCounterHud());
+        m.register(new CooldownsHud());
+        m.register(new PackDisplayHud());
+        m.register(new SessionTimeHud());
+        m.register(new DayCounterHud());
+        m.register(new StopwatchHud());
+        m.register(new CustomTextHud());
+        m.register(new CpsGraphHud());
+        m.register(new DurabilityAlertsHud());
+        m.register(new TargetHud());
+        m.register(new TpsHud());
+        m.register(new SystemInfoHud());
+        m.register(new MouseStrokesHud());
+        m.register(new PaperdollHud());
+        m.register(new BlockInfoHud());
+        m.register(new PickupLogHud());
+        m.register(new HeldItemInfoHud());
+        m.register(new HorseStatsHud());
+        m.register(new UtilityTweaks.AutoHideHud());
+
+        // Combat
+        m.register(new VisualTweaks.HitColor());
+        m.register(new VisualTweaks.HurtCam());
+        m.register(new VisualTweaks.Hitboxes());
+        m.register(new VisualTweaks.Particles());
+        m.register(new LegacyModules.OldAnimations());
+        m.register(new LegacyModules.MouseDelayFix());
+        m.register(new TotemPopCounter());
+        m.register(new CrystalPvpTweaks.TotemPopAnimation());
+        m.register(new CrystalPvpTweaks.ShieldTweaks());
+        m.register(new CrystalPvpTweaks.CrystalTweaks());
+        m.register(new AttackIndicatorHud());
+        m.register(new HitMarkers());
+
+        // Visual
+        m.register(new HandChams());
+        m.register(new ViewModel());
+        m.register(new BlockOutline());
+        m.register(new Crosshair());
+        m.register(new VisualTweaks.Nametags());
+        m.register(new VisualTweaks.ItemPhysics());
+        m.register(new VisualTweaks.LowFire());
+        m.register(new VisualTweaks.MotionBlur());
+        m.register(new VisualTweaks.Fullbright());
+        m.register(new Skybox());
+        m.register(new VisualTweaks.TimeChanger());
+        m.register(new VisualTweaks.WeatherChanger());
+        m.register(new VisualTweaks.FovChanger());
+        m.register(new VisualTweaks.Bobbing());
+        m.register(new RenderTweaks.Glint());
+        m.register(new RenderTweaks.Fog());
+        m.register(new RenderTweaks.ColorGrading());
+        m.register(new RenderTweaks.MenuBlur());
+        m.register(new RenderTweaks.Titles());
+        m.register(new RenderTweaks.Camera());
+        m.register(new RenderTweaks.ArmorBar());
+        m.register(new RenderTweaks.UhcOverlay());
+        m.register(new RenderTweaks.FlatItems());
+        m.register(new WorldOverlays.ChunkBorders());
+        m.register(new WorldOverlays.TntTimer());
+        m.register(new WorldOverlays.LootBeams());
+        m.register(new WorldOverlays.LightOverlay());
+        m.register(new WorldOverlays.MobOutline());
+
+        // Mechanic
+        m.register(new Zoom());
+        m.register(new Freelook());
+        m.register(new ToggleSprint());
+        m.register(new Snaplook());
+        m.register(new AutoPerspective());
+
+        // Utility
+        m.register(new AutoGG());
+        m.register(new AutoText());
+        m.register(new UtilityModules.ChatTweaks());
+        m.register(new UtilityModules.ScoreboardTweaks());
+        m.register(new UtilityModules.TabListTweaks());
+        m.register(new UtilityModules.BossBarTweaks());
+        m.register(new UtilityModules.NickHider());
+        m.register(new UtilityModules.Waypoints());
+        m.register(new LegacyModules.Borderless());
+        m.register(new UtilityTweaks.DropProtection());
+        m.register(new UtilityTweaks.ToastControl());
+        m.register(new UtilityTweaks.Reconnect());
+        m.register(new UtilityTweaks.Tooltips());
+        m.register(new UtilityTweaks.Sounds());
+        m.register(new DeathInfo());
+        m.register(new WorldBackups());
+        m.register(new Screenshots());
+        m.register(new LogCleaner());
+
+        // Performance
+        m.register(new PerformanceModules.EntityCulling());
+        m.register(new PerformanceModules.ParticleLimit());
+        m.register(new PerformanceModules.FpsLimiter());
+        m.register(new LegacyModules.TextureAnimations());
+    }
+}

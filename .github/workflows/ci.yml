@@ -18,12 +18,5 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: API server tests
-        run: node server/test.js
-      - name: API server Docker image builds
-        run: docker build -t coolclient-api server
-      - name: Build client jars and launcher, run core tests
+      - name: Build client jars and run tests
         run: ./gradlew build

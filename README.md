@@ -1,136 +1,122 @@
-# Cool Client
+# Drag Client
 
-A Lunar-style PvP client for **Minecraft 1.8.9** (classic PvP) and **1.21.4** (crystal PvP),
-shipped as a single Fabric mod per version. It includes 60+ modules, a drag-and-drop HUD,
-animated cosmetics, a custom main menu, 10 themes and shader skyboxes. The whole UI is drawn with
-GPU shaders: anti-aliased SDF shapes, frosted glass and animated backgrounds.
+A GPL-3.0 Minecraft PvP client for **1.8.9** (Legacy Fabric) and **1.21.4**
+(Fabric), with a desktop launcher. It is a fork of
+[Cool Client](https://github.com/XonistReal/coolclient) by XonistReal.
 
-![Cool Client main menu](docs/screenshots/main-menu.png)
+- 60+ legit modules and a drag-and-drop HUD.
+- 10 themes, 8 animated menu backgrounds and shader skyboxes.
+- Local animated cosmetics: capes, wings, halos, hats, bandanas and auras.
+- No server, no store, no telemetry and no auto-update.
 
-## Is it safe?
+![Drag Client main menu](docs/screenshots/main-menu.png)
 
-- **Every download is built by GitHub from this source**, not on anyone's PC, and comes with
-  SHA-256 checksums and a signed provenance record you can check. See [SECURITY.md](SECURITY.md).
-- **Your password never touches Cool Client.** Microsoft sign-in happens on microsoft.com, and
-  Cool Client's server never receives your Microsoft or Minecraft token.
-- **No ads, no analytics, no hidden downloads.** The game only contacts the Cool Client server
-  if you turn on online cosmetics, and the welcome screen tells you exactly what that sends.
-  See [PRIVACY.md](PRIVACY.md).
-- **No obfuscation.** The mod is plain Java; you (or any AI assistant) can read all of it here.
+## Safety
 
-## Install
+- Every line of the mod is plain, readable Java.
+- Drag Client has no server of its own. It never uploads settings, cosmetics or
+  tokens, and other players do not receive your cosmetics.
+- Microsoft sign-in happens on Microsoft's own pages; your password never
+  reaches Drag Client.
+- The launcher runs with `contextIsolation`, no Node in the renderer, a strict
+  CSP and navigation blocked.
 
-Download the jar for your Minecraft version from the
-[latest release](https://github.com/XonistReal/coolclient/releases/latest).
+See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md) and
+[NOTICE](NOTICE).
 
-### 1.21.4
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.16 or newer for 1.21.4.
-2. Put `coolclient-1.21.4-0.1.0-beta.jar` in `.minecraft/mods`.
-3. Launch the Fabric 1.21.4 profile.
+## Install the mod
 
-Fabric API is **not** required (Cool Client works with or without it).
+Requires Java 8 or newer for 1.8.9, and Java 21 for 1.21.4.
 
-### 1.8.9
-1. Install [Legacy Fabric](https://legacyfabric.net/) Loader 0.16 or newer for 1.8.9.
-2. Put `coolclient-1.8.9-0.1.0-beta.jar` in the mods folder of that profile.
-3. Launch the Legacy Fabric 1.8.9 profile.
+1. Install [Legacy Fabric](https://legacyfabric.net/) for 1.8.9, or
+   [Fabric Loader](https://fabricmc.net/use/) 0.16+ for 1.21.4.
+2. Put the matching jar from `platform/v1_8_9/build/libs/` or
+   `platform/v1_21_4/build/libs/` in that profile's `mods` folder.
+3. Launch the profile. Fabric API is not required.
 
-## Cool Client Launcher (coming soon)
+There are no public Drag Client releases yet; build the jar from source until
+one exists.
 
-The launcher isn't in the releases yet: it ships once it's code-signed, so Windows doesn't warn
-about it. To try it now, build it from source (see [Building from source](#building-from-source)).
+## Launcher
 
-1. Unzip `CoolClientLauncher-0.1.0-beta-windows.zip` anywhere and run **Cool Client.exe**.
-   Java is bundled, so nothing else needs installing.
-2. Click the account box (bottom left) and add an account.
-3. Pick **1.8.9** or **1.21.4** and press **PLAY**.
+`launcher-app/` is the new Electron launcher. The UI is done against a mock API;
+the core that installs and launches Minecraft is in progress.
 
-The launcher downloads Minecraft, the right mod loader (Legacy Fabric for 1.8.9, Fabric for 1.21.4),
-Mojang's Java runtime and Cool Client by itself, and keeps everything in `%APPDATA%\.coolclient`.
-Cosmetics and client settings are shared between both versions and the launcher's Cosmetics tab.
+```bash
+cd launcher-app
+npm install
+npm run start    # launch
+npm run selftest # write screenshots to launcher-app/selftest/
+```
 
-**Accounts.** Offline names work in singleplayer and on offline-mode servers. Microsoft sign-in
-(needed for Hypixel and other online servers) uses your own Azure app ID:
-1. In the [Azure portal](https://portal.azure.com) go to *App registrations*, then *New registration*,
-   and choose *Personal Microsoft accounts only*.
-2. Under *Authentication*, turn on *Allow public client flows*.
-3. Ask Mojang to approve the app for the Minecraft API (form: <https://aka.ms/mce-reviewappid>).
-4. Paste the *Application (client) ID* into the launcher's Settings, under *Microsoft app ID*.
+The launcher keeps its data in `%APPDATA%\.dragclient`, and the game directory is
+`%APPDATA%\.dragclient\instances\1.8.9`. See
+[launcher-app/README.md](launcher-app/README.md).
+
+Microsoft sign-in uses your own Azure app ID:
+
+1. In the [Azure portal](https://portal.azure.com), open *App registrations* and
+   create a *Personal Microsoft accounts only* app.
+2. Under *Authentication*, allow public client flows.
+3. Ask Mojang to approve the app for the Minecraft API:
+   <https://aka.ms/mce-reviewappid>.
+4. Put the *Application (client) ID* in the launcher's Settings.
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| **Right Shift** | Open Cool Client (HUD editor, mods, cosmetics, settings) |
-| **C** | Zoom (scroll while zooming to adjust) |
-| **Left Alt** | Freelook (disabled automatically on servers that disallow it) |
-| Sprint key | Toggles sprint when Toggle Sprint is on |
+| **Right Shift** | open the client menu (HUD editor, mods, cosmetics, settings) |
+| **C** | zoom (scroll to adjust) |
+| **Left Alt** | freelook (off on servers that block it) |
+| Sprint key | toggles sprint when Toggle Sprint is on |
 
-In the HUD editor you drag elements to move them, scroll to resize, and right-click for settings.
+In the HUD editor, drag to move, scroll to resize and right-click for settings.
 Hold Shift while dragging to turn off snapping.
 
-## Themes and skyboxes
+## Themes and visuals
 
-- **Themes:** open the menu (Right Shift) and pick **Themes** in the sidebar, or press the palette
-  button on the main menu. There are 10 themes (Aurora, Midnight, Synthwave, Sakura, Inferno,
-  Ocean, Terminal, Royal, OLED and the light Snow theme), each with its own animated background.
-  The launcher shares the theme (Settings, then Appearance).
-- **Menu backgrounds:** 8 animated shader backgrounds (Aurora, Nebula, Synthwave, Liquid, Waves,
-  Warp Speed, Lava Lamp, Minimal) that follow the theme's colours.
-- **Glass:** menus blur whatever is behind them. Any text HUD element can do the same: turn on
-  its Background, then **Blur Behind**.
-- **Skybox:** the Skybox module (Visual) replaces the overworld sky with Aurora Night, Deep Space,
-  Nebula, Sunset, Synthwave, Cotton Candy, Blood Moon, Dynamic (follows the day cycle) or your own
-  image. For your own, put an equirectangular (2:1) PNG or JPG in `.minecraft/coolclient/skyboxes/`
-  and set **Image File** to its name. **Match Fog** blends distant terrain into the new horizon.
-- If menus ever render wrongly on an old driver, turn off **Shader Rendering** under Settings (or
-  start the game with `-Dcoolclient.noshaders=true`) to fall back to the geometry renderer.
+- **Themes:** 10 presets with their own animated background, from the menu's
+  *Themes* button or the palette on the main menu.
+- **Menu backgrounds:** 8 shader backgrounds in the theme colours.
+- **Glass:** menus blur what is behind them; text HUD elements can blur too.
+- **Skybox:** the Skybox module replaces the overworld sky. Put your own 2:1
+  image in `.minecraft/dragclient/skyboxes/` and set *Image File*.
+- If menus render wrongly on an old driver, turn off **Shader Rendering** or
+  start the game with `-Ddragclient.noshaders=true`.
 
-## Where things are saved
+## Files
 
-Everything lives in `.minecraft/coolclient/`:
-- `profiles/<name>.json` stores module settings (switch or create profiles under Settings).
-- `cosmetics.json` stores your equipped cosmetics.
-- `waypoints.json` stores your waypoints, per server.
-- `skyboxes/` holds your own skybox images.
+`.minecraft/dragclient/` holds:
 
-## Building from source
+- `profiles/<name>.json`: module settings.
+- `cosmetics.json`: your equipped cosmetics.
+- `waypoints.json`: waypoints per server.
+- `skyboxes/`: your skybox images.
 
-Requires JDK 21 (for Gradle). The 1.8.9 module still targets Java 8.
+## Build
+
+JDK 21 is needed for Gradle; the 1.8.9 jar still targets Java 8.
 
 ```bash
 ./gradlew build
 ```
 
-The jars land in `platform/v1_8_9/build/libs/` and `platform/v1_21_4/build/libs/`.
+Jars land in `platform/v1_8_9/build/libs/dragclient-1.8.9-<version>.jar` and
+`platform/v1_21_4/build/libs/dragclient-1.21.4-<version>.jar`.
 
-Dev runs: `./gradlew :platform:v1_21_4:runClient` (or `v1_8_9`). Add `-Pselftest` to run the
-automated screenshot tour, which saves screenshots to `run/<version>/screenshots/`.
+Dev runs: `./gradlew :platform:v1_8_9:runClient` (or `v1_21_4`). Add
+`-Pselftest` for the screenshot tour in `run/<version>/screenshots/`.
 
-- `-PwithFabricApi` (1.21.4 only) adds Fabric API to the dev run to check compatibility.
-- `./gradlew :launcher:run` starts the launcher from source, and `./gradlew :launcher:packageWindows`
-  builds `dist/CoolClientLauncher-<version>-windows.zip` ("Cool Client.exe" plus a bundled runtime).
-  `-Pselftest=<dir>` screenshots every launcher view, and adding `-PselftestPlay=1.8.9` also presses
-  Play and waits for the game's own self-test.
-- `./gradlew :platform:v1_21_4:prodClient -Pselftest` (or `v1_8_9`) runs the **release jar** on
-  an intermediary-mapped game, the same way a real install loads it. Screenshots land in
-  `run/<version>-prod/screenshots/`.
+## Layout
 
-## Project layout
-
-- `core/`: version-independent Java 8 code (modules, HUD, menus, cosmetics, config). The GLSL for
-  the UI, backgrounds and skies is in `core/src/main/resources/assets/coolclient/shaders/`; each
-  version only implements a small `Gpu` interface (compile a program, set uniforms, draw).
-- `platform/v1_8_9`, `platform/v1_21_4`: thin per-version layers (renderer + mixins).
-- `launcher/`: the launcher (Java + LWJGL/OpenGL). It draws its UI with the client's own toolkit
-  from `core`, so it looks like the in-game menus, and it bundles both client jars.
-- `server/`: the cosmetics/presence/entitlements API (zero dependencies, `node test.js`). Runs on
-  Node or Docker (`server.js`) or on Cloudflare's free Workers plan (`server/worker/`).
-
-See [PLAN.md](PLAN.md) for the full plan and roadmap, and [MONETIZATION.md](MONETIZATION.md) for how
-the cosmetics store works while the code stays open source.
+- `core/`: version-independent Java 8 code.
+- `platform/`: per-version renderer and mixins.
+- `launcher-app/`: Electron launcher (UI plus `core/` Node library).
+- `docs/`: screenshots.
 
 ## License
 
-Cool Client is free software under the [GNU GPL v3](LICENSE). The name and logo aren't covered by
-the license; see [TRADEMARKS.md](TRADEMARKS.md).
+GPL-3.0. Drag Client is a fork of Cool Client; see [LICENSE](LICENSE),
+[NOTICE](NOTICE) and [TRADEMARKS.md](TRADEMARKS.md). Third-party components are
+listed in [THIRD_PARTY.md](THIRD_PARTY.md).

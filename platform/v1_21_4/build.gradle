@@ -2,23 +2,23 @@ plugins {
     id "net.fabricmc.fabric-loom-remap"
 }
 
-base { archivesName = "coolclient-1.21.4" }
+base { archivesName = "dragclient-1.21.4" }
 
 loom {
     runs {
         client {
             runDir = "../../run/1.21.4"
-            programArgs "--username", "CoolDev"
-            if (project.hasProperty("selftest")) vmArg "-Dcoolclient.selftest=true"
-            if (project.hasProperty("terrain")) vmArg "-Dcoolclient.selftest.terrain=true"
+            programArgs "--username", "DragDev"
+            if (project.hasProperty("selftest")) vmArg "-Ddragclient.selftest=true"
+            if (project.hasProperty("terrain")) vmArg "-Ddragclient.selftest.terrain=true"
             // -Preel: record promo clips (frame sequences) instead of single screenshots; -Preel=hud,sky- records only those.
             if (project.hasProperty("reel")) {
-                vmArg "-Dcoolclient.selftest.reel=true"
+                vmArg "-Ddragclient.selftest.reel=true"
                 def only = project.property("reel").toString()
-                if (only && only != "true") vmArg "-Dcoolclient.selftest.reel.only=" + only
+                if (only && only != "true") vmArg "-Ddragclient.selftest.reel.only=" + only
             }
             // -Plong: cosmetic orbits as slow 8 s full turns (long-look-* clips).
-            if (project.hasProperty("long")) vmArg "-Dcoolclient.selftest.reel.long=true"
+            if (project.hasProperty("long")) vmArg "-Ddragclient.selftest.reel.long=true"
             // -Pwindow=1920x1080 for high-resolution screenshots (store pages, videos).
             if (project.hasProperty("window")) {
                 def size = project.property("window").toString().split("x")
@@ -41,8 +41,8 @@ dependencies {
 tasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     mods.from(tasks.named("remapJar"))
     runDir = file("../../run/1.21.4-prod")
-    programArgs.addAll("--username", "CoolDev")
-    if (project.hasProperty("selftest")) jvmArgs.add("-Dcoolclient.selftest=true")
+    programArgs.addAll("--username", "DragDev")
+    if (project.hasProperty("selftest")) jvmArgs.add("-Ddragclient.selftest=true")
 }
 
 sourceSets.main.java.srcDir(rootProject.coreSrc)

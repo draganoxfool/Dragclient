@@ -7,9 +7,8 @@ pluginManagement {
     }
 }
 
-rootProject.name = "cool-client"
+rootProject.name = "drag-client"
 
 include "core"
 include "platform:v1_8_9"
 include "platform:v1_21_4"
-include "launcher"
