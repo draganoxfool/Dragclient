@@ -134,10 +134,50 @@ No telemetry, no auto-update, no upstream (Cool Client) hosts, no other hosts.
 6. `core.play` returns `{ pid, process, command, ... }`; `pid` is the contract
    field, `process` is only there so the CLI can stream/await the game.
 
+## Mod jar launch verified (post-checkpoint)
+
+The in-game HUD was **not** missing from the core — the earlier launch was
+vanilla Legacy Fabric with an empty `mods\` folder. Built and synced the mod on
+this machine to prove the path:
+
+```powershell
+$env:JAVA_HOME='D:\Python\Drag\.tools\jdk21'
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+.\gradlew.bat :platform:v1_8_9:build --offline --console=plain --no-daemon
+# -> platform\v1_8_9\build\libs\coolclient-1.8.9-0.1.7-beta.jar
+```
+
+Then launched through the core with `modJarPath` and the mod's own smoke test:
+
+```js
+core.play({
+  memoryMb: 2048,
+  modJarPath: 'platform/v1_8_9/build/libs/coolclient-1.8.9-0.1.7-beta.jar',
+  jvmArgs: ['-Dcoolclient.selftest=true'],
+})
+```
+
+`core.mods.sync` renames the non-`dragclient-*` jar to
+`instances\1.8.9\mods\dragclient-1.8.9.jar`, so the `extract`/`remap` outputs
+load regardless of the Gradle archive name. Log confirmed:
+
+```
+Loading 5 mods:
+  - coolclient 0.1.7-beta
+[CoolClient/INFO] Cool Client 0.1.7-beta ready on Minecraft 1.8.9 (96 modules)
+[CoolClient/INFO] Self-test complete
+```
+
+Screenshots (including `coolclient-selftest-05-ingame-hud.png`, which shows the
+FPS/CPS, coordinates, keystrokes and sprint HUD) are saved under
+`instances\1.8.9\screenshots\`. The jar on this branch is still the pre-rebrand
+Cool Client code, so the HUD is the old Cool Client HUD; the rebrand agent owns
+the visual rename.
+
 ## Next steps if continuing
 
-- Optional: build the mod jar and launch once with `--mod` to verify the
-  in-game Drag Client UI loads (`./gradlew :platform:v1_8_9:build`).
 - Optional: add an HTTP retry unit test (mocked 500 then 200) and a ZIP
   extraction unit test with a tiny fixture.
+- Optional: after the rebrand, point `modJarPath` at the renamed
+  `dragclient-1.8.9.jar` (core already accepts that name without renaming).
 - No known blockers.
