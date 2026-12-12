@@ -18,6 +18,7 @@ bin/
 # Node / Electron
 node_modules/
 launcher/dist/
+launcher-app/selftest/
 launcher/resources/mods/*.jar
 server/data/
 .wrangler/

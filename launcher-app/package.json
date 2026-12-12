@@ -1,0 +1,18 @@
+{
+  "name": "dragclient-launcher",
+  "productName": "Drag Client",
+  "version": "0.1.7",
+  "description": "Drag Client launcher",
+  "main": "main.js",
+  "private": true,
+  "license": "GPL-3.0",
+  "author": "Drag Client contributors",
+  "scripts": {
+    "dev": "electron . --dev",
+    "start": "electron .",
+    "selftest": "electron . --selftest"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
