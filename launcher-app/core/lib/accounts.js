@@ -4,7 +4,7 @@ const path = require('path');
 
 const util = require('./util');
 const { paths } = require('./state');
-const { CoreError } = require('./errors');
+const { CoreError, isCoreError } = require('./errors');
 
 function publicAccount(record, selectedId) {
   return {
@@ -114,7 +114,12 @@ class AccountStore {
 
   encryptToken(value) {
     if (value == null) return null;
-    return this.requireCrypto().encrypt(String(value));
+    try {
+      return String(this.requireCrypto().encrypt(String(value)));
+    } catch (error) {
+      if (isCoreError(error)) throw error;
+      throw new CoreError('UNKNOWN', 'Microsoft tokens could not be encrypted with the system credential store. Restart the launcher, or use an offline account.', error);
+    }
   }
 
   decryptToken(value, encrypted) {
