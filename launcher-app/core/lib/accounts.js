@@ -37,6 +37,10 @@ class AccountStore {
     if (!data || !Array.isArray(data.accounts)) return;
     this.selected = data.selected || null;
     this.records = data.accounts.filter((record) => record && record.id && record.uuid && record.name);
+    // Accept the old launcher's "msa" spelling if a user migrates a file.
+    for (const record of this.records) {
+      if (record.type === 'msa') record.type = 'microsoft';
+    }
     if (!this.records.some((record) => record.id === this.selected)) {
       this.selected = this.records.length ? this.records[0].id : null;
     }
