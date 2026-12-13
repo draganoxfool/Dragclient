@@ -23,3 +23,48 @@
 3. Phases 3-6.
 
 Full details and known problems: `handoff.md`.
+
+## 2026-12-13 — optional 1.8.9 performance mods
+
+Scope locked to 1.8.9; 1.21.4 is deferred (the launcher is hardcoded to 1.8.9).
+
+Implemented:
+
+- `core/data/external-mods.json` — opt-in catalogue, pinned by Modrinth
+  `projectId`/`versionId`/`file`/`size`/`sha1`.
+- `core/lib/external-mods.js` — `list/install/remove/setEnabled`,
+  `safeMode.get/set`, `prepareLaunch/restore`. Reuses `lib/http.js` (resume,
+  retry, SHA-1 + size check, atomic rename). Cache:
+  `cache/mods/1.8.9/`. Safe mode moves catalogue jars to
+  `instances/1.8.9/mods-disabled/` and restores them after the game exits.
+- `core/index.js` — `mods.external.*`; `play()` calls `prepareLaunch()` before
+  spawning and `restore()` on exit and on error.
+- CLI — `mods external list|install|remove|enable|disable|safe-mode`.
+- Tests — 11 new cases in `test/external-mods.test.js`; full suite **42/42**.
+
+Verified for real (not mocked):
+
+- All three candidate jars downloaded from Modrinth, SHA-1 checked, installed
+  into `%APPDATA%\.dragclient\instances\1.8.9\mods\`.
+- Launch with `dragclient-1.8.9-0.1.7-beta.jar` + Ksyxis 1.4.6 +
+  Phosphor-Legacy 0.1.5: `Loading 7 mods`, Ksyxis ready, Drag Client ready
+  (96 modules, 98 ms), textures created, window opened, **no mixin errors**.
+- Current real mods folder: `dragclient-1.8.9-0.1.7-beta.jar`, `Ksyxis-1.4.6.jar`,
+  `phosphor-legacy-0.1.5+1.8.9.jar`.
+
+Rejected: **Legacy VanillaFix 1.0.9+1.8.9**. With it installed:
+
+```
+Mixin [dragclient.mixins.json:PlayerEntityRendererMixin from mod dragclient]
+FAILED during APPLY
+@At("INVOKE") on class_570::cool$armColor cannot inject into
+class_570::method_10305(...) merged by
+piper74.legacy.vanillafix.bugs.mixins.PlayerEntityRendererMixin with priority 1000
+```
+
+No FPS gain and it breaks startup, so it was removed from the catalogue and from
+the instance.
+
+Still open: FPS/p99 numbers per mod (no measurements yet, only load
+compatibility), the Performance card in the UI (waits for the Phase 3 IPC work),
+and the one-click preset for the in-house modules.

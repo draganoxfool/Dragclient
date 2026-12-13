@@ -9,6 +9,7 @@ const launch = require('./lib/launch');
 const accountsLib = require('./lib/accounts');
 const auth = require('./lib/auth');
 const modsLib = require('./lib/mods');
+const externalModsLib = require('./lib/external-mods');
 const cosmeticsLib = require('./lib/cosmetics');
 const util = require('./lib/util');
 
@@ -136,6 +137,9 @@ async function play(options) {
       report({ stage: 'mod', percent: 100, text: 'Drag Client jar ready' });
     }
 
+    // Safe mode moves optional third-party jars aside; restore() runs on exit.
+    if (!opts.dryRun) externalModsLib.prepareLaunch();
+
     const memoryMb = Math.max(512, Number(opts.memoryMb) || 3072);
     const built = launch.buildCommand({
       versionJson: installed.vanilla.json,
@@ -182,6 +186,7 @@ async function play(options) {
       refreshToken: selected.refreshToken,
       onLog: opts.onLog,
       onExit: (code, signal) => {
+        externalModsLib.restore();
         if (code === 0 || code == null) emitStatus(status, 'idle', 'Minecraft closed');
         else emitStatus(status, 'error', `Minecraft closed unexpectedly${signal ? ` (${signal})` : ` (exit code ${code})`}.`);
       },
@@ -198,6 +203,7 @@ async function play(options) {
       memoryMb,
     };
   } catch (error) {
+    externalModsLib.restore();
     const coreError = isCoreError(error)
       ? error
       : new CoreError('UNKNOWN', `Minecraft could not start.${error && error.message ? ` ${error.message}` : ''}`, error);
@@ -275,6 +281,16 @@ const core = {
     sync: syncMods,
     list: () => modsLib.list(),
     toggle: (id, enabled) => modsLib.toggle(id, enabled),
+    external: {
+      list: () => externalModsLib.list(),
+      install: (id, options) => externalModsLib.install(id, options),
+      remove: (id) => externalModsLib.remove(id),
+      setEnabled: (id, enabled) => externalModsLib.setEnabled(id, enabled),
+      safeMode: {
+        get: () => externalModsLib.safeMode.get(),
+        set: (enabled) => externalModsLib.safeMode.set(enabled),
+      },
+    },
   },
   cosmetics: {
     list: () => cosmeticsLib.list(),

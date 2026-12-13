@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "1.8.9",
+  "loader": "legacy-fabric",
+  "mods": [
+    {
+      "id": "ksyxis",
+      "name": "Ksyxis",
+      "version": "1.4.6",
+      "description": "Skips loading the spawn chunks, so worlds open faster and use less memory. Nothing about gameplay changes.",
+      "authors": ["VidTu"],
+      "license": "MIT",
+      "licenseUrl": "https://github.com/VidTu/Ksyxis/blob/main/LICENSE",
+      "source": "https://github.com/VidTu/Ksyxis",
+      "project": "https://modrinth.com/mod/ksyxis",
+      "projectId": "2ecVyZ49",
+      "versionId": "kzLBJQLn",
+      "file": "Ksyxis-1.4.6.jar",
+      "size": 23873,
+      "sha1": "6de6271329e0c83e3ccc0512a0d3cfcc3e790d3f",
+      "defaultEnabled": false,
+      "requiresRestart": true
+    },
+    {
+      "id": "phosphor-legacy",
+      "name": "Phosphor-Legacy",
+      "version": "0.1.5+1.8.9",
+      "description": "Asynchronous lighting engine. Removes lighting stutter while chunks load. Test this one first if the game misbehaves.",
+      "authors": ["Grayray75", "jellysquid3"],
+      "license": "LGPL-3.0-only",
+      "licenseUrl": "https://github.com/Grayray75/Phosphor-Legacy/blob/legacy/1.12.2/LICENSE.txt",
+      "source": "https://github.com/Grayray75/phosphor-legacy",
+      "project": "https://modrinth.com/mod/phosphor-legacy",
+      "projectId": "fLCmgUPa",
+      "versionId": "UdBfSdpd",
+      "file": "phosphor-legacy-0.1.5+1.8.9.jar",
+      "size": 70221,
+      "sha1": "54c259b7a0a5065dcc439b3cf45b82db003a9dc2",
+      "defaultEnabled": false,
+      "requiresRestart": true
+    }
+  ]
+}

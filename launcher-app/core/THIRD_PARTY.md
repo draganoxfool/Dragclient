@@ -13,5 +13,19 @@ Downloaded at runtime, not bundled or redistributed:
 | Legacy Fabric loader, intermediary, ASM, Mixin, patched LWJGL 2 | Legacy Fabric / FabricMC | Apache-2.0 (loader, ASM), MIT (Mixin), BSD-style (LWJGL) |
 | Drag Client mod jar | this repository | GPL-3.0 |
 
+Optional performance mods for 1.8.9 (downloaded from Modrinth only when the
+player asks, never bundled with the launcher):
+
+| Component | Source | License |
+|---|---|---|
+| Ksyxis 1.4.6 | https://github.com/VidTu/Ksyxis | MIT |
+| Phosphor-Legacy 0.1.5+1.8.9 | https://github.com/Grayray75/phosphor-legacy | LGPL-3.0-only |
+
+Each jar is pinned by Modrinth version id, file size and SHA-1 in
+`data/external-mods.json`; a mismatch is rejected. Legacy VanillaFix was
+evaluated and removed: its `PlayerEntityRendererMixin` merges the method our
+arm-colour redirect targets, so the two cannot load together.
+
 If a dependency is added later, list it here with its license and keep it
-compatible with GPL-3.0 (MIT, BSD, Apache-2.0, ISC).
+compatible with GPL-3.0 (MIT, BSD, Apache-2.0, ISC, LGPL-3.0 as a separate
+optional download).

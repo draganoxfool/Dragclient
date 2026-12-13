@@ -41,6 +41,12 @@ const flow = await core.auth.microsoftStart({ appId });
 await flow.done;               // public Account shape; never tokens
 
 await core.mods.sync(jarPath); // -> { path, changed, sha256 }
+
+core.mods.external.list();     // optional 1.8.9 performance mods + installed/cached state
+await core.mods.external.install(id);   // download (once), verify SHA-1, copy into mods/
+core.mods.external.remove(id);          // remove only that catalogue jar
+await core.mods.external.setEnabled(id, true);
+core.mods.external.safeMode.set(true);  // launch with no optional mods, restored on exit
 ```
 
 `core.play` installs anything missing first (valid files are skipped), syncs the
@@ -122,6 +128,9 @@ node launcher-app/core/cli.js accounts list
 node launcher-app/core/cli.js accounts add-offline Alex
 node launcher-app/core/cli.js ms-login --app-id <azure-application-id>
 node launcher-app/core/cli.js mods sync build/libs/dragclient-1.8.9.jar
+node launcher-app/core/cli.js mods external list
+node launcher-app/core/cli.js mods external install ksyxis
+node launcher-app/core/cli.js mods external safe-mode on
 ```
 
 Useful flags: `--data-dir <path>` (test in a scratch folder), `--memory <mb>`,

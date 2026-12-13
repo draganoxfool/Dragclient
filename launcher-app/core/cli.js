@@ -56,6 +56,10 @@ Commands:
   mods enable <id>         Turn a module on in the active profile
   mods disable <id>        Turn a module off in the active profile
   mods sync <jar>          Copy a Drag Client jar into instances/1.8.9/mods
+  mods external list       List optional 1.8.9 performance mods
+  mods external install <id>   Download and install one optional mod
+  mods external remove <id>    Remove one optional mod
+  mods external safe-mode on|off   Launch with no optional mods
 
 Global:
   --data-dir <path>        Override %APPDATA%\\.dragclient
@@ -242,7 +246,48 @@ async function main() {
       console.log(`${result.changed ? 'Copied' : 'Already up to date'}: ${result.path}`);
       return 0;
     }
-    throw new core.CoreError('UNKNOWN', `Unknown mods command "${sub || ''}". Use list, enable, disable or sync.`);
+    if (sub === 'external') {
+      const action = positional[2] || 'list';
+      const target = positional[3];
+      if (action === 'list') {
+        const mods = core.mods.external.list();
+        for (const mod of mods) {
+          const state = mod.installed ? 'installed' : (mod.cached ? 'cached' : '-');
+          console.log(`${mod.installed ? '[x]' : '[ ]'} ${mod.id.padEnd(20)} ${mod.version.padEnd(12)} ${state.padEnd(10)} ${mod.license.padEnd(14)} ${mod.name}`);
+        }
+        if (core.mods.external.safeMode.get()) {
+          console.log('Safe mode is on: optional mods are moved aside when the game starts.');
+        }
+        return 0;
+      }
+      if (action === 'install' || action === 'enable') {
+        if (!target) throw new core.CoreError('UNKNOWN', `Usage: mods external ${action} <id>`);
+        const result = await core.mods.external.install(String(target));
+        console.log(`${result.changed ? 'Installed' : 'Already installed'}: ${result.id}${result.fromCache ? ' (from cache)' : ''}`);
+        const mod = core.mods.external.list().find((entry) => entry.id === String(target));
+        console.log(`${mod.name} ${mod.version} — ${mod.license} — ${mod.source}`);
+        console.log('Restart Minecraft to load it. Use "mods external safe-mode on" if it breaks the game.');
+        return 0;
+      }
+      if (action === 'remove' || action === 'disable') {
+        if (!target) throw new core.CoreError('UNKNOWN', `Usage: mods external ${action} <id>`);
+        const result = core.mods.external.remove(String(target));
+        console.log(`${result.changed ? 'Removed' : 'Not installed'}: ${result.id}`);
+        return 0;
+      }
+      if (action === 'safe-mode') {
+        if (target === 'on' || target === 'off') {
+          const on = target === 'on';
+          core.mods.external.safeMode.set(on);
+          console.log(`Safe mode ${on ? 'on' : 'off'}.`);
+          return 0;
+        }
+        console.log(`Safe mode is ${core.mods.external.safeMode.get() ? 'on' : 'off'}. Usage: mods external safe-mode on|off`);
+        return 0;
+      }
+      throw new core.CoreError('UNKNOWN', `Unknown external mods command "${action}". Use list, install, remove or safe-mode.`);
+    }
+    throw new core.CoreError('UNKNOWN', `Unknown mods command "${sub || ''}". Use list, enable, disable, sync or external.`);
   }
 
   usage();
