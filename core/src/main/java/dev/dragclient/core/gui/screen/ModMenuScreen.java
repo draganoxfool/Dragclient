@@ -515,10 +515,10 @@ public final class ModMenuScreen extends UIScreen {
         Draw.roundedOutline(r, x, y, w, h, 7, 0.75f, Colors.fade(border, alpha));
 
         // Icon tile
-        int cc = m.category().color;
+        int cc = Theme.accent(0f);
         Draw.roundedGradient(r, x + 8, y + 8, 22, 22, 5, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
         String initials = initials(m.name());
-        Fonts.get(9f).drawCentered(r, initials, x + 19, y + 14.5f, Colors.fade(iconText(cc), alpha), false);
+        Fonts.get(9f).drawCentered(r, initials, x + 19, y + 14.5f, Colors.fade(Theme.ON_ACCENT, alpha), false);
 
         FontRenderer nf = Fonts.body();
         float nameMax = w - 44 - (m.versionTag() != null ? 22 : 0);
@@ -578,11 +578,11 @@ public final class ModMenuScreen extends UIScreen {
         if (live) gridHits.add(new Hit(hx - 2, y + 4, 16, 14, () -> toggleFavourite(m), () -> toggleFavourite(m)));
 
         // Big badge in the middle.
-        int cc = m.category().color;
+        int cc = Theme.accent(0f);
         float bs = 30, bx = x + (w - bs) / 2f, by = y + 25;
         Draw.shadow(r, bx, by + 2, bs, bs, 8, 8, Colors.fade(Colors.withAlpha(cc, 60), alpha));
         Draw.roundedGradient(r, bx, by, bs, bs, 8, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
-        Fonts.get(11f).drawCentered(r, initials(m.name()), bx + bs / 2f, by + bs / 2f - 5.5f, Colors.fade(iconText(cc), alpha), false);
+        Fonts.get(11f).drawCentered(r, initials(m.name()), bx + bs / 2f, by + bs / 2f - 5.5f, Colors.fade(Theme.ON_ACCENT, alpha), false);
         if (m.isBlocked()) Fonts.small().drawCentered(r, blockLabel(m), x + w / 2f, by + bs + 3, Colors.fade(Theme.WARNING, alpha), false);
 
         // Bottom row: gear and the on/off pill.
@@ -616,9 +616,9 @@ public final class ModMenuScreen extends UIScreen {
         if (on > 0.01f) Draw.rounded(r, x + 1.5f, y + 5, 2.5f, h - 10, 1.25f, Colors.fade(Colors.withAlpha(Theme.accent(0.3f), (int) (255 * on)), alpha));
         if (live) gridHits.add(new Hit(x, y, w, h, () -> activate(m), toggler(m)));
 
-        int cc = m.category().color;
+        int cc = Theme.accent(0f);
         Draw.roundedGradient(r, x + 8, y + 4, 16, 16, 4, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
-        Fonts.get(6.5f).drawCentered(r, initials(m.name()), x + 16, y + 8.5f, Colors.fade(iconText(cc), alpha), false);
+        Fonts.get(6.5f).drawCentered(r, initials(m.name()), x + 16, y + 8.5f, Colors.fade(Theme.ON_ACCENT, alpha), false);
         FontRenderer nf = Fonts.body();
         float ty = y + (h - nf.height()) / 2f;
         float nx = x + 30;
@@ -647,12 +647,9 @@ public final class ModMenuScreen extends UIScreen {
         }
     }
 
-    /** Black or white icon text that stays readable on the bright end of the category gradient. */
-    private static int iconText(int argb) {
-        int c = Colors.brighten(argb, 0.55f);
-        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-        int luminance = (r * 299 + g * 587 + b * 114) / 1000;
-        return luminance > 150 ? 0xFF0A0E18 : 0xFFFFFFFF;
+    /** Text shown for a module the current server does not allow. */
+    private static String blockLabel(Module m) {
+        return "Blocked by server";
     }
 
     private static String initials(String name) {
