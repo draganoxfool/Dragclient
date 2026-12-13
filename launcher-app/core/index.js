@@ -9,6 +9,7 @@ const launch = require('./lib/launch');
 const accountsLib = require('./lib/accounts');
 const auth = require('./lib/auth');
 const modsLib = require('./lib/mods');
+const cosmeticsLib = require('./lib/cosmetics');
 const util = require('./lib/util');
 
 const VERSION = '1.8.9';
@@ -274,6 +275,10 @@ const core = {
     sync: syncMods,
     list: () => modsLib.list(),
     toggle: (id, enabled) => modsLib.toggle(id, enabled),
+  },
+  cosmetics: {
+    list: () => cosmeticsLib.list(),
+    equip: (id, equipped) => cosmeticsLib.equip(id, equipped),
   },
   _paths: stateModule.paths,
   _store: getStore,

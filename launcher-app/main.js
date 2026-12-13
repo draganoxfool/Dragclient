@@ -3,7 +3,10 @@
 const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require('electron');
 const path = require('node:path');
 
+const core = require('./main-core');
+
 const RENDERER = path.join(__dirname, 'renderer');
+const SELFTEST = process.argv.includes('--selftest');
 
 const CSP =
   "default-src 'self'; img-src 'self' data: https://textures.minecraft.net; " +
@@ -49,6 +52,7 @@ function createWindow() {
       webviewTag: false,
       spellcheck: false,
       backgroundThrottling: false,
+      additionalArguments: SELFTEST ? ['--drag-selftest'] : [],
     },
   });
 
@@ -97,7 +101,7 @@ ipcMain.handle('clipboard:write', (_event, text) => {
   clipboard.writeText(String(text ?? ''));
 });
 ipcMain.handle('shell:open-folder', async () => {
-  const target = path.join(app.getPath('appData'), '.dragclient');
+  const target = core.folder() || path.join(app.getPath('appData'), '.dragclient');
   const error = await shell.openPath(target);
   return error || null;
 });
@@ -115,9 +119,26 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     hardenSession();
+    core.init();
+    core.register(() => mainWindow);
     mainWindow = createWindow();
 
-    if (process.argv.includes('--selftest')) {
+    if (process.argv.includes('--smoke')) {
+      // Developer check for the real IPC path: print the API state and quit.
+      mainWindow.webContents.once('did-finish-load', async () => {
+        try {
+          const value = await mainWindow.webContents.executeJavaScript('window.drag.state.get()', true);
+          console.log(JSON.stringify(value));
+          app.exit(0);
+        } catch (error) {
+          console.error('smoke failed:', error.message);
+          app.exit(1);
+        }
+      });
+      return;
+    }
+
+    if (SELFTEST) {
       const { runSelftest } = require('./selftest');
       try {
         await runSelftest(mainWindow);
