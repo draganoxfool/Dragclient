@@ -26,20 +26,53 @@
   let layerOpener = null;
   let menuEl = null;
 
+  const ART = {
+    gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+    keys: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>',
+    click: '<path d="M6 4l12 6-5 2-2 5z"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+    bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+    zoom: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
+    flame: '<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.6-2.6 1.5-3.5.2 1 .9 1.7 1.7 2C11 7.5 11.2 5 12 3z"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    cross: '<circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    eye: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    pin: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    ping: '<path d="M4 20V10M9 20V6M14 20V9M19 20V4"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    chip: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    bottle: '<path d="M10 3h4v3l3 4v10H7V10l3-4z"/><path d="M7 13h10"/>',
+    compass: '<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 5-4 2 2-5z"/>',
+    list: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5M18 20a6 6 0 0 0-3-5"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2"/>',
+    sparkle: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12l-8-4.5M12 12v9"/>',
+    tooltip: '<path d="M4 5h16v10H10l-6 4z"/><path d="M8 9h8M8 12h5"/>',
+    grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9z"/>',
+    sliders: '<path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/>',
+  };
+
   const MOD_ICONS = {
-    'FPS display': '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
-    Keystrokes: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>',
-    'CPS counter': '<path d="M6 4l12 6-5 2-2 5z"/>',
-    'Armor status': '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
-    'Toggle sprint': '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
-    Zoom: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
-    'Combo counter': '<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.6-2.6 1.5-3.5.2 1 .9 1.7 1.7 2C11 7.5 11.2 5 12 3z"/>',
-    'Hit color': '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-    'Resource counter': '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M12 9l-3-5M12 9l3-5"/>',
-    'Custom crosshair': '<circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
-    Skybox: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    Freelook: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
-    Waypoints: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    fps: ART.gauge, cps: ART.click, keystrokes: ART.keys, ping: ART.ping,
+    coordinates: ART.compass, direction: ART.compass, clock: ART.clock, memory: ART.chip,
+    armor_status: ART.shield, potion_effects: ART.bottle, combo_counter: ART.flame,
+    speed: ART.bolt, toggle_sprint: ART.bolt, zoom: ART.zoom, freelook: ART.eye,
+    waypoints: ART.pin, skybox: ART.moon, crosshair: ART.cross, hit_color: ART.drop,
+    item_physics: ART.cube, chat: ART.chat, scoreboard: ART.list, tab_list: ART.users,
+    tooltips: ART.tooltip, smart_fps: ART.sparkle, client: ART.gear, block_outline: ART.cube,
+    held_item_info: ART.cube, item_counter: ART.grid, paperdoll: ART.users,
+  };
+
+  const CATEGORY_ART = {
+    hud: ART.grid,
+    pvp: ART.star,
+    visual: ART.eye,
+    utility: ART.sliders,
+    client: ART.gear,
   };
 
   const CAPE_PATH = 'M6 3h44l5 55c-18 6-36 6-54 0z';
@@ -133,7 +166,8 @@
 
       const icon = document.createElement('span');
       icon.className = 'ico';
-      icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MOD_ICONS[mod.name] || ''}</svg>`;
+      const art = MOD_ICONS[mod.id] || CATEGORY_ART[mod.category] || ART.grid;
+      icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
 
       const text = document.createElement('div');
       text.textContent = mod.name;
@@ -255,9 +289,11 @@
       remove.tabIndex = 0;
       remove.addEventListener('click', async (event) => {
         event.stopPropagation();
-        accounts = await window.drag.accounts.remove(account.id);
+        await window.drag.accounts.remove(account.id);
+        accounts = await window.drag.accounts.list();
         renderAccounts();
         renderChip();
+        refreshSetup();
       });
       remove.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -268,7 +304,8 @@
       });
 
       row.addEventListener('click', async () => {
-        accounts = await window.drag.accounts.setActive(account.id);
+        await window.drag.accounts.setActive(account.id);
+        accounts = await window.drag.accounts.list();
         renderAccounts();
         renderChip();
       });
@@ -562,9 +599,9 @@
     $('#welcomeOffline').addEventListener('click', async () => {
       $('#welcomeErr').hidden = true;
       try {
-        const next = await window.drag.accounts.addOffline($('#welcomeName').value);
+        await window.drag.accounts.addOffline($('#welcomeName').value);
         $('#welcomeName').value = '';
-        await finishWelcome(next);
+        await finishWelcome(await window.drag.accounts.list());
       } catch (error) {
         $('#welcomeErr').textContent = error.message || 'Could not add that account.';
         $('#welcomeErr').hidden = false;
@@ -632,9 +669,12 @@
       const errorEl = $('#accErr');
       errorEl.hidden = true;
       try {
-        accounts = await window.drag.accounts.addOffline(input.value);
+        await window.drag.accounts.addOffline(input.value);
+        accounts = await window.drag.accounts.list();
         input.value = '';
         renderAccounts();
+        renderChip();
+        refreshSetup();
       } catch (error) {
         errorEl.textContent = error.message || 'Could not add that account.';
         errorEl.hidden = false;

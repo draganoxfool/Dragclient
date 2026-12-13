@@ -518,7 +518,7 @@ public final class ModMenuScreen extends UIScreen {
         int cc = m.category().color;
         Draw.roundedGradient(r, x + 8, y + 8, 22, 22, 5, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
         String initials = initials(m.name());
-        Fonts.get(9f).drawCentered(r, initials, x + 19, y + 14.5f, Colors.fade(0xFFFFFFFF, alpha), false);
+        Fonts.get(9f).drawCentered(r, initials, x + 19, y + 14.5f, Colors.fade(iconText(cc), alpha), false);
 
         FontRenderer nf = Fonts.body();
         float nameMax = w - 44 - (m.versionTag() != null ? 22 : 0);
@@ -528,7 +528,7 @@ public final class ModMenuScreen extends UIScreen {
             Draw.rounded(r, bx, y + 9, 20, 9, 3, Colors.fade(Colors.withAlpha(cc, 60), alpha));
             Fonts.get(6f).drawCentered(r, m.versionTag(), bx + 10, y + 10.5f, Colors.fade(cc, alpha), false);
         }
-        String sub = m.isBlocked() ? "Blocked by server" : m.category().displayName;
+        String sub = m.isBlocked() ? blockLabel(m) : m.category().displayName;
         Fonts.small().draw(r, sub, x + 36, y + 20, Colors.fade(m.isBlocked() ? Theme.WARNING : Theme.TEXT_FAINT, alpha), false);
 
         List<String> desc = wrap(Fonts.small(), m.description(), w - 16);
@@ -582,8 +582,8 @@ public final class ModMenuScreen extends UIScreen {
         float bs = 30, bx = x + (w - bs) / 2f, by = y + 25;
         Draw.shadow(r, bx, by + 2, bs, bs, 8, 8, Colors.fade(Colors.withAlpha(cc, 60), alpha));
         Draw.roundedGradient(r, bx, by, bs, bs, 8, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
-        Fonts.get(11f).drawCentered(r, initials(m.name()), bx + bs / 2f, by + bs / 2f - 5.5f, Colors.fade(0xFFFFFFFF, alpha), false);
-        if (m.isBlocked()) Fonts.small().drawCentered(r, "Blocked by server", x + w / 2f, by + bs + 3, Colors.fade(Theme.WARNING, alpha), false);
+        Fonts.get(11f).drawCentered(r, initials(m.name()), bx + bs / 2f, by + bs / 2f - 5.5f, Colors.fade(iconText(cc), alpha), false);
+        if (m.isBlocked()) Fonts.small().drawCentered(r, blockLabel(m), x + w / 2f, by + bs + 3, Colors.fade(Theme.WARNING, alpha), false);
 
         // Bottom row: gear and the on/off pill.
         boolean hasSettings = !m.settings().isEmpty() || m.bindable();
@@ -618,7 +618,7 @@ public final class ModMenuScreen extends UIScreen {
 
         int cc = m.category().color;
         Draw.roundedGradient(r, x + 8, y + 4, 16, 16, 4, Colors.fade(cc, alpha), Colors.fade(Colors.brighten(cc, 0.55f), alpha), false);
-        Fonts.get(6.5f).drawCentered(r, initials(m.name()), x + 16, y + 8.5f, Colors.fade(0xFFFFFFFF, alpha), false);
+        Fonts.get(6.5f).drawCentered(r, initials(m.name()), x + 16, y + 8.5f, Colors.fade(iconText(cc), alpha), false);
         FontRenderer nf = Fonts.body();
         float ty = y + (h - nf.height()) / 2f;
         float nx = x + 30;
@@ -626,7 +626,7 @@ public final class ModMenuScreen extends UIScreen {
         String name = nf.trim(m.name(), Math.max(40, (rightEdge - nx) * 0.4f));
         nf.draw(r, name, nx, ty, Colors.fade(Theme.TEXT, alpha), false);
         nx += nf.width(name) + 8;
-        String cat = m.isBlocked() ? "Blocked by server" : m.category().displayName;
+        String cat = m.isBlocked() ? blockLabel(m) : m.category().displayName;
         Fonts.small().draw(r, cat, nx, ty + 1.5f, Colors.fade(m.isBlocked() ? Theme.WARNING : Theme.TEXT_FAINT, alpha), false);
         nx += Fonts.small().width(cat) + 10;
         if (rightEdge - nx > 30) {
@@ -645,6 +645,14 @@ public final class ModMenuScreen extends UIScreen {
             Draw.circle(r, sx + 5.5f + on * 11f, sy + 5.5f, 4f, Colors.fade(on > 0.5f ? Theme.ON_ACCENT : Theme.TEXT_DIM, alpha));
             if (live) gridHits.add(new Hit(sx - 4, y, 30, h, m::toggle, m::toggle));
         }
+    }
+
+    /** Black or white icon text that stays readable on the bright end of the category gradient. */
+    private static int iconText(int argb) {
+        int c = Colors.brighten(argb, 0.55f);
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        int luminance = (r * 299 + g * 587 + b * 114) / 1000;
+        return luminance > 150 ? 0xFF0A0E18 : 0xFFFFFFFF;
     }
 
     private static String initials(String name) {

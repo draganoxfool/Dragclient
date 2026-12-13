@@ -266,9 +266,18 @@ function register(getWindowFn) {
   ipcMain.handle('drag:play', () => play());
 
   ipcMain.handle('drag:accounts-list', () => core.accounts.list());
-  ipcMain.handle('drag:accounts-add-offline', (_event, name) => core.accounts.addOffline(name));
-  ipcMain.handle('drag:accounts-remove', (_event, id) => core.accounts.remove(String(id)));
-  ipcMain.handle('drag:accounts-active', (_event, id) => core.accounts.setActive(String(id)));
+  ipcMain.handle('drag:accounts-add-offline', (_event, name) => {
+    core.accounts.addOffline(name);
+    return core.accounts.list();
+  });
+  ipcMain.handle('drag:accounts-remove', (_event, id) => {
+    core.accounts.remove(String(id));
+    return core.accounts.list();
+  });
+  ipcMain.handle('drag:accounts-active', (_event, id) => {
+    core.accounts.setActive(String(id));
+    return core.accounts.list();
+  });
   ipcMain.handle('drag:accounts-add-microsoft', () => addMicrosoft());
   ipcMain.handle('drag:accounts-cancel-microsoft', () => cancelMicrosoft());
 
