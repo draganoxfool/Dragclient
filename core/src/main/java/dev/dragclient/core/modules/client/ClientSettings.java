@@ -17,7 +17,7 @@ import dev.dragclient.core.util.Keys;
 /** Global client preferences (always on). */
 public final class ClientSettings extends Module {
     public final KeySetting menuKey = add(new KeySetting("Menu Key", Keys.RIGHT_SHIFT));
-    public final ModeSetting theme = add(new ModeSetting("Theme", "Aurora", Theme.presetNames())
+    public final ModeSetting theme = add(new ModeSetting("Theme", "White", Theme.presetNames())
             .describe("Colours for every menu; also sets the accents below"));
     public final ModeSetting menuBackground = add(new ModeSetting("Menu Background", THEME_DEFAULT, backgroundModes())
             .describe("Animated shader behind the main menu and launcher"));
@@ -27,8 +27,8 @@ public final class ClientSettings extends Module {
             .visibleWhen(glassPanels::on));
     public final BoolSetting shaderUi = add(new BoolSetting("Shader Rendering", true)
             .describe("Draw the UI with GPU shaders; turn off if menus look broken"));
-    public final ColorSetting accentA = add(new ColorSetting("Accent Primary", 0xFF2DE2C1, false));
-    public final ColorSetting accentB = add(new ColorSetting("Accent Secondary", 0xFF8A5CFF, false));
+    public final ColorSetting accentA = add(new ColorSetting("Accent Primary", 0xFFFFFFFF, false));
+    public final ColorSetting accentB = add(new ColorSetting("Accent Secondary", 0xFF9AA0AA, false));
     public final BoolSetting animatedAccent = add(new BoolSetting("Animated Accent", true));
     public final NumberSetting uiOpacity = add(new NumberSetting("Menu Opacity", 92, 50, 100, 1).suffix("%"));
     public final ModeSetting uiFont = add(new ModeSetting("Interface Font", "Segoe UI",

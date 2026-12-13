@@ -22,7 +22,7 @@ public final class TargetHud extends HudElement {
     private final NumberSetting hideAfter = add(new NumberSetting("Hide After", 4, 1, 15, 1).suffix("s"));
     private final BoolSetting blur = add(new BoolSetting("Blur Behind", false));
     private final ColorSetting background = add(new ColorSetting("Background Color", 0x90000000));
-    private final ColorSetting accent = add(new ColorSetting("Accent", 0xFF2DE2C1));
+    private final ColorSetting accent = add(new ColorSetting("Accent", 0xFFFFFFFF));
 
     private int target = -1;
     private boolean targetIsPlayer;

@@ -13,8 +13,8 @@ import dev.dragclient.core.setting.NumberSetting;
 public final class HandChams extends Module {
     public final ModeSetting mode = add(new ModeSetting("Mode", "Tint", "Tint", "Flat", "Glow", "Wireframe"));
     public final ModeSetting target = add(new ModeSetting("Apply To", "Both", "Both", "Arm", "Item"));
-    public final ColorSetting armColor = add(new ColorSetting("Arm Color", 0xB32DE2C1));
-    public final ColorSetting itemColor = add(new ColorSetting("Item Color", 0xB38A5CFF));
+    public final ColorSetting armColor = add(new ColorSetting("Arm Color", 0xB3FFFFFF));
+    public final ColorSetting itemColor = add(new ColorSetting("Item Color", 0xB39AA0AA));
     public final NumberSetting lineWidth = add(new NumberSetting("Wireframe Width", 1.5, 0.5, 4, 0.5)
             .visibleWhen(() -> mode.is("Wireframe")));
 

@@ -1,9 +1,9 @@
 package dev.dragclient.core.module;
 
 public enum Category {
-    HUD("HUD", 0xFF2DE2C1),
+    HUD("HUD", 0xFFFFFFFF),
     COMBAT("Combat", 0xFFFF5470),
-    VISUAL("Visual", 0xFF8A5CFF),
+    VISUAL("Visual", 0xFF9AA0AA),
     MECHANIC("Mechanic", 0xFFFFB547),
     UTILITY("Utility", 0xFF4DA3FF),
     PERFORMANCE("Performance", 0xFF5BE37A),

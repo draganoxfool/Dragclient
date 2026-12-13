@@ -13,8 +13,8 @@ import dev.dragclient.core.setting.ColorSetting;
 /** Rolling 6-second graph of left/right CPS. */
 public final class CpsGraphHud extends HudElement {
     private final BoolSetting showRight = add(new BoolSetting("Show Right Click", true));
-    private final ColorSetting leftColor = add(new ColorSetting("Left Color", 0xFF2DE2C1));
-    private final ColorSetting rightColor = add(new ColorSetting("Right Color", 0xFF8A5CFF));
+    private final ColorSetting leftColor = add(new ColorSetting("Left Color", 0xFFFFFFFF));
+    private final ColorSetting rightColor = add(new ColorSetting("Right Color", 0xFF9AA0AA));
     private final int[] left = new int[120];
     private final int[] right = new int[120];
     private int head;

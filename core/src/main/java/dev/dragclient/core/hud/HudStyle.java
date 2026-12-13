@@ -31,7 +31,7 @@ public final class HudStyle {
                 .describe("Frosted glass: blurs the world behind the element")
                 .visibleWhen(background::on));
         border = adder.add(new BoolSetting("Border", false).visibleWhen(background::on));
-        borderColor = adder.add(new ColorSetting("Border Color", 0xFF2DE2C1).visibleWhen(() -> background.on() && border.on()));
+        borderColor = adder.add(new ColorSetting("Border Color", 0xFFFFFFFF).visibleWhen(() -> background.on() && border.on()));
         radius = adder.add(new NumberSetting("Corner Radius", 2, 0, 8, 0.5).visibleWhen(background::on));
         textColor = adder.add(new ColorSetting("Text Color", 0xFFFFFFFF));
         shadow = adder.add(new BoolSetting("Text Shadow", true));

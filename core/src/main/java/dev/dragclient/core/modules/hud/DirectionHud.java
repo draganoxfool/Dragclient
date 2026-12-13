@@ -16,7 +16,7 @@ import dev.dragclient.core.setting.Setting;
 public final class DirectionHud extends HudElement {
     private final NumberSetting width = add(new NumberSetting("Width", 140, 80, 260, 5));
     private final BoolSetting degrees = add(new BoolSetting("Show Degrees", true));
-    private final ColorSetting marker = add(new ColorSetting("Marker Color", 0xFF2DE2C1));
+    private final ColorSetting marker = add(new ColorSetting("Marker Color", 0xFFFFFFFF));
     private final HudStyle style;
     private static final String[] LABELS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 

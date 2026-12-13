@@ -17,7 +17,7 @@ public final class MouseStrokesHud extends HudElement {
     private final NumberSetting size = add(new NumberSetting("Size", 40, 24, 80, 2));
     private final NumberSetting sensitivity = add(new NumberSetting("Sensitivity", 1, 0.25, 4, 0.25).suffix("x"));
     private final BoolSetting trail = add(new BoolSetting("Trail", true));
-    private final ColorSetting dot = add(new ColorSetting("Dot Color", 0xFF2DE2C1));
+    private final ColorSetting dot = add(new ColorSetting("Dot Color", 0xFFFFFFFF));
     private final ColorSetting background = add(new ColorSetting("Background Color", 0x80000000));
 
     private float lastYaw = Float.NaN, lastPitch;

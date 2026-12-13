@@ -18,7 +18,7 @@ public final class AttackIndicatorHud extends HudElement {
     private final BoolSetting hideReady = add(new BoolSetting("Hide When Charged", true));
     public final BoolSetting hideVanilla = add(new BoolSetting("Hide Vanilla Indicator", true));
     private final ColorSetting charging = add(new ColorSetting("Charging Color", 0xFFFFFFFF));
-    private final ColorSetting ready = add(new ColorSetting("Charged Color", 0xFF2DE2C1));
+    private final ColorSetting ready = add(new ColorSetting("Charged Color", 0xFFFFFFFF));
 
     public AttackIndicatorHud() {
         super("Attack Indicator", "Restyle the attack cooldown indicator.", Category.COMBAT, Feature.ATTACK_COOLDOWN);
