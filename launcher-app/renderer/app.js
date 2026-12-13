@@ -42,13 +42,22 @@
     Waypoints: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   };
 
-  const GLYPHS = {
-    'obsidian-cape': 'g1',
-    crown: 'g2',
-    hood: 'g3',
-    wings: 'g4',
-    'ghost-cape': 'g1',
+  const CAPE_PATH = 'M6 3h44l5 55c-18 6-36 6-54 0z';
+
+  // Small original previews for the local cosmetics. currentColor follows the accent.
+  const COSMETIC_ART = {
+    cape_aurora: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="' + CAPE_PATH + '" fill="currentColor" opacity=".28"/><path d="M12 16c8 5 24 5 32 0M10 28c9 6 27 6 36 0M9 41c10 6 28 6 38 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    cape_galaxy: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="' + CAPE_PATH + '" fill="currentColor" opacity=".22"/><circle cx="18" cy="20" r="6" fill="currentColor" opacity=".5"/><circle cx="38" cy="38" r="9" fill="currentColor" opacity=".3"/><circle cx="16" cy="44" r="1.6" fill="currentColor"/><circle cx="30" cy="14" r="1.4" fill="currentColor"/><circle cx="42" cy="23" r="1.8" fill="currentColor"/><circle cx="24" cy="34" r="1.4" fill="currentColor"/></svg>',
+    hat_crown: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 44h44l-4-30-12 11L28 8 22 25 10 14z" fill="currentColor"/><path d="M8 48h40v7H8z" fill="currentColor" opacity=".7"/><circle cx="28" cy="34" r="3" fill="currentColor" opacity=".35"/></svg>',
+    hat_horns: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M8 54c-4-12-2-26 8-38 2 9 4 14 8 18-6 4-9 10-9 20zM48 54c4-12 2-26-8-38-2 9-4 14-8 18 6 4 9 10 9 20z" fill="currentColor"/><path d="M16 52h24v8H16z" fill="currentColor" opacity=".25"/></svg>',
+    wings_angel: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M26 56C12 50 4 38 4 22c8 3 14 8 18 15 2-9 4-16 4-22 1 6 3 13 5 22 4-7 10-12 18-15 0 16-8 28-22 34z" fill="currentColor"/><path d="M28 24v32" stroke="currentColor" stroke-width="2" opacity=".4"/></svg>',
+    // Mock-only ids used by the selftest.
+    'obsidian-cape': '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 3h44l5 55c-18 6-36 6-54 0z" fill="currentColor"/></svg>',
+    'ghost-cape': '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 3h44l5 55c-18 6-36 6-54 0z" fill="none" stroke="currentColor" stroke-width="3" opacity=".6"/></svg>',
+    hood: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M8 56c0-20 8-34 20-34s20 14 20 34z" fill="currentColor" opacity=".7"/><path d="M20 56c0-10 3-17 8-17s8 7 8 17z" fill="currentColor"/></svg>',
   };
+  COSMETIC_ART.crown = COSMETIC_ART.hat_crown;
+  COSMETIC_ART.wings = COSMETIC_ART.wings_angel;
 
   function luminance(hex) {
     const value = hex.replace('#', '');
@@ -99,6 +108,10 @@
     $('#memoryLabel').textContent = `Memory ${memoryLabel(settings.memoryMb)}`;
     $('#versionLabel').textContent = state?.setup?.version || '1.8.9';
     $('#mc').textContent = `${modsOn} of ${mods.length} mods on.`;
+
+    const wornNames = cosmetics.filter((cosmetic) => cosmetic.equipped).map((cosmetic) => cosmetic.name);
+    const previewNote = $('.prev .note');
+    if (previewNote) previewNote.textContent = wornNames.length ? `Worn: ${wornNames.join(', ')}` : 'Only you can see cosmetics.';
   }
 
   function renderChip() {
@@ -171,7 +184,8 @@
       tile.setAttribute('aria-pressed', String(Boolean(cosmetic.equipped)));
 
       const glyph = document.createElement('i');
-      glyph.className = `glyph ${GLYPHS[cosmetic.id] || 'g4'}`;
+      glyph.className = 'pv';
+      glyph.innerHTML = COSMETIC_ART[cosmetic.id] || COSMETIC_ART.cape_aurora;
 
       const name = document.createElement('b');
       name.textContent = cosmetic.name;
@@ -184,7 +198,14 @@
         cosmetic.equipped = next;
         tile.setAttribute('aria-pressed', String(next));
         refreshSetup();
-        await window.drag.cosmetics.equip(cosmetic.id, next);
+        try {
+          await window.drag.cosmetics.equip(cosmetic.id, next);
+        } catch (error) {
+          cosmetic.equipped = !next;
+          tile.setAttribute('aria-pressed', String(!next));
+          refreshSetup();
+          statLine.textContent = error.message || 'The cosmetic could not be saved.';
+        }
       });
       tiles.appendChild(tile);
     });
@@ -262,6 +283,30 @@
     accounts = await window.drag.accounts.list();
     renderAccounts();
     openLayer($('#accountModal'));
+  }
+
+  /* ---------- first run ---------- */
+
+  function openWelcome() {
+    $('#welcomeErr').hidden = true;
+    openLayer($('#welcome'));
+    $('#welcomeName').focus();
+  }
+
+  async function finishWelcome(nextAccounts) {
+    accounts = nextAccounts || (await window.drag.accounts.list());
+    renderAccounts();
+    renderChip();
+    refreshSetup();
+    closeLayer($('#welcome'));
+  }
+
+  function startPlay() {
+    if (!accounts.length) {
+      openWelcome();
+      return;
+    }
+    window.drag.play();
   }
 
   /* ---------- layers ---------- */
@@ -346,6 +391,7 @@
       accounts = await window.drag.accounts.list();
       renderChip();
       if (!$('#accountModal').hidden) renderAccounts();
+      if (!$('#welcome').hidden && accounts.length) await finishWelcome(accounts);
       return;
     }
     if (payload && payload.userCode) openMicrosoft(payload);
@@ -486,6 +532,7 @@
     refreshSetup();
     if (state.status) handleStatus(state.status);
     else setPlayState('idle');
+    if (!accounts.length) openWelcome();
 
     // window controls
     $('#winMin').addEventListener('click', () => window.drag.win.minimize());
@@ -504,11 +551,36 @@
     // play
     playButton.addEventListener('click', () => {
       if (playButton.getAttribute('aria-disabled') === 'true') return;
-      window.drag.play();
+      startPlay();
     });
     $('#retry').addEventListener('click', () => {
       setPlayState('idle');
-      window.drag.play();
+      startPlay();
+    });
+
+    // first run: offline name or Microsoft, no hidden default account
+    $('#welcomeOffline').addEventListener('click', async () => {
+      $('#welcomeErr').hidden = true;
+      try {
+        const next = await window.drag.accounts.addOffline($('#welcomeName').value);
+        $('#welcomeName').value = '';
+        await finishWelcome(next);
+      } catch (error) {
+        $('#welcomeErr').textContent = error.message || 'Could not add that account.';
+        $('#welcomeErr').hidden = false;
+      }
+    });
+    $('#welcomeName').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') $('#welcomeOffline').click();
+    });
+    $('#welcomeMs').addEventListener('click', async () => {
+      $('#welcomeErr').hidden = true;
+      try {
+        await window.drag.accounts.addMicrosoft();
+      } catch (error) {
+        $('#welcomeErr').textContent = error.message || 'Could not start Microsoft sign-in.';
+        $('#welcomeErr').hidden = false;
+      }
     });
 
     // version and memory

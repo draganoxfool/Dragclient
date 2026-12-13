@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, session, shell } = require('electron');
 const path = require('node:path');
 
 const core = require('./main-core');
@@ -14,6 +14,8 @@ const CSP =
   "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 let mainWindow = null;
+let tray = null;
+let hiddenForGame = false;
 
 function hardenSession() {
   const ses = session.defaultSession;
@@ -27,6 +29,35 @@ function hardenSession() {
   });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
+}
+
+function trayIconPath() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.ico')
+    : path.join(__dirname, '..', 'icon.ico');
+}
+
+function showWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  hiddenForGame = false;
+  mainWindow.show();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+}
+
+function ensureTray() {
+  if (tray) return tray;
+  const icon = nativeImage.createFromPath(trayIconPath());
+  tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
+  tray.setToolTip('Drag Client');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Open Drag Client', click: showWindow },
+    { type: 'separator' },
+    { label: 'Quit', click: () => app.quit() },
+  ]));
+  tray.on('click', showWindow);
+  tray.on('double-click', showWindow);
+  return tray;
 }
 
 function createWindow() {
@@ -122,6 +153,19 @@ if (!app.requestSingleInstanceLock()) {
     core.init();
     core.register(() => mainWindow);
     mainWindow = createWindow();
+
+    // While Minecraft runs, get out of the way: hide to the tray and come back on exit.
+    core.onStatus((next) => {
+      if (next.state === 'playing') {
+        ensureTray();
+        if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+          hiddenForGame = true;
+          mainWindow.hide();
+        }
+      } else if ((next.state === 'idle' || next.state === 'error') && hiddenForGame) {
+        showWindow();
+      }
+    });
 
     if (process.argv.includes('--smoke')) {
       // Developer check for the real IPC path: print the API state and quit.

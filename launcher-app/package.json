@@ -40,6 +40,10 @@
       {
         "from": "build/dragclient.jar",
         "to": "dragclient.jar"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "asar": true,

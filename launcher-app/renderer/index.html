@@ -126,6 +126,26 @@
     </section>
   </div>
 
+  <!-- First run -->
+  <div class="scrim" id="welcome" hidden>
+    <div class="g slab modal welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="welcomeTitle">Welcome to Drag Client</h2>
+          <div class="sub">Minecraft 1.8.9 needs an account. An offline name works in single player; sign in with Microsoft for online servers.</div>
+        </div>
+      </div>
+      <div class="add-offline">
+        <input class="inp" id="welcomeName" placeholder="Offline username" maxlength="16" aria-label="Offline username">
+        <button class="btn" id="welcomeOffline">Continue offline</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="welcomeMs">Sign in with Microsoft</button>
+      </div>
+      <p class="err" id="welcomeErr" hidden></p>
+    </div>
+  </div>
+
   <!-- Accounts -->
   <div class="scrim" id="accountModal" hidden>
     <div class="g slab modal" role="dialog" aria-modal="true" aria-labelledby="accTitle">

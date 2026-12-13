@@ -26,7 +26,7 @@ function file() {
 
 function read() {
   const data = util.readJson(file(), null);
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return { loadout: {} };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { loadout: { equipped: {} } };
   if (!data.loadout || typeof data.loadout !== 'object' || Array.isArray(data.loadout)) data.loadout = {};
   if (!data.loadout.equipped || typeof data.loadout.equipped !== 'object' || Array.isArray(data.loadout.equipped)) {
     data.loadout.equipped = {};

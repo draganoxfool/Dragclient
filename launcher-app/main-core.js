@@ -33,6 +33,7 @@ let status = { ...STATUS_IDLE };
 let ready = false;
 let auth = null;
 let getWindow = () => null;
+let statusHook = null;
 
 function log(...args) {
   const line = `[${new Date().toISOString()}] ${args.map(String).join(' ')}\n`;
@@ -57,11 +58,17 @@ function encryption() {
 }
 
 function init() {
-  dataDir = path.join(app.getPath('appData'), '.dragclient');
+  // --data-dir is for development and tests; normal runs use %APPDATA%\.dragclient.
+  const index = process.argv.indexOf('--data-dir');
+  const override = index >= 0 ? process.argv[index + 1] : null;
+  dataDir = override
+    ? path.resolve(override)
+    : path.join(app.getPath('appData'), '.dragclient');
   fs.mkdirSync(dataDir, { recursive: true });
   core.init({ dataDir, crypto: encryption(), log });
   loadSettings();
   ready = true;
+  log(`[launcher] Data folder ${dataDir}; ${core.accounts.list().length} account(s), ${core.mods.list().length} modules.`);
 }
 
 function settingsPath() {
@@ -142,6 +149,14 @@ function send(channel, payload) {
 function setStatus(next) {
   status = { state: next.state, text: String(next.text || '') };
   send('drag:status', status);
+  if (statusHook) {
+    try { statusHook(status); } catch (error) { log('[core] status hook failed:', error.message); }
+  }
+}
+
+/** Lets the main process react to game status, e.g. hide the launcher while playing. */
+function onStatus(callback) {
+  statusHook = typeof callback === 'function' ? callback : null;
 }
 
 /** A built jar in the dev tree, or the jar shipped next to the app resources. */
@@ -195,10 +210,7 @@ async function play() {
     javaPath: settings.javaPath || undefined,
     modJarPath: jar,
     onProgress: (event) => send('drag:progress', event),
-    onStatus: (event) => {
-      status = { state: event.state, text: String(event.text || '') };
-      send('drag:status', status);
-    },
+    onStatus: (event) => setStatus(event),
     onLog: (line) => {
       try { fs.appendFileSync(path.join(core._paths().instanceLogs, 'game.log'), `${line}\n`); } catch (_) { /* ignore */ }
     },
@@ -277,6 +289,7 @@ module.exports = {
   register,
   state,
   play,
+  onStatus,
   log,
   folder: () => dataDir,
   isReady: () => ready,
