@@ -272,6 +272,8 @@ const core = {
   },
   mods: {
     sync: syncMods,
+    list: () => modsLib.list(),
+    toggle: (id, enabled) => modsLib.toggle(id, enabled),
   },
   _paths: stateModule.paths,
   _store: getStore,

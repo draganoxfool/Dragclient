@@ -1,0 +1,877 @@
+{
+  "version": 1,
+  "minecraft": "1.8.9",
+  "supportedFeatures": [
+    "OLD_ANIMATIONS",
+    "MOUSE_DELAY_FIX",
+    "BORDERLESS",
+    "TEXTURE_ANIMATIONS",
+    "MOTION_BLUR"
+  ],
+  "modules": [
+    {
+      "id": "client",
+      "name": "Client",
+      "description": "Drag Client's global settings: theme, menu key and notifications.",
+      "category": "client",
+      "defaultEnabled": true,
+      "toggleable": false,
+      "versionTag": null
+    },
+    {
+      "id": "fps",
+      "name": "FPS",
+      "description": "Shows your frames per second.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "cps",
+      "name": "CPS",
+      "description": "Clicks per second for left and/or right mouse.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "keystrokes",
+      "name": "Keystrokes",
+      "description": "Shows your movement keys and mouse clicks.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "ping",
+      "name": "Ping",
+      "description": "Your latency to the server.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "coordinates",
+      "name": "Coordinates",
+      "description": "Your position, facing and biome.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "direction",
+      "name": "Direction",
+      "description": "A compass strip showing your heading.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "armor_status",
+      "name": "Armor Status",
+      "description": "Your armor and held item with durability.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "potion_effects",
+      "name": "Potion Effects",
+      "description": "Active effects with time remaining.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "description": "Real-world time.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "Java heap usage.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "server_address",
+      "name": "Server Address",
+      "description": "The server you're connected to.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "reach_display",
+      "name": "Reach Display",
+      "description": "Distance of your most recent hit.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "combo_counter",
+      "name": "Combo Counter",
+      "description": "Consecutive hits on a target without being hit back.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "speed",
+      "name": "Speed",
+      "description": "Your movement speed.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "saturation",
+      "name": "Saturation",
+      "description": "Hidden hunger saturation value.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "item_counter",
+      "name": "Item Counter",
+      "description": "Counts arrows, pots, pearls, gapples and more.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "pack_display",
+      "name": "Pack Display",
+      "description": "Name of your active resource pack.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "session_time",
+      "name": "Session Time",
+      "description": "How long you've been playing.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "day_counter",
+      "name": "Day Counter",
+      "description": "Current in-game day.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "stopwatch",
+      "name": "Stopwatch",
+      "description": "A hotkey stopwatch.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "custom_text",
+      "name": "Custom Text",
+      "description": "Any text you like. Supports & colour codes.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "cps_graph",
+      "name": "CPS Graph",
+      "description": "A live graph of your clicking.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "durability_alerts",
+      "name": "Durability Alerts",
+      "description": "Warns you before your gear breaks.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "target_hud",
+      "name": "Target HUD",
+      "description": "Health and distance of the player or mob you're fighting.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "tps",
+      "name": "TPS",
+      "description": "Server ticks per second (20 is a healthy server).",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "system_info",
+      "name": "System Info",
+      "description": "CPU, RAM and graphics card at a glance.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "mouse_strokes",
+      "name": "Mouse Strokes",
+      "description": "Shows which way your mouse is moving.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "paperdoll",
+      "name": "Paperdoll",
+      "description": "A little model of you on the HUD, like Bedrock's paper doll.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "block_info",
+      "name": "Block Info",
+      "description": "Name and icon of the block under your crosshair.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "pickup_log",
+      "name": "Pickup Log",
+      "description": "Lists items you pick up or lose, for a few seconds each.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "held_item_info",
+      "name": "Held Item Info",
+      "description": "Enchantments and durability of what you're holding.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "horse_stats",
+      "name": "Horse Stats",
+      "description": "Speed, jump height and health of your horse while riding.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "auto_hide_hud",
+      "name": "Auto Hide HUD",
+      "description": "Hides your HUD elements while zooming, in F3 or in menus.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "hit_color",
+      "name": "Hit Color",
+      "description": "Change the red flash when an entity is hurt.",
+      "category": "pvp",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "hurt_cam",
+      "name": "Hurt Cam",
+      "description": "Reduce or remove the camera shake when you take damage.",
+      "category": "pvp",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "hitboxes",
+      "name": "Hitboxes",
+      "description": "Style the F3+B hitboxes.",
+      "category": "pvp",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "particles",
+      "name": "Particles",
+      "description": "More hit particles, every hit.",
+      "category": "pvp",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "1_7_animations",
+      "name": "1.7 Animations",
+      "description": "Classic 1.7 item animations.",
+      "category": "pvp",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": "1.8"
+    },
+    {
+      "id": "mouse_delay_fix",
+      "name": "Mouse Delay Fix",
+      "description": "Fixes 1.8's delayed look direction when attacking.",
+      "category": "pvp",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": "1.8"
+    },
+    {
+      "id": "hit_markers",
+      "name": "Hit Markers",
+      "description": "A marker flashes on your crosshair when you hit something.",
+      "category": "pvp",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "hand_chams",
+      "name": "Hand Chams",
+      "description": "Custom colours and effects for your own first-person hand and item.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "view_model",
+      "name": "View Model",
+      "description": "Move, rotate and scale your first-person hand.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "block_outline",
+      "name": "Block Outline",
+      "description": "Customise the outline of the block you're looking at.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "crosshair",
+      "name": "Crosshair",
+      "description": "Design your own crosshair pixel by pixel.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "nametags",
+      "name": "Nametags",
+      "description": "Nametag tweaks, including your own in third person.",
+      "category": "visual",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "item_physics",
+      "name": "Item Physics",
+      "description": "Dropped items lie flat on the ground.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "low_fire",
+      "name": "Low Fire",
+      "description": "Shrinks the on-fire overlay so you can see.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "motion_blur",
+      "name": "Motion Blur",
+      "description": "Smooth frame blending.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "fullbright",
+      "name": "Fullbright",
+      "description": "See in the dark.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "skybox",
+      "name": "Skybox",
+      "description": "Animated shader skies, or your own panorama image.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "time_changer",
+      "name": "Time Changer",
+      "description": "Client-side time of day.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "clear_weather",
+      "name": "Weather Changer",
+      "description": "Client-side weather: clear skies, rain or a storm.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "fov_changer",
+      "name": "FOV Changer",
+      "description": "Stop FOV from changing with speed, sprinting or bows.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "bobbing",
+      "name": "Bobbing",
+      "description": "Keep walking bob on your hand but not the camera (or the reverse).",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "glint",
+      "name": "Glint",
+      "description": "Recolour the enchantment glint (and make potions shine).",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "fog",
+      "name": "Fog",
+      "description": "Push distance fog back (or remove it) and see further underwater.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "color_grading",
+      "name": "Color Grading",
+      "description": "Saturation, contrast, brightness and hue for the world.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "menu_blur",
+      "name": "Menu Blur",
+      "description": "Blurs the game behind inventories and menus.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "titles",
+      "name": "Titles",
+      "description": "Shrink or hide the big on-screen titles servers send.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "description": "Third-person camera distance, and F5 without the front view.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "armor_bar",
+      "name": "Armor Bar",
+      "description": "Colours each armor icon by the piece behind it, and pulses enchanted ones.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "uhc_overlay",
+      "name": "UHC Overlay",
+      "description": "Makes dropped gold, golden apples and heads bigger so you spot them.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "2d_items",
+      "name": "2D Items",
+      "description": "Dropped items always face you, like flat sprites.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "chunk_borders",
+      "name": "Chunk Borders",
+      "description": "Outlines the chunk you're in (bind a key to flip it on and off).",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "tnt_timer",
+      "name": "TNT Timer",
+      "description": "Shows how long lit TNT has left before it blows.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "loot_beams",
+      "name": "Loot Beams",
+      "description": "Dropped items send up a beam coloured by how rare they are.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "light_levels",
+      "name": "Light Levels",
+      "description": "Marks spots where mobs can spawn: red always, yellow at night.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "mob_outline",
+      "name": "Mob Outline",
+      "description": "Outlines the player or mob under your crosshair, like the block outline.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "description": "Hold a key to zoom in.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "freelook",
+      "name": "Freelook",
+      "description": "Hold a key to orbit the camera around yourself.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "toggle_sprint",
+      "name": "Toggle Sprint",
+      "description": "Press sprint once instead of holding it.",
+      "category": "hud",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "snaplook",
+      "name": "Snaplook",
+      "description": "Hold a key to see yourself in third person, release to snap back.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "auto_perspective",
+      "name": "Auto Perspective",
+      "description": "Third person while gliding or riding, first person again after.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "auto_gg",
+      "name": "Auto GG",
+      "description": "Automatically says gg at the end of a game.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "text_hotkeys",
+      "name": "Text Hotkeys",
+      "description": "Bind chat messages or commands to keys.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "description": "Timestamps, spam stacking and longer history.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "scoreboard",
+      "name": "Scoreboard",
+      "description": "Clean up the sidebar scoreboard.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "tab_list",
+      "name": "Tab List",
+      "description": "Show exact ping numbers in the player list.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "boss_bar",
+      "name": "Boss Bar",
+      "description": "Hide the boss bar (lobby advertisements, etc).",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "nick_hider",
+      "name": "Nick Hider",
+      "description": "Replace your name client-side (for recording).",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "waypoints",
+      "name": "Waypoints",
+      "description": "Your own markers in the world.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "borderless_window",
+      "name": "Borderless Window",
+      "description": "Borderless fullscreen; alt-tab without minimising.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": "1.8"
+    },
+    {
+      "id": "drop_protection",
+      "name": "Drop Protection",
+      "description": "Press drop twice to throw away weapons, tools, armor and rare items.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "toast_control",
+      "name": "Toast Control",
+      "description": "Hide the pop-ups in the top right: advancements, recipes, hints.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "reconnect",
+      "name": "Reconnect",
+      "description": "Adds a Reconnect button when you get disconnected, with optional auto-reconnect.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "tooltips",
+      "name": "Tooltips",
+      "description": "Scroll long tooltips, see durability, preview shulker boxes.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "sounds",
+      "name": "Sounds",
+      "description": "Turn individual sounds up or down: rain, explosions, portals ...",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "death_info",
+      "name": "Death Info",
+      "description": "Tells you where you died and marks the spot with a waypoint.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "world_backups",
+      "name": "World Backups",
+      "description": "Backs up singleplayer worlds to a zip each time you leave one.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "screenshots",
+      "name": "Screenshots",
+      "description": "Copies each screenshot to your clipboard so you can paste it anywhere.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "log_cleaner",
+      "name": "Log Cleaner",
+      "description": "Clears out old log files each time the game starts.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "render_distance",
+      "name": "Render Distance",
+      "description": "Skip rendering far-away entities and block entities.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "particle_limit",
+      "name": "Particle Limit",
+      "description": "Cap the number of particles for steadier FPS.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "smart_fps",
+      "name": "Smart FPS",
+      "description": "Lower FPS when the game is in the background or in menus.",
+      "category": "utility",
+      "defaultEnabled": true,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
+      "id": "no_texture_animations",
+      "name": "No Texture Animations",
+      "description": "Pause animated textures (water, lava, fire) for FPS.",
+      "category": "utility",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    }
+  ]
+}

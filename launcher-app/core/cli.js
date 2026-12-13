@@ -52,6 +52,9 @@ Commands:
   accounts remove <id>
   accounts use <id>
   ms-login --app-id <id>   Microsoft device-code sign-in
+  mods list                List modules and their on/off state
+  mods enable <id>         Turn a module on in the active profile
+  mods disable <id>        Turn a module off in the active profile
   mods sync <jar>          Copy a Drag Client jar into instances/1.8.9/mods
 
 Global:
@@ -218,11 +221,28 @@ async function main() {
 
   if (command === 'mods') {
     const sub = positional[1];
-    const jar = positional[2] || flags.jar;
-    if (sub !== 'sync' || !jar) throw new core.CoreError('UNKNOWN', 'Usage: mods sync <path-to-jar>');
-    const result = await core.mods.sync(path.resolve(String(jar)));
-    console.log(`${result.changed ? 'Copied' : 'Already up to date'}: ${result.path}`);
-    return 0;
+    const arg = positional[2];
+    if (sub === 'list') {
+      for (const mod of core.mods.list()) {
+        console.log(`${mod.enabled ? '[x]' : '[ ]'} ${mod.id.padEnd(22)} ${mod.category.padEnd(8)} ${mod.name}`);
+      }
+      return 0;
+    }
+    if (sub === 'enable' || sub === 'disable') {
+      if (!arg) throw new core.CoreError('UNKNOWN', `Usage: mods ${sub} <module-id>`);
+      const mods = core.mods.toggle(String(arg), sub === 'enable');
+      const mod = mods.find((entry) => entry.id === String(arg));
+      console.log(`${mod.enabled ? 'On' : 'Off'}: ${mod.name} (${mod.id})`);
+      return 0;
+    }
+    if (sub === 'sync') {
+      const jar = arg || flags.jar;
+      if (!jar) throw new core.CoreError('UNKNOWN', 'Usage: mods sync <path-to-jar>');
+      const result = await core.mods.sync(path.resolve(String(jar)));
+      console.log(`${result.changed ? 'Copied' : 'Already up to date'}: ${result.path}`);
+      return 0;
+    }
+    throw new core.CoreError('UNKNOWN', `Unknown mods command "${sub || ''}". Use list, enable, disable or sync.`);
   }
 
   usage();
