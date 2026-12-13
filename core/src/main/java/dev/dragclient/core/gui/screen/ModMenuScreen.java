@@ -225,7 +225,7 @@ public final class ModMenuScreen extends UIScreen {
 
     private void drawSidebar(GuiRenderer r, float mx, float my) {
         FontRenderer big = Fonts.get(14f);
-        String logo = "COOL";
+        String logo = "DRAG";
         float lx = px + 14, ly = py + 14;
         for (int i = 0; i < logo.length(); i++) {
             String ch = String.valueOf(logo.charAt(i));
@@ -297,7 +297,7 @@ public final class ModMenuScreen extends UIScreen {
 
     private void drawTopBar(GuiRenderer r, float mx, float my) {
         FontRenderer big = Fonts.get(13f);
-        String logo = "COOL";
+        String logo = "DRAG";
         float lx = px + 14, ly = py + 12;
         for (int i = 0; i < logo.length(); i++) {
             String ch = String.valueOf(logo.charAt(i));

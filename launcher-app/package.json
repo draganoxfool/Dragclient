@@ -10,9 +10,50 @@
   "scripts": {
     "dev": "electron . --dev",
     "start": "electron .",
-    "selftest": "electron . --selftest"
+    "selftest": "electron . --selftest",
+    "pack": "node scripts/prepare-mod.js && electron-builder --win --dir",
+    "dist": "node scripts/prepare-mod.js && electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "dev.dragclient.launcher",
+    "productName": "Drag Client",
+    "copyright": "Drag Client contributors",
+    "directories": {
+      "output": "../dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "main-core.js",
+      "preload.js",
+      "selftest.js",
+      "renderer/**/*",
+      "core/**/*",
+      "!core/test/**",
+      "!core/tools/**"
+    ],
+    "extraResources": [
+      {
+        "from": "build/dragclient.jar",
+        "to": "dragclient.jar"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Drag-Client-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Drag-Client-${version}-portable.${ext}"
+    }
   }
 }

@@ -27,14 +27,14 @@ public final class TotemPopCounter extends Module {
             pops.put(e.name, count);
             if (chat.on()) {
                 String who = e.self ? "You" : e.name;
-                platform().showChat("§8[§bCool§8] §f" + who + " §7popped §c" + count
+                platform().showChat("§8[§bDrag§8] §f" + who + " §7popped §c" + count
                         + " §7totem" + (count == 1 ? "" : "s"));
             }
         });
         on(Events.PlayerDeath.class, e -> {
             Integer n = pops.remove(e.name);
             if (n != null && chat.on()) {
-                platform().showChat("§8[§bCool§8] §f" + e.name + " §7died after popping §c" + n
+                platform().showChat("§8[§bDrag§8] §f" + e.name + " §7died after popping §c" + n
                         + " §7totem" + (n == 1 ? "" : "s"));
             }
         });

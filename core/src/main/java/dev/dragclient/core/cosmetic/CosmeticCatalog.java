@@ -27,7 +27,7 @@ public final class CosmeticCatalog {
 
         // Capes
         add(new CapeCosmetic("cape_aurora", "Aurora Borealis", "Northern lights dancing over a starry sky.", Rarity.MYTHIC, CapeStyles.AURORA, 0xFF2DE2C1, false, true));
-        add(new CapeCosmetic("cape_logo", "Cool Emblem", "The official Drag Client cape.", Rarity.LEGENDARY, CapeStyles.COOL_LOGO, 0xFF2DE2C1, false, true));
+        add(new CapeCosmetic("cape_logo", "Drag Emblem", "The official Drag Client cape.", Rarity.LEGENDARY, CapeStyles.DRAG_LOGO, 0xFF2DE2C1, false, true));
         add(new CapeCosmetic("cape_galaxy", "Galaxy", "A slowly turning nebula.", Rarity.LEGENDARY, CapeStyles.GALAXY, 0xFF6A2BD9, false, true));
         add(new CapeCosmetic("cape_inferno", "Inferno", "Flames that never go out.", Rarity.EPIC, CapeStyles.INFERNO, 0xFFFF5A12, false, true));
         add(new CapeCosmetic("cape_ocean", "Ocean", "Rolling waves and sunlit caustics.", Rarity.EPIC, CapeStyles.OCEAN, 0xFF1FB6D6, false, true));

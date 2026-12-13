@@ -72,7 +72,7 @@ public final class MainMenuScreen extends UIScreen {
             y += bh + gap;
             float half = (bw - gap) / 2f;
             buttons.add(btn("Cosmetics", Icons.Icon.HANGER, locker, x, y, half, bh));
-            buttons.add(btn("Cool Mods", Icons.Icon.GRID, mods, x + half + gap, y, half, bh));
+            buttons.add(btn("Drag Mods", Icons.Icon.GRID, mods, x + half + gap, y, half, bh));
             y += bh + gap;
             buttons.add(btn("Options", Icons.Icon.GEAR, options, x, y, half, bh));
             buttons.add(btn("Quit", Icons.Icon.EXIT, quit, x + half + gap, y, half, bh).danger());
@@ -92,7 +92,7 @@ public final class MainMenuScreen extends UIScreen {
             buttons.add(btn("Multiplayer", Icons.Icon.MULTIPLAYER, multi, x, y, bw, bh));
             y += bh + gap;
             float half = (bw - gap) / 2f;
-            buttons.add(btn("Cool Mods", Icons.Icon.GRID, mods, x, y, half, bh));
+            buttons.add(btn("Drag Mods", Icons.Icon.GRID, mods, x, y, half, bh));
             buttons.add(btn("Options", Icons.Icon.GEAR, options, x + half + gap, y, half, bh));
             y += bh + gap;
             buttons.add(btn("Quit Game", Icons.Icon.EXIT, quit, x, y, bw, bh).danger());
@@ -164,7 +164,7 @@ public final class MainMenuScreen extends UIScreen {
 
     private void drawCenteredLogo(GuiRenderer r, float t, float open) {
         FontRenderer huge = Fonts.huge();
-        String logo = "COOL";
+        String logo = "DRAG";
         float spacing = 3f;
         float lw = logoWidth(huge, logo, spacing);
         float lx = (width - lw) / 2f, ly = height * 0.24f - (1f - open) * 10f;
@@ -199,8 +199,8 @@ public final class MainMenuScreen extends UIScreen {
 
         FontRenderer huge = Fonts.huge();
         float x = left(), ly = logoY() - (1f - open) * 10f;
-        drawLogo(r, huge, "COOL", x, ly, 3f, t, open);
-        float lw = logoWidth(huge, "COOL", 3f);
+        drawLogo(r, huge, "DRAG", x, ly, 3f, t, open);
+        float lw = logoWidth(huge, "DRAG", 3f);
         FontRenderer body = Fonts.body();
         String sub = "C L I E N T";
         float subY = ly + huge.height() + 3;

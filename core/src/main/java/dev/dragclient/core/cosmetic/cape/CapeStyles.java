@@ -203,7 +203,7 @@ public final class CapeStyles {
     };
 
     /** Branded cape: deep navy, accent border and a glowing chevron emblem. */
-    public static final CapeStyle COOL_LOGO = (u, v, t, tint) -> {
+    public static final CapeStyle DRAG_LOGO = (u, v, t, tint) -> {
         int base = Colors.lerp(0xFF0E1426, 0xFF070A14, v);
         float edge = Math.min(Math.min(u, 1 - u) * 10f / 1.6f, Math.min(v, 1 - v) * 16f / 1.6f);
         float g = frac(u * 0.5f + v * 0.5f - t * 0.2f);
