@@ -48,6 +48,9 @@ public final class Platform21 implements Platform {
 
     @Override public GameState game() { return game; }
 
+    /** Player limit from the login packet, used by the Discord party size. */
+    public void setMaxPlayers(int max) { game.setMaxPlayers(max); }
+
     @Override public Textures textures() { return TEXTURES; }
 
     @Override public Input input() { return input; }

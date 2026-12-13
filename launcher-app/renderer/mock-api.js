@@ -28,7 +28,7 @@
   const clone = (value) => JSON.parse(JSON.stringify(value));
 
   const accounts = [
-    { id: 'ms-muneeb', type: 'microsoft', name: 'Muneeb', uuid: '6f1a2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b', active: true },
+    { id: 'ms-alex', type: 'microsoft', name: 'Alex', uuid: '6f1a2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b', active: true },
     { id: 'off-steve', type: 'offline', name: 'Steve', uuid: '00000000-0000-3000-8000-000000000000', active: false },
   ];
 
@@ -215,6 +215,10 @@
         for (const account of accounts) account.active = account.id === id;
         return clone(accounts);
       },
+    },
+
+    updates: {
+      check: async () => ({ ok: false, available: false, error: 'The update server is not set in the selftest.' }),
     },
 
     settings: {

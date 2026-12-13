@@ -23,6 +23,7 @@ import net.minecraft.world.World;
 import dev.dragclient.core.util.Keys;
 import dev.dragclient.v1_8_9.mixin.KeyBindingAccessor;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.resource.ResourcePackLoader;
@@ -33,6 +34,9 @@ import net.minecraft.entity.player.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
@@ -66,6 +70,36 @@ final class GameState189 implements GameState {
     @Override
     public String serverAddress() {
         return mc().getCurrentServerEntry() == null ? null : mc().getCurrentServerEntry().address;
+    }
+
+    @Override
+    public int playerCount() {
+        ClientPlayNetworkHandler h = mc().getNetworkHandler();
+        return h == null ? -1 : h.getPlayerList().size();
+    }
+
+    @Override
+    public int maxPlayers() {
+        ClientPlayNetworkHandler h = mc().getNetworkHandler();
+        return h == null || h.maxPlayers <= 0 ? -1 : h.maxPlayers;
+    }
+
+    @Override
+    public List<String> sidebarLines() {
+        if (mc().world == null) return Collections.emptyList();
+        Scoreboard board = mc().world.getScoreboard();
+        ScoreboardObjective objective = board.getObjectiveForSlot(1);
+        if (objective == null) return Collections.emptyList();
+        List<ScoreboardPlayerScore> scores = new ArrayList<ScoreboardPlayerScore>(board.getAllPlayerScores(objective));
+        Collections.sort(scores, new java.util.Comparator<ScoreboardPlayerScore>() {
+            @Override
+            public int compare(ScoreboardPlayerScore a, ScoreboardPlayerScore b) {
+                return Integer.compare(b.getScore(), a.getScore());
+            }
+        });
+        List<String> lines = new ArrayList<String>(scores.size());
+        for (ScoreboardPlayerScore score : scores) lines.add(score.getPlayerName());
+        return lines;
     }
 
     @Override

@@ -13,6 +13,7 @@ import dev.dragclient.core.hud.HudManager;
 import dev.dragclient.core.module.ModuleManager;
 import dev.dragclient.core.modules.Modules;
 import dev.dragclient.core.modules.client.ClientSettings;
+import dev.dragclient.core.modules.social.DiscordRichPresence;
 import dev.dragclient.core.net.ServerRules;
 import dev.dragclient.core.render.Scissor;
 import dev.dragclient.core.util.CpsTracker;
@@ -228,6 +229,8 @@ public final class DragClient {
 
     public void onShutdown() {
         try {
+            DiscordRichPresence discord = modules.get(DiscordRichPresence.class);
+            if (discord != null) discord.shutdown();
             config.saveNow();
             cosmetics.saveNow();
             waypoints.saveNow();

@@ -4,3 +4,7 @@ Copyright (C) 2026 Drag Client contributors.
 
 Drag Client keeps the upstream GPL-3.0 license and copyright headers. The
 Cool Client name and logo are not licensed; see TRADEMARKS.md.
+
+Discord Rich Presence is our own implementation of Discord's local IPC
+protocol. No Discord library is bundled. Discord is a trademark of Discord Inc.
+Only the fields the user enables are sent, and only to the local Discord app.

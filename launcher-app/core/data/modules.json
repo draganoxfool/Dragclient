@@ -19,6 +19,15 @@
       "versionTag": null
     },
     {
+      "id": "discord_rich_presence",
+      "name": "Discord Rich Presence",
+      "description": "Show Drag Client on your Discord profile. Local IPC only: no bot, token or web request.",
+      "category": "social",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
       "id": "fps",
       "name": "FPS",
       "description": "Shows your frames per second.",

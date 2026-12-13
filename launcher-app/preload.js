@@ -55,7 +55,7 @@ if (!SELFTEST) {
     play: () => invoke('drag:play'),
 
     on(name, callback) {
-      const allowed = { progress: 'drag:progress', status: 'drag:status', auth: 'drag:auth' };
+      const allowed = { progress: 'drag:progress', status: 'drag:status', auth: 'drag:auth', update: 'drag:update' };
       if (!allowed[name] || typeof callback !== 'function') return () => {};
       return listen(allowed[name], callback);
     },
@@ -82,6 +82,10 @@ if (!SELFTEST) {
     cosmetics: {
       list: () => invoke('drag:cosmetics-list'),
       equip: (id, equipped) => invoke('drag:cosmetics-equip', id, equipped),
+    },
+
+    updates: {
+      check: () => invoke('drag:update-check'),
     },
 
     shell: {
