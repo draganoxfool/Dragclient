@@ -6,21 +6,30 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.RandomAccessFile;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.ByteBuffer;
+import java.nio.channels.AsynchronousFileChannel;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Opens the Discord desktop app's local IPC endpoint.
  *
- * <p>Windows named pipes are available through {@link RandomAccessFile} on every Java version.
+ * <p>Windows named pipes use {@link AsynchronousFileChannel}, which issues overlapped I/O so a
+ * pending read never blocks a write on the same handle. That is required here because the RPC
+ * keeps a read outstanding at all times.
  * Unix domain sockets only exist in Java 16+, so they are created through reflection to keep the
  * core Java 8 compatible. On Java 8 for Linux/macOS the integration reports that it is unavailable
  * rather than shipping a native library.</p>
@@ -60,7 +69,13 @@ final class IpcTransport {
     }
 
     private static IpcPipe openWindows(String path) throws IOException {
-        return new WindowsPipe(new RandomAccessFile(path, "rw"));
+        try {
+            AsynchronousFileChannel channel = AsynchronousFileChannel.open(
+                    Paths.get(path), StandardOpenOption.READ, StandardOpenOption.WRITE);
+            return new AsyncPipe(channel);
+        } catch (UnsupportedOperationException e) {
+            throw new IOException("Discord IPC needs an asynchronous named-pipe channel", e);
+        }
     }
 
     private static IpcPipe openUnix(String path) throws IOException {
@@ -137,26 +152,68 @@ final class IpcTransport {
         }
     }
 
-    private static final class WindowsPipe implements IpcPipe {
-        private final RandomAccessFile file;
+    /**
+     * Windows named pipes over {@link AsynchronousFileChannel}.
+     *
+     * <p>A synchronous named-pipe handle can only have one operation in flight: a thread blocked
+     * in {@code ReadFile} also blocks every {@code WriteFile} on the same handle. That deadlocks
+     * the RPC as soon as the reader waits for a frame, so the activity is never sent. Overlapped
+     * (asynchronous) reads keep the write side free, which is exactly what the two RPC threads
+     * need. Both directions still go through this one channel.</p>
+     */
+    private static final class AsyncPipe implements IpcPipe {
+        private static final long WRITE_TIMEOUT_SECONDS = 5L;
 
-        WindowsPipe(RandomAccessFile file) {
-            this.file = file;
+        private final AsynchronousFileChannel channel;
+
+        AsyncPipe(AsynchronousFileChannel channel) {
+            this.channel = channel;
         }
 
         @Override
         public void write(byte[] bytes) throws IOException {
-            file.write(bytes);
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            try {
+                while (buffer.hasRemaining()) {
+                    Future<Integer> write = channel.write(buffer, 0L);
+                    int written = write.get(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                    if (written <= 0) throw new IOException("Discord IPC write made no progress");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while writing to Discord", e);
+            } catch (ExecutionException e) {
+                throw asIOException(e.getCause());
+            } catch (TimeoutException e) {
+                throw new IOException("Timed out writing to Discord", e);
+            }
         }
 
         @Override
         public void readFully(byte[] bytes) throws IOException {
-            file.readFully(bytes);
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            try {
+                while (buffer.hasRemaining()) {
+                    Future<Integer> read = channel.read(buffer, 0L);
+                    int readBytes = read.get();
+                    if (readBytes < 0) throw new EOFException("Discord closed the IPC socket");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while reading from Discord", e);
+            } catch (ExecutionException e) {
+                throw asIOException(e.getCause());
+            }
         }
 
         @Override
         public void close() throws IOException {
-            file.close();
+            channel.close();
+        }
+
+        private static IOException asIOException(Throwable cause) {
+            if (cause instanceof IOException) return (IOException) cause;
+            return new IOException(cause == null ? "Discord IPC failed" : cause.toString(), cause);
         }
     }
 
