@@ -34,7 +34,7 @@ Change these together:
 
 ```bash
 JAVA_HOME=<jdk21> ./gradlew :platform:v1_8_9:build :platform:v1_21_4:build
-node --test "launcher-app/core/test/*.test.js"
+cd launcher-app && npm test
 cd launcher-app && npm ci && npm run dist
 ```
 

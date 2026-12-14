@@ -22,7 +22,7 @@ Needs JDK 21 and Node 18 or newer.
 cd launcher-app
 npm ci
 npm start                     # launcher from source
-node --test "core/test/*.test.js"
+npm test
 ```
 
 Change a module's name, category or default in Java, then regenerate the

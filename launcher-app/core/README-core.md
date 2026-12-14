@@ -142,7 +142,7 @@ session token masked). The game log is written to
 
 ```bash
 cd launcher-app/core
-node --test test/*.test.js
+cd .. && npm test
 ```
 
 Tests cover the full mocked Microsoft/Xbox/Minecraft chain (success, pending,

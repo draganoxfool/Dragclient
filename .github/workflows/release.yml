@@ -36,9 +36,10 @@ jobs:
       - name: Build and test everything
         run: ./gradlew build
       - name: Test launcher core
+        working-directory: launcher-app
         run: |
-          cd launcher-app && npm ci
-          node --test "core/test/*.test.js"
+          npm ci
+          npm test
       - name: Build launcher installer and portable exe
         working-directory: launcher-app
         env:

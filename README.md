@@ -100,7 +100,7 @@ Module data is generated from the Java sources:
 ```bash
 node launcher-app/core/tools/generate-modules.js
 node launcher-app/core/tools/generate-modules.js --check
-node --test "launcher-app/core/test/*.test.js"
+cd launcher-app && npm test
 ```
 
 ## More docs

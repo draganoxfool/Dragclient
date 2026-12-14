@@ -31,4 +31,5 @@ jobs:
       - name: Check generated module data
         run: node launcher-app/core/tools/generate-modules.js --check
       - name: Test launcher core
-        run: node --test "launcher-app/core/test/*.test.js"
+        working-directory: launcher-app
+        run: npm test

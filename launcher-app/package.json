@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "electron . --dev",
     "start": "electron .",
+    "test": "node scripts/test.js",
     "selftest": "electron . --selftest",
     "pack": "node scripts/prepare-mod.js && electron-builder --win --dir",
     "dist": "node scripts/prepare-mod.js && electron-builder --win"
@@ -48,7 +49,10 @@
     ],
     "asar": true,
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -59,5 +63,8 @@
     "portable": {
       "artifactName": "Drag-Client-${version}-portable.${ext}"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
