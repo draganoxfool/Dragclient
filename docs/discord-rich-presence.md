@@ -42,7 +42,9 @@ Upload these images to the Discord application's Rich Presence art assets:
 | `drag_v189` | small image, 1.8.9 |
 | `drag_v1214` | small image, 1.21.4 |
 
-A missing asset is ignored by Discord.
+A missing asset is ignored by Discord. The current "Drag Client" application has
+no art assets uploaded yet, so the card shows its text, timer and player count
+without the logo or version badge. Upload the three keys above to get them.
 
 ## Settings
 
@@ -70,7 +72,12 @@ and adds blocked hosts. Delete it to go back to the built-in list.
 
 ## Current test status
 
-Checked on this machine with both jars (1.8.9 and 1.21.4): both compile, the
-module registers once, and the toggle is in the Social category. The machine
-has no Discord desktop app, so the live card, reconnect and every display mode
-are **not** tested yet. Do the checklist in the task brief before shipping.
+Checked on Windows with the real Discord desktop app: the handshake is accepted,
+`SET_ACTIVITY` returns the card (name, details, state, timer, party) and the
+clear frame removes it. Unit tests cover the frame codec, application-id
+validation, address normalisation, the always-on privacy rules, every display
+mode, the Hypixel Bedwars parser and reconnect/clear through a fake pipe.
+
+Not verified on this machine: the in-game overlay with both jars, a live
+Hypixel Bedwars sidebar, and Linux/macOS transports. The card's logo and
+version badge need the art assets uploaded (see above).
