@@ -35,8 +35,8 @@ log or a server.
 - **HUD editor**: drag, resize and style every element.
 - **Themes**: White, Silver, Crimson, Ember, Lime, Ice and Violet. True black
   glass, white accent by default.
-- **Cosmetics**: capes, hats, wings and more. Only you see them, and the loadout
-  stays in a local file.
+- **Cosmetics**: capes, hats, wings and more. The launcher shows a 3D preview
+  you can drag to turn. Only you see them, and the loadout stays in a local file.
 - **Profiles**: each profile keeps its own module list and settings.
 - **Discord Rich Presence**: optional, off by default, local IPC only. It can
   show the version, state, server and elapsed time. See
