@@ -25,6 +25,7 @@ public final class DiscordRpc {
 
     private final Object lock = new Object();
     private final Object writeLock = new Object();
+    private final Object lifecycle = new Object();
     private final Connector connector;
 
     public DiscordRpc() {
@@ -69,16 +70,21 @@ public final class DiscordRpc {
         synchronized (lock) {
             lock.notifyAll();
         }
-        IpcPipe current = pipe;
-        if (current != null) {
-            if (ready) {
-                try {
-                    write(current, Frame.encode(Frame.FRAME,
-                            Presence.clear(DiscordConfig.processId(), UUID.randomUUID().toString())));
-                } catch (IOException ignored) {
+        // The worker defers pipe cleanup while stopping, so this clear always wins the race.
+        synchronized (lifecycle) {
+            IpcPipe current = pipe;
+            if (current != null) {
+                if (ready) {
+                    try {
+                        write(current, Frame.encode(Frame.FRAME,
+                                Presence.clear(DiscordConfig.processId(), UUID.randomUUID().toString())));
+                    } catch (IOException ignored) {
+                    }
                 }
+                close(current);
             }
-            close(current);
+            pipe = null;
+            ready = false;
         }
         Thread w = worker;
         worker = null;
@@ -86,8 +92,6 @@ public final class DiscordRpc {
         Thread r = reader;
         reader = null;
         if (r != null && r != Thread.currentThread()) join(r, 300L);
-        pipe = null;
-        ready = false;
         desired = null;
         lastSent = null;
     }
@@ -141,9 +145,17 @@ public final class DiscordRpc {
                     announced = false;
                 }
             } finally {
-                close(current);
-                pipe = null;
-                ready = false;
+                // When stop() asked for the shutdown it owns the pipe, so the clear frame can be
+                // written before the socket closes. Otherwise this is a normal reconnect.
+                if (running) {
+                    synchronized (lifecycle) {
+                        close(current);
+                        if (pipe == current) {
+                            pipe = null;
+                            ready = false;
+                        }
+                    }
+                }
                 Thread r = reader;
                 reader = null;
                 if (r != null && r != Thread.currentThread()) join(r, 250L);

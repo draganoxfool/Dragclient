@@ -1,0 +1,2 @@
+# The launcher tests byte-compare this generated file, so keep it LF on every OS.
+launcher-app/core/data/modules.json text eol=lf
