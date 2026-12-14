@@ -42,9 +42,10 @@ Upload these images to the Discord application's Rich Presence art assets:
 | `drag_v189` | small image, 1.8.9 |
 | `drag_v1214` | small image, 1.21.4 |
 
-A missing asset is ignored by Discord. The current "Drag Client" application has
-no art assets uploaded yet, so the card shows its text, timer and player count
-without the logo or version badge. Upload the three keys above to get them.
+A missing asset is not fatal: Discord shows a `?` placeholder for the large image
+and omits the small badge, while the text, timer and player count still work.
+The current "Drag Client" application has no art assets uploaded yet, so the
+card is text-only until the three keys above exist.
 
 ## Settings
 
@@ -62,7 +63,11 @@ and adds blocked hosts. Delete it to go back to the built-in list.
 ## Troubleshooting
 
 - **Nothing appears**: start the Discord desktop app, then enable the module
-  again. It reconnects by itself with a capped backoff.
+  again. It reconnects by itself with a capped backoff. If Discord only shows
+  its own "Playing Drag Client" detection, the module is still off or the game
+  is running an older jar; restart the game after updating.
+- **Windows transport**: the card is sent over Discord's local named pipe. The
+  pipe uses overlapped reads, so waiting for Discord never blocks an update.
 - **Windows and Administrator**: Discord and the game must run at the same
   privilege level. Do not run one as Administrator and the other normally.
 - **Linux snap or flatpak**: the socket sits in a sandbox. Set **IPC Path
@@ -72,11 +77,13 @@ and adds blocked hosts. Delete it to go back to the built-in list.
 
 ## Current test status
 
-Checked on Windows with the real Discord desktop app: the handshake is accepted,
-`SET_ACTIVITY` returns the card (name, details, state, timer, party) and the
-clear frame removes it. Unit tests cover the frame codec, application-id
-validation, address normalisation, the always-on privacy rules, every display
-mode, the Hypixel Bedwars parser and reconnect/clear through a fake pipe.
+Checked on Windows with the real Discord desktop app through the production
+`DiscordRpc` on Java 8 (the runtime the launcher ships): the handshake is
+accepted, one `SET_ACTIVITY` sets the card (name, details, state, timer, party),
+an unchanged card is not sent again, and stopping the module clears the card.
+Unit tests cover the frame codec, application-id validation, address
+normalisation, the always-on privacy rules, every display mode, the Hypixel
+Bedwars parser, change-only sending and reconnect/clear through a fake pipe.
 
 Not verified on this machine: the in-game overlay with both jars, a live
 Hypixel Bedwars sidebar, and Linux/macOS transports. The card's logo and
