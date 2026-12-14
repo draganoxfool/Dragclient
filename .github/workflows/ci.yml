@@ -18,5 +18,17 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: launcher-app/package-lock.json
       - name: Build client jars and run tests
         run: ./gradlew build
+      - name: Install launcher packages
+        working-directory: launcher-app
+        run: npm ci
+      - name: Check generated module data
+        run: node launcher-app/core/tools/generate-modules.js --check
+      - name: Test launcher core
+        run: node --test "launcher-app/core/test/*.test.js"

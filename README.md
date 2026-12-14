@@ -106,7 +106,9 @@ node --test "launcher-app/core/test/*.test.js"
 ## More docs
 
 - [Discord Rich Presence](docs/discord-rich-presence.md)
-- [Handoff and current state](handoff.md)
+- [Handoff and current state](docs/dev/handoff.md)
+- [Cosmetics data and assets](docs/cosmetics.md)
+- [Releasing](docs/RELEASING.md)
 - [Licence](LICENSE), [credits](NOTICE), [trademarks](TRADEMARKS.md)
 
 ## Licence and credit

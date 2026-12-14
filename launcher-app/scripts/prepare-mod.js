@@ -22,11 +22,15 @@ function newestJar() {
   } catch (_) {
     return null;
   }
-  const jars = names
-    .filter((name) => /^dragclient-.*\.jar$/.test(name))
+  const jars = names.filter((name) => /^dragclient-.*\.jar$/.test(name));
+  const version = require('../package.json').version;
+  // Prefer the jar for this launcher version so an old build cannot sneak in.
+  const match = jars.find((name) => name.endsWith(`-${version}.jar`));
+  if (match) return path.join(LIB_DIR, match);
+  const sorted = jars
     .map((name) => path.join(LIB_DIR, name))
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-  return jars[0] || null;
+  return sorted[0] || null;
 }
 
 function main() {

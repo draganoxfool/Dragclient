@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work in the launcher, the client or a module.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste tokens, account files or full logs with personal data.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the launcher title bar or the exe name.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Launcher
+        - In-game client
+        - A module
+        - Discord Rich Presence
+        - Install or start
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and Java
+      placeholder: Windows 11 23H2, bundled Java 8

@@ -15,6 +15,15 @@ run/
 .settings/
 bin/
 
+# Local scratch, not part of a release
+/.agents/
+/.tools/
+/Design/
+/launcher/
+/prompt*.md
+/compare.md
+*.log
+
 # Node / Electron
 node_modules/
 launcher/dist/
