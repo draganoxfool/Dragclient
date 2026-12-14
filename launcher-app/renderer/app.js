@@ -65,6 +65,7 @@
     item_physics: ART.cube, chat: ART.chat, scoreboard: ART.list, tab_list: ART.users,
     tooltips: ART.tooltip, smart_fps: ART.sparkle, client: ART.gear, block_outline: ART.cube,
     held_item_info: ART.cube, item_counter: ART.grid, paperdoll: ART.users,
+    discord_rich_presence: ART.chat,
   };
 
   const CATEGORY_ART = {
@@ -72,6 +73,7 @@
     pvp: ART.star,
     visual: ART.eye,
     utility: ART.sliders,
+    social: ART.chat,
     client: ART.gear,
   };
 
@@ -119,6 +121,8 @@
     document.documentElement.classList.toggle('rm', Boolean(settings.reduceMotion));
     $('#bgm').setAttribute('aria-checked', String(Boolean(settings.bgMotion)));
     $('#rm').setAttribute('aria-checked', String(Boolean(settings.reduceMotion)));
+    $('#au').setAttribute('aria-checked', String(Boolean(settings.autoUpdate)));
+    if (!$('#auStatus').dataset.state) $('#auStatus').textContent = settings.autoUpdate ? 'On' : 'Off';
     $('#scale').value = String(settings.uiScale || 100);
     $('#msAppId').value = settings.msAppId || '';
     window.drag.win.setZoom?.(settings.uiScale || 100);
@@ -553,6 +557,34 @@
     refreshSetup();
   }
 
+  function showUpdate(result) {
+    const status = $('#auStatus');
+    status.dataset.state = 'checked';
+    if (!result) {
+      status.textContent = 'Off';
+      return;
+    }
+    if (!result.ok) {
+      status.textContent = 'Update server is not set yet.';
+      return;
+    }
+    if (result.available) status.textContent = `Version ${result.version} is available.`;
+    else status.textContent = 'You have the latest version.';
+  }
+
+  async function checkUpdates() {
+    const status = $('#auStatus');
+    status.dataset.state = 'checking';
+    status.textContent = 'Checking...';
+    try {
+      showUpdate(await window.drag.updates.check());
+    } catch (_) {
+      showUpdate(null);
+    }
+  }
+
+  window.drag.on('update', showUpdate);
+
   /* ---------- init ---------- */
 
   async function init() {
@@ -726,6 +758,13 @@
       const next = $('#rm').getAttribute('aria-checked') !== 'true';
       $('#rm').setAttribute('aria-checked', String(next));
       saveSettings({ reduceMotion: next });
+    });
+    $('#au').addEventListener('click', async () => {
+      const next = $('#au').getAttribute('aria-checked') !== 'true';
+      $('#au').setAttribute('aria-checked', String(next));
+      await saveSettings({ autoUpdate: next });
+      if (next) checkUpdates();
+      else showUpdate(null);
     });
     $('#scale').addEventListener('change', (event) => saveSettings({ uiScale: Number(event.target.value) }));
     $('#scale').addEventListener('input', (event) => {

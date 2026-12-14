@@ -61,6 +61,15 @@ public interface GameState {
 
     List<EffectInfo> effects();
 
+    /** Lines of the sidebar scoreboard, top to bottom. Empty when there is no sidebar. */
+    default List<String> sidebarLines() { return java.util.Collections.emptyList(); }
+
+    /** Players shown in the tab list, or -1 when there is no connection / the value is unknown. */
+    default int playerCount() { return -1; }
+
+    /** Player limit reported by the server, or -1 when unknown. */
+    default int maxPlayers() { return -1; }
+
     /** Name of the highest-priority enabled resource pack (excluding the default one). */
     String resourcePack();
 

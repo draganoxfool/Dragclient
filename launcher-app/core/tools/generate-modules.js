@@ -34,11 +34,12 @@ const CATEGORY_NAMES = {
   MECHANIC: 'utility',
   UTILITY: 'utility',
   PERFORMANCE: 'utility',
+  SOCIAL: 'social',
   CLIENT: 'client',
 };
 
 const CLIENT_CATEGORY = 'client';
-const EXPECTED_MODULES = 95;
+const EXPECTED_MODULES = 96;
 
 function fail(message) {
   console.error(`generate-modules: ${message}`);

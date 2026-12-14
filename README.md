@@ -1,54 +1,92 @@
 # Drag Client
 
-A Minecraft 1.8.9 launcher and client, built on Legacy Fabric. Drag Client is
-free software under the GPL-3.0. It talks only to Mojang/Minecraft, Microsoft
-and Fabric services. Cosmetics, profiles and settings stay on your computer.
+A free Minecraft 1.8.9 client and launcher. True black glass, seven themes, a
+draggable HUD with 96 modules, local cosmetics and an optional Discord card.
+GPL-3.0, no telemetry and no Drag Client server.
 
-The launcher is a frameless Electron app. The in-game client adds a module menu,
-a draggable HUD and local cosmetics, themed to match the launcher.
+![Drag Client launcher](docs/screenshots/launcher.png)
 
-## Run it
+## Download
 
-Windows 10/11, 64-bit:
+Get the newest installer or portable exe from the
+[releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
 
-- `dist/Drag-Client-Setup-0.1.7.exe` installs the launcher, or
-- `dist/Drag-Client-0.1.7-portable.exe` runs without installing.
+- `Drag-Client-Setup-1.0.0.exe` installs the launcher.
+- `Drag-Client-1.0.0-portable.exe` runs without installing.
 
-The first Play downloads Minecraft 1.8.9, Java 8 and Legacy Fabric, then starts
-the game with the Drag Client mod in `mods/`. Data lives in
-`%APPDATA%\.dragclient`; settings and profiles live in
-`instances\1.8.9\dragclient`.
+Windows 10/11, 64-bit. The first Play downloads Minecraft 1.8.9, Java 8 and
+Legacy Fabric, then starts the game with the Drag Client mod.
 
-## Sign in
+## First run
 
-- **Offline**: type any name (3-16 characters). Single player and servers that
-  run in offline mode accept it.
-- **Microsoft**: open Settings, enter your Azure application (client) ID, then
-  use Add account. The launcher shows a code and a link; sign in there. The
-  device-code flow needs a public client app that allows public client flows.
-  Drag Client does not ship a client ID, because that app belongs to you.
+A new install asks for an account before it lets you play:
 
-Sessions are encrypted with the Windows credential store (`safeStorage`). No
-token is written to a log.
+- **Offline name**: 3 to 16 letters. Works in single player and offline servers.
+- **Microsoft**: sign in with the device code. It needs an Azure public-client
+  app ID, entered under Settings. Drag Client does not ship one.
+
+Sessions are encrypted with the Windows credential store. Tokens never go to a
+log or a server.
+
+## What is in it
+
+- **96 modules** across HUD, PvP, Visual, Utility and Social. Every module is a
+  real toggle in the launcher Mods tab and in the in-game menu.
+- **HUD editor**: drag, resize and style every element.
+- **Themes**: White, Silver, Crimson, Ember, Lime, Ice and Violet. True black
+  glass, white accent by default.
+- **Cosmetics**: capes, hats, wings and more. Only you see them, and the loadout
+  stays in a local file.
+- **Profiles**: each profile keeps its own module list and settings.
+- **Discord Rich Presence**: optional, off by default, local IPC only. It can
+  show the version, state, server and elapsed time. See
+  [docs/discord-rich-presence.md](docs/discord-rich-presence.md).
+- **Automatic updates**: off by default. The launcher can read one version file
+  from the update server. The address is a placeholder until the files are
+  hosted. It only checks for now; it does not download or install.
+
+![Mods tab](docs/screenshots/launcher-mods.png)
+
+![Cosmetics tab](docs/screenshots/launcher-cosmetics.png)
+
+![Settings](docs/screenshots/launcher-settings.png)
+
+## Your files
+
+Everything lives in `%APPDATA%\.dragclient`:
+
+```
+launcher.json          launcher settings (theme, memory, auto-update)
+accounts.json          encrypted account list
+instances\1.8.9\
+  mods\                Drag Client jar
+  dragclient\
+    client.json        active profile
+    profiles\*.json    modules and settings per profile
+    cosmetics.json     your local loadout
+```
+
+Profiles and module toggles are written atomically. A damaged profile is copied
+to `*.corrupt-<time>` before a new one starts.
 
 ## Build from source
 
-Needs JDK 21 for compiling the mod (Java 8 target) and Node 18+ for the
-launcher.
+Needs JDK 21 (the mod targets Java 8) and Node 18+.
 
 ```bash
 ./gradlew :platform:v1_8_9:build
 cd launcher-app
 npm install
-npm start                 # run the launcher from source
-npm run selftest          # UI screenshots in launcher-app/selftest
-npm run dist              # Windows installer + portable in dist/
+npm start            # launcher from source
+npm run selftest     # UI screenshots in launcher-app/selftest
+npm run dist         # installer + portable exe in dist/
 ```
 
-The mod jar is `platform/v1_8_9/build/libs/dragclient-1.8.9-0.1.7-beta.jar`.
-`npm run dist` copies it to `resources/dragclient.jar` inside the app.
+The mod jar is
+`platform/v1_8_9/build/libs/dragclient-1.8.9-1.0.0.jar`.
+`npm run dist` copies it into the app as `resources/dragclient.jar`.
 
-The core can run alone, without Electron:
+The core also runs without Electron:
 
 ```bash
 node launcher-app/core/cli.js accounts add-offline Steve
@@ -57,33 +95,23 @@ node launcher-app/core/cli.js mods list
 node launcher-app/core/cli.js mods disable fps
 ```
 
-Module data comes from the Java sources. Regenerate it after changing a module:
+Module data is generated from the Java sources:
 
 ```bash
 node launcher-app/core/tools/generate-modules.js
 node launcher-app/core/tools/generate-modules.js --check
+node --test "launcher-app/core/test/*.test.js"
 ```
 
-Tests: `node --test "launcher-app/core/test/*.test.js"`.
+## More docs
 
-## Layout
+- [Discord Rich Presence](docs/discord-rich-presence.md)
+- [Handoff and current state](handoff.md)
+- [Licence](LICENSE), [credits](NOTICE), [trademarks](TRADEMARKS.md)
 
-```
-core/            client code, shared by every Minecraft platform
-platform/v1_8_9/ 1.8.9 entry point and mixins
-launcher-app/    Electron launcher (main, preload, renderer, core client)
-dist/            built installers (not in git)
-```
+## Licence and credit
 
-## Themes
-
-The game and the launcher share seven presets: White, Silver, Crimson, Ember,
-Lime, Ice and Violet. White is the default. Backgrounds are true black glass;
-the accent colour can be changed in the client settings.
-
-## Licence and credits
-
-GPL-3.0. See `LICENSE`, `NOTICE` and `TRADEMARKS.md`. Drag Client is a fork of
-Cool Client by XonistReal and contributors; the original work is credited in
-`NOTICE`. The name, logo and artwork here are original and not connected to the
-upstream project's server or store.
+GPL-3.0. Drag Client is a fork of Cool Client by XonistReal and contributors;
+their work is credited in `NOTICE`. The Drag Client name, logo and artwork are
+original. Drag Client is not connected to the upstream project's server or
+store.

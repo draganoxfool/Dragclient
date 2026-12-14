@@ -3,6 +3,7 @@ package dev.dragclient.v1_21_4.mixin;
 import dev.dragclient.core.DragClient;
 import dev.dragclient.core.modules.cpvp.CrystalPvpTweaks;
 import dev.dragclient.v1_21_4.Hooks21;
+import dev.dragclient.v1_21_4.Platform21;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.particle.ParticleEngine;
@@ -27,6 +28,9 @@ public abstract class ClientPacketListenerMixin {
     private void cool$join(ClientboundLoginPacket packet, CallbackInfo ci) {
         if (!Hooks21.ready()) return;
         Minecraft mc = Minecraft.getInstance();
+        if (DragClient.get().platform() instanceof Platform21) {
+            ((Platform21) DragClient.get().platform()).setMaxPlayers(packet.maxPlayers());
+        }
         String server = mc.isSingleplayer() || mc.getCurrentServer() == null ? null : mc.getCurrentServer().ip;
         if (server != null) dev.dragclient.v1_21_4.Platform21.lastServer = mc.getCurrentServer();
         DragClient.get().onWorldJoin(server);

@@ -39,6 +39,10 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerScoreEntry;
+import net.minecraft.world.scores.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,6 +53,9 @@ import java.util.UUID;
 
 final class GameState21 implements GameState {
     private final Map<String, ItemRef> icons = new HashMap<String, ItemRef>();
+    private int maxPlayers = -1;
+
+    void setMaxPlayers(int max) { maxPlayers = max; }
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
 
@@ -68,6 +75,32 @@ final class GameState21 implements GameState {
     @Override
     public String serverAddress() {
         return mc().getCurrentServer() == null || mc().isSingleplayer() ? null : mc().getCurrentServer().ip;
+    }
+
+    @Override
+    public int playerCount() {
+        return mc().getConnection() == null ? -1 : mc().getConnection().getListedOnlinePlayers().size();
+    }
+
+    @Override
+    public int maxPlayers() { return maxPlayers; }
+
+    @Override
+    public List<String> sidebarLines() {
+        if (mc().level == null) return Collections.emptyList();
+        Scoreboard board = mc().level.getScoreboard();
+        Objective objective = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+        if (objective == null) return Collections.emptyList();
+        List<PlayerScoreEntry> scores = new ArrayList<PlayerScoreEntry>(board.listPlayerScores(objective));
+        Collections.sort(scores, new java.util.Comparator<PlayerScoreEntry>() {
+            @Override
+            public int compare(PlayerScoreEntry a, PlayerScoreEntry b) {
+                return Integer.compare(b.value(), a.value());
+            }
+        });
+        List<String> lines = new ArrayList<String>(scores.size());
+        for (PlayerScoreEntry score : scores) lines.add(score.owner());
+        return lines;
     }
 
     @Override public String selfName() { return mc().getUser().getName(); }

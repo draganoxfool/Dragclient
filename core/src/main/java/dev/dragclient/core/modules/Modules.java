@@ -31,6 +31,7 @@ import dev.dragclient.core.modules.hud.StopwatchHud;
 import dev.dragclient.core.modules.hud.TotemCounterHud;
 import dev.dragclient.core.modules.legacy.LegacyModules;
 import dev.dragclient.core.modules.perf.PerformanceModules;
+import dev.dragclient.core.modules.social.DiscordRichPresence;
 import dev.dragclient.core.modules.utility.AutoGG;
 import dev.dragclient.core.modules.utility.AutoText;
 import dev.dragclient.core.modules.utility.UtilityModules;
@@ -70,6 +71,7 @@ public final class Modules {
 
     public static void registerAll(ModuleManager m) {
         m.register(new ClientSettings());
+        m.register(new DiscordRichPresence());
 
         // HUD
         m.register(new FpsHud());

@@ -23,7 +23,11 @@ const DEFAULT_SETTINGS = {
   memoryMb: 3072,
   javaPath: null,
   modJarPath: null,
+  autoUpdate: false,
 };
+
+/** Placeholder until the update files are hosted. Only a version check, no download yet. */
+const UPDATE_URL = 'https://updates.dragclient.example/latest.json';
 
 const STATUS_IDLE = { state: 'idle', text: 'Minecraft 1.8.9. Ready.' };
 
@@ -87,6 +91,7 @@ function cleanSettings(raw) {
   if (Number.isFinite(Number(raw.memoryMb))) next.memoryMb = Math.max(512, Math.min(16384, Math.round(Number(raw.memoryMb))));
   if (typeof raw.javaPath === 'string' && raw.javaPath.trim()) next.javaPath = raw.javaPath.trim();
   if (typeof raw.modJarPath === 'string' && raw.modJarPath.trim()) next.modJarPath = raw.modJarPath.trim();
+  if (typeof raw.autoUpdate === 'boolean') next.autoUpdate = raw.autoUpdate;
   return next;
 }
 
@@ -109,6 +114,49 @@ function saveSettings() {
 
 function getSettings() {
   return { ...settings };
+}
+
+function versionParts(value) {
+  return String(value || '0').split(/[^0-9]+/).filter(Boolean).map((part) => parseInt(part, 10) || 0);
+}
+
+function isNewerVersion(remote, local) {
+  const a = versionParts(remote);
+  const b = versionParts(local);
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}
+
+/** One version check against the update file. No download or install yet. */
+async function checkForUpdates() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(UPDATE_URL, { signal: controller.signal, headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const version = typeof data.version === 'string' ? data.version.trim() : '';
+    if (!version) throw new Error('The update file has no version.');
+    return {
+      ok: true,
+      available: isNewerVersion(version, app.getVersion()),
+      version,
+      url: typeof data.url === 'string' ? data.url : '',
+      notes: typeof data.notes === 'string' ? data.notes : '',
+      current: app.getVersion(),
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      available: false,
+      current: app.getVersion(),
+      error: error && error.name === 'AbortError' ? 'The update server did not answer.' : String(error && error.message ? error.message : error),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function patchSettings(patch) {
@@ -291,6 +339,13 @@ function register(getWindowFn) {
   ipcMain.handle('drag:cosmetics-equip', (_event, id, equipped) => core.cosmetics.equip(String(id), equipped));
 
   ipcMain.handle('drag:folder', () => dataDir);
+  ipcMain.handle('drag:update-check', () => checkForUpdates());
+
+  if (settings.autoUpdate) {
+    setTimeout(() => {
+      checkForUpdates().then((result) => send('drag:update', result));
+    }, 6000);
+  }
 }
 
 module.exports = {
@@ -299,6 +354,7 @@ module.exports = {
   state,
   play,
   onStatus,
+  checkForUpdates,
   log,
   folder: () => dataDir,
   isReady: () => ready,
