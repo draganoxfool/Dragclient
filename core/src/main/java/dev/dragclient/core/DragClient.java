@@ -29,7 +29,7 @@ import dev.dragclient.core.waypoint.WaypointManager;
  */
 public final class DragClient {
     public static final String NAME = "Drag Client";
-    public static final String VERSION = "0.1.7-beta";
+    public static final String VERSION = "1.0.0";
     /** Public source repository (shown on the welcome screen). */
     public static final String SOURCE_URL = "https://github.com/XonistReal/coolclient";
 
