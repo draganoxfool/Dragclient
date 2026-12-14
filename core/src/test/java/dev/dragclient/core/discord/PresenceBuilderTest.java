@@ -141,7 +141,7 @@ public class PresenceBuilderTest {
         o.showElapsed = false;
         o.showState = false;
         Map<String, Object> a = activity(PresenceBuilder.build(o, true, null, null));
-        assertEquals("Drag Client", a.get("details"));
+        assertNull(a.get("details"));
         assertNull(a.get("state"));
         assertNull(a.get("timestamps"));
 

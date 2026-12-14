@@ -73,7 +73,8 @@ public final class PresenceBuilder {
             details = custom;
             custom = "";
         } else {
-            details = "Drag Client";
+            // The Discord application name already fills the first card line.
+            details = null;
         }
         if (!custom.isEmpty() && details != null) {
             details = details + " \u00b7 " + custom;
