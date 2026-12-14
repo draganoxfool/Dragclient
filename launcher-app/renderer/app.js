@@ -26,6 +26,7 @@
   let playState = 'idle';
   let activeLayer = null;
   let layerOpener = null;
+  let figure = null;
   let menuEl = null;
 
   const ART = {
@@ -112,6 +113,7 @@
     const root = document.documentElement;
     root.style.setProperty('--accent', color);
     root.style.setProperty('--on', on);
+    if (figure) figure.setAccent(color);
     $$('#sw button').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.a.toLowerCase() === color.toLowerCase()));
     });
@@ -121,6 +123,7 @@
     applyAccent(settings.accent);
     win.classList.toggle('calm', !settings.bgMotion);
     document.documentElement.classList.toggle('rm', Boolean(settings.reduceMotion));
+    if (figure) figure.setReduceMotion(settings.reduceMotion);
     $('#bgm').setAttribute('aria-checked', String(Boolean(settings.bgMotion)));
     $('#rm').setAttribute('aria-checked', String(Boolean(settings.reduceMotion)));
     $('#au').setAttribute('aria-checked', String(Boolean(settings.autoUpdate)));
@@ -248,10 +251,17 @@
           refreshSetup();
           statLine.textContent = error.message || 'The cosmetic could not be saved.';
         }
+        showWornCosmetics();
       });
       tiles.appendChild(tile);
     });
+    showWornCosmetics();
     applyCosmeticFilter();
+  }
+
+  function showWornCosmetics() {
+    if (!figure) return;
+    figure.setWorn(cosmetics.filter((cosmetic) => cosmetic.equipped));
   }
 
   function applyCosmeticFilter() {
@@ -757,6 +767,12 @@
     settings = state.settings || (await window.drag.settings.get());
 
     maintenance = state.maintenance || (await window.drag.maintenance.get());
+    const cosCanvas = $('#cosCanvas');
+    figure = window.CosmeticFigure ? window.CosmeticFigure.create(cosCanvas) : null;
+    if (!figure) {
+      cosCanvas.hidden = true;
+      $('#cosDoll').hidden = false;
+    }
     applySettings();
     applyMaintenance();
     renderChip();
@@ -779,6 +795,7 @@
         closeMenu();
         $$('.nav button').forEach((other) => other.setAttribute('aria-selected', String(other === button)));
         $$('.view').forEach((view) => view.classList.toggle('on', view.id === button.dataset.v));
+        if (figure) figure.setActive(button.dataset.v === 'cos');
       });
     });
 

@@ -79,8 +79,9 @@
         <div class="tiles" id="cosTiles"></div>
       </div>
       <aside class="g slab prev">
-        <div class="doll"><i class="c"></i><i class="h"></i><i class="b"></i><i class="l"></i></div>
-        <div class="note">Only you can see cosmetics.</div>
+        <canvas id="cosCanvas" class="figure3d" aria-label="3D preview of your player with the worn cosmetics"></canvas>
+        <div class="doll" id="cosDoll" hidden><i class="c"></i><i class="h"></i><i class="b"></i><i class="l"></i></div>
+        <div class="note">Drag to turn. Only you can see cosmetics.</div>
       </aside>
     </section>
 
@@ -225,6 +226,7 @@
 </main>
 
 <script src="mock-api.js"></script>
+<script src="figure3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

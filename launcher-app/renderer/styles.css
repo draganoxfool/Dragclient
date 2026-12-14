@@ -185,6 +185,9 @@ h1,h2{font-family:var(--display);letter-spacing:-.02em}
 .tile[aria-pressed=true]::after{content:"Worn";position:absolute;top:16px;left:16px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--accent);padding:3px 8px;border-radius:999px}
 .tile b{font-weight:600}.tile span{color:var(--t3);font-size:13px}
 .prev{padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.figure3d{width:220px;height:280px;max-width:100%;touch-action:none;cursor:grab;display:block}
+.figure3d.grabbing{cursor:grabbing}
+.figure3d[hidden]{display:none}
 .doll{position:relative;width:70px;height:170px}
 .doll i{position:absolute;background:var(--t1);display:block}
 .doll .h{left:19px;top:0;width:32px;height:32px}.doll .b{left:15px;top:36px;width:40px;height:62px;opacity:.75}
