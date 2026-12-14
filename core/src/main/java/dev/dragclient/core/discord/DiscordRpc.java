@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -22,6 +21,9 @@ public final class DiscordRpc {
     private static final long MIN_UPDATE_INTERVAL_MS = 2000L;
     private static final int MAX_BACKOFF_MS = 30000;
     private static final int HANDSHAKE_TIMEOUT_SECONDS = 5;
+    /** Stable request ids: the JSON comparison below only detects changes when the nonce is fixed. */
+    private static final String PRESENCE_NONCE = "drag-presence";
+    private static final String CLEAR_NONCE = "drag-clear";
 
     private final Object lock = new Object();
     private final Object writeLock = new Object();
@@ -77,7 +79,7 @@ public final class DiscordRpc {
                 if (ready) {
                     try {
                         write(current, Frame.encode(Frame.FRAME,
-                                Presence.clear(DiscordConfig.processId(), UUID.randomUUID().toString())));
+                                Presence.clear(DiscordConfig.processId(), CLEAR_NONCE)));
                     } catch (IOException ignored) {
                     }
                 }
@@ -243,7 +245,7 @@ public final class DiscordRpc {
     }
 
     private void sendIfChanged(IpcPipe current, Presence want) throws IOException {
-        String json = want.toSetActivity(DiscordConfig.processId(), UUID.randomUUID().toString());
+        String json = want.toSetActivity(DiscordConfig.processId(), PRESENCE_NONCE);
         if (json.equals(lastSent)) return;
         long now = System.currentTimeMillis();
         long wait = lastSentAt + MIN_UPDATE_INTERVAL_MS - now;

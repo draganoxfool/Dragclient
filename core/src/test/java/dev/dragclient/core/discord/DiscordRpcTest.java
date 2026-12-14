@@ -90,6 +90,35 @@ public class DiscordRpcTest {
         }
     }
 
+    @Test
+    public void sendsAnUnchangedCardOnlyOnce() throws Exception {
+        FakePipe pipe = new FakePipe();
+        DiscordRpc rpc = new DiscordRpc((override, index) -> pipe);
+        try {
+            rpc.start(DiscordConfig.APPLICATION_ID, "");
+            assertNotNull(await(pipe, 0, "client_id", 5000));
+            pipe.server(Frame.FRAME, "{\"cmd\":\"DISPATCH\",\"evt\":\"READY\"}");
+
+            Presence presence = new Presence("Playing 1.8.9", "Singleplayer", "drag_logo", null, null,
+                    1700000000L, -1, -1);
+            rpc.update(presence);
+            assertNotNull(await(pipe, 1, "SET_ACTIVITY", 5000));
+
+            // Wait past the rate limit, then repeat the same card: it must not be sent again.
+            Thread.sleep(2500L);
+            rpc.update(presence);
+            Thread.sleep(2500L);
+
+            int sends = 0;
+            for (FakePipe.Record record : pipe.frames()) {
+                if (record.json.contains("SET_ACTIVITY") && record.json.contains("Playing 1.8.9")) sends++;
+            }
+            assertEquals(1, sends);
+        } finally {
+            rpc.stop();
+        }
+    }
+
     /** Waits for a frame from {@code from} on that contains {@code token}. */
     private static FakePipe.Record await(FakePipe pipe, int from, String token, long timeout)
             throws InterruptedException {
