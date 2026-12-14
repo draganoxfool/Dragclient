@@ -52,7 +52,9 @@ jobs:
           cp platform/v1_8_9/build/libs/dragclient-1.8.9-*.jar release/
           cp platform/v1_21_4/build/libs/dragclient-1.21.4-*.jar release/
           cp dist/Drag-Client-Setup-*.exe release/
+          cp dist/Drag-Client-Setup-*.exe.blockmap release/
           cp dist/Drag-Client-*-portable.exe release/
+          cp dist/latest.yml release/
           cd release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       # Provenance attestations need a public repository (or GitHub Enterprise).
       - uses: actions/attest-build-provenance@v2

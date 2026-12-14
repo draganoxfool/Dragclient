@@ -25,6 +25,7 @@ Minecraft:
 | Legacy Fabric and Fabric Maven | the mod loader |
 | Microsoft and Xbox Live | Microsoft sign-in |
 | `textures.minecraft.net` | player skins |
+| `api.github.com` and GitHub Releases | update check and launcher reinstall, only when you turn on updates or press Reinstall |
 
 Microsoft sign-in happens on Microsoft's own pages. Your password never reaches
 Drag Client. Drag Client never sends your Microsoft or Minecraft token to any

@@ -48,6 +48,13 @@
       }
     ],
     "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "draganoxfool",
+        "repo": "Dragclient"
+      }
+    ],
     "win": {
       "target": [
         "nsis",

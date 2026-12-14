@@ -55,7 +55,13 @@ if (!SELFTEST) {
     play: () => invoke('drag:play'),
 
     on(name, callback) {
-      const allowed = { progress: 'drag:progress', status: 'drag:status', auth: 'drag:auth', update: 'drag:update' };
+      const allowed = {
+        progress: 'drag:progress',
+        status: 'drag:status',
+        auth: 'drag:auth',
+        update: 'drag:update',
+        maintenance: 'drag:maintenance',
+      };
       if (!allowed[name] || typeof callback !== 'function') return () => {};
       return listen(allowed[name], callback);
     },
@@ -86,6 +92,14 @@ if (!SELFTEST) {
 
     updates: {
       check: () => invoke('drag:update-check'),
+      install: () => invoke('drag:update-install'),
+    },
+
+    maintenance: {
+      get: () => invoke('drag:maintenance'),
+      reinstallMod: () => invoke('drag:maintenance-reinstall-mod'),
+      reinstallLauncher: () => invoke('drag:maintenance-reinstall-launcher'),
+      uninstall: (options) => invoke('drag:maintenance-uninstall', options),
     },
 
     shell: {

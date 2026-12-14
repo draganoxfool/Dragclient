@@ -56,6 +56,36 @@ async function sync(jarPath) {
   return { path: dest, changed, sha256: hash };
 }
 
+/** Removes every Drag Client jar from the instance mods folder. */
+function remove() {
+  if (gameRunning()) throw new CoreError('UNKNOWN', GAME_RUNNING_MESSAGE);
+  const modsDir = stateModule.paths().mods;
+  const removed = [];
+  if (!fs.existsSync(modsDir)) return { dir: modsDir, removed };
+
+  for (const entry of fs.readdirSync(modsDir)) {
+    if (!STALE_PATTERN.test(entry)) continue;
+    const full = path.join(modsDir, entry);
+    try {
+      fs.unlinkSync(full);
+      removed.push(entry);
+    } catch (error) {
+      throw new CoreError('UNKNOWN', `The Drag Client jar "${entry}" could not be removed. Close Minecraft and try again.`, error);
+    }
+  }
+  return { dir: modsDir, removed };
+}
+
+/** Deletes the installed Drag Client jar and copies the bundled jar again. */
+async function reinstall(jarPath) {
+  if (gameRunning()) throw new CoreError('UNKNOWN', GAME_RUNNING_MESSAGE);
+  if (!jarPath) throw new CoreError('UNKNOWN', 'No Drag Client jar was selected. Choose a jar in Settings first.');
+  const source = path.resolve(String(jarPath));
+  if (!util.exists(source)) throw new CoreError('UNKNOWN', `The Drag Client jar was not found at "${source}".`);
+  remove();
+  return sync(jarPath);
+}
+
 /** The generated module catalogue (see tools/generate-modules.js). */
 function catalog() {
   if (catalogCache) return catalogCache;
@@ -203,9 +233,12 @@ function _resetCatalog() {
 
 module.exports = {
   sync,
+  remove,
+  reinstall,
   list,
   toggle,
   catalog,
+  gameRunning,
   STALE_PATTERN,
   _resetCatalog,
 };

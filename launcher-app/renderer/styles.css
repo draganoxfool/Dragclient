@@ -106,6 +106,12 @@ h1,h2{font-family:var(--display);letter-spacing:-.02em}
 .btn{height:44px;padding:0 18px;border-radius:12px;background:var(--glass);border:1px solid var(--edge);font-weight:500;transition:background .16s var(--ease)}
 .btn:hover{background:var(--glass2)}
 .btn.small{height:36px;padding:0 14px}
+.btn.danger{color:#FF6B6B;border-color:rgba(255,107,107,.35)}
+.btn.danger:hover{background:rgba(255,107,107,.12)}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled:hover{background:var(--glass)}
+.acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:none}
 .setup .btn{margin-top:auto}
 
 /* dropdown menus */
@@ -126,6 +132,9 @@ h1,h2{font-family:var(--display);letter-spacing:-.02em}
 .r{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:6px 14px;border-radius:12px}
 .r:hover{background:var(--glass)}
 .r small{display:block;color:var(--t3);font-size:13px;line-height:18px}
+.r small[data-error=true]{color:#FF6B6B}
+.r.sep{min-height:30px;margin-top:8px;padding-top:14px;align-items:flex-start;color:var(--t2);font-size:13px;font-weight:500;pointer-events:none}
+.r.sep:hover{background:none}
 .tg{position:relative;flex:none;width:40px;height:22px;border-radius:11px;background:var(--glass2);border:1px solid var(--edge);transition:background .14s var(--ease)}
 .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--t2);transition:transform .14s var(--ease),background .14s}
 .tg[aria-checked=true]{background:var(--accent);border-color:transparent}
@@ -184,6 +193,7 @@ h1,h2{font-family:var(--display);letter-spacing:-.02em}
 
 /* settings */
 .set{grid-template-columns:minmax(0,640px)}
+.set .rows{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .group{margin-top:20px}
 .inp{height:40px;width:220px;padding:0 12px;border-radius:12px;background:var(--glass);border:1px solid var(--edge);color:var(--t1);font:inherit}
 .inp::placeholder{color:var(--t3)}

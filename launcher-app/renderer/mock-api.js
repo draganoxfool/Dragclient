@@ -14,7 +14,7 @@
   // (contextBridge freezes it), so compose a fresh window.drag here.
   const bridge = window.dragBridge || existing;
 
-  const listeners = { progress: [], status: [], auth: [] };
+  const listeners = { progress: [], status: [], auth: [], update: [], maintenance: [] };
   const emit = (name, payload) => {
     for (const cb of listeners[name] || []) {
       try {
@@ -41,6 +41,7 @@
     memoryMb: 3072,
     javaPath: null,
     modJarPath: null,
+    autoUpdate: true,
   };
 
   let status = { state: 'idle', text: 'Minecraft 1.8.9. Up to date.' };
@@ -138,10 +139,20 @@
     state: {
       get: () => ({
         version: '1.8.9',
+        launcherVersion: '1.0.0',
         status: clone(status),
         accounts: clone(accounts),
         settings: clone(settings),
         setup: setup(),
+        update: { type: 'idle', ok: true, available: false, current: '1.0.0', version: '', error: null },
+        maintenance: {
+          version: '1.0.0',
+          packaged: true,
+          portable: false,
+          canUninstall: true,
+          canReinstallLauncher: true,
+          gameRunning: false,
+        },
       }),
     },
 
@@ -218,7 +229,37 @@
     },
 
     updates: {
-      check: async () => ({ ok: false, available: false, error: 'The update server is not set in the selftest.' }),
+      check: async () => {
+        const result = { type: 'latest', ok: true, available: false, current: '1.0.0', version: '1.0.0', error: null };
+        emit('update', result);
+        return result;
+      },
+      install: async () => ({ started: true }),
+    },
+
+    maintenance: {
+      get: async () => ({
+        version: '1.0.0',
+        packaged: true,
+        portable: false,
+        canUninstall: true,
+        canReinstallLauncher: true,
+        gameRunning: false,
+      }),
+      reinstallMod: async () => ({ ok: true, changed: true, path: 'mock/dragclient-1.8.9.jar' }),
+      reinstallLauncher: async () => {
+        emit('maintenance', {
+          action: 'reinstall-launcher',
+          state: 'downloading',
+          percent: 42,
+          text: 'Downloading the launcher installer',
+        });
+        return { ok: true, version: '1.0.0', path: 'mock/installer.exe' };
+      },
+      uninstall: async () => {
+        emit('maintenance', { action: 'uninstall', state: 'launching', percent: 100, text: 'Starting the uninstaller' });
+        return { started: true };
+      },
     },
 
     settings: {

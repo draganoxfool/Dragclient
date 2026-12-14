@@ -140,6 +140,50 @@ test('toggle refuses while the game is running', (t) => {
   }
 });
 
+test('remove deletes only Drag Client jars', (t) => {
+  const dir = setup(t);
+  const modsDir = path.join(dir, 'instances', '1.8.9', 'mods');
+  fs.mkdirSync(modsDir, { recursive: true });
+  fs.writeFileSync(path.join(modsDir, 'dragclient-1.8.9-old.jar'), 'old');
+  fs.writeFileSync(path.join(modsDir, 'DragClient-renamed.jar'), 'renamed');
+  fs.writeFileSync(path.join(modsDir, 'Ksyxis-1.4.6.jar'), 'keep');
+
+  const result = core.mods.remove();
+  assert.equal(result.removed.length, 2);
+  assert.equal(fs.existsSync(path.join(modsDir, 'Ksyxis-1.4.6.jar')), true);
+  assert.equal(fs.existsSync(path.join(modsDir, 'dragclient-1.8.9-old.jar')), false);
+  assert.equal(fs.existsSync(path.join(modsDir, 'DragClient-renamed.jar')), false);
+});
+
+test('reinstall replaces stale jars and verifies the bundled jar', async (t) => {
+  const dir = setup(t);
+  const modsDir = path.join(dir, 'instances', '1.8.9', 'mods');
+  const source = path.join(dir, 'dragclient-1.8.9-1.0.1.jar');
+  fs.mkdirSync(modsDir, { recursive: true });
+  fs.writeFileSync(path.join(modsDir, 'dragclient-1.8.9-0.1.7-beta.jar'), 'old');
+  fs.writeFileSync(path.join(modsDir, 'other.jar'), 'keep');
+  fs.writeFileSync(source, 'new jar');
+
+  const result = await core.mods.reinstall(source);
+  assert.equal(result.changed, true);
+  assert.equal(result.path, path.join(modsDir, 'dragclient-1.8.9-1.0.1.jar'));
+  assert.equal(fs.readFileSync(result.path, 'utf8'), 'new jar');
+  assert.equal(fs.existsSync(path.join(modsDir, 'dragclient-1.8.9-0.1.7-beta.jar')), false);
+  assert.equal(fs.existsSync(path.join(modsDir, 'other.jar')), true);
+});
+
+test('remove and reinstall refuse while the game is running', async (t) => {
+  const dir = setup(t);
+  const previous = core.state.lastProcess;
+  core.state.lastProcess = { exitCode: null, signalCode: null };
+  try {
+    assert.throws(() => core.mods.remove(), /Close Minecraft/);
+    await assert.rejects(core.mods.reinstall(path.join(dir, 'jar.jar')), /Close Minecraft/);
+  } finally {
+    core.state.lastProcess = previous;
+  }
+});
+
 test('a damaged profile is backed up instead of being overwritten', (t) => {
   const dir = setup(t);
   fs.mkdirSync(path.dirname(profilePath(dir)), { recursive: true });

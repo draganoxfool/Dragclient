@@ -8,8 +8,11 @@
  */
 
 const { app, ipcMain, safeStorage } = require('electron');
+const { spawn } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { autoUpdater } = require('electron-updater');
 
 const core = require('./core');
 
@@ -26,8 +29,10 @@ const DEFAULT_SETTINGS = {
   autoUpdate: false,
 };
 
-/** Placeholder until the update files are hosted. Only a version check, no download yet. */
-const UPDATE_URL = 'https://updates.dragclient.example/latest.json';
+const GITHUB_REPO = 'draganoxfool/Dragclient';
+const GITHUB_LATEST_RELEASE = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const USER_AGENT = 'DragClient-Launcher';
 
 const STATUS_IDLE = { state: 'idle', text: 'Minecraft 1.8.9. Ready.' };
 
@@ -38,6 +43,20 @@ let ready = false;
 let auth = null;
 let getWindow = () => null;
 let statusHook = null;
+let updaterConfigured = false;
+let updaterTimer = null;
+let updateDownloading = false;
+let updateDownloaded = false;
+let pendingUpdateVersion = '';
+let deleteDataOnExit = false;
+let updateState = {
+  type: 'idle',
+  ok: true,
+  available: false,
+  current: app.getVersion(),
+  version: '',
+  error: null,
+};
 
 function log(...args) {
   const line = `[${new Date().toISOString()}] ${args.map(String).join(' ')}\n`;
@@ -116,47 +135,158 @@ function getSettings() {
   return { ...settings };
 }
 
-function versionParts(value) {
-  return String(value || '0').split(/[^0-9]+/).filter(Boolean).map((part) => parseInt(part, 10) || 0);
+function isPortable() {
+  return Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
 }
 
-function isNewerVersion(remote, local) {
-  const a = versionParts(remote);
-  const b = versionParts(local);
-  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
-  }
-  return false;
+function canAutoUpdate() {
+  return app.isPackaged && !isPortable();
 }
 
-/** One version check against the update file. No download or install yet. */
-async function checkForUpdates() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(UPDATE_URL, { signal: controller.signal, headers: { accept: 'application/json' } });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    const version = typeof data.version === 'string' ? data.version.trim() : '';
-    if (!version) throw new Error('The update file has no version.');
-    return {
+function errorText(error) {
+  if (!error) return 'Unknown error';
+  if (error.name === 'AbortError') return 'The update server did not answer.';
+  return String(error.message ? error.message : error);
+}
+
+function sendUpdate(patch) {
+  updateState = { ...updateState, ...patch, current: app.getVersion() };
+  send('drag:update', { ...updateState });
+  return { ...updateState };
+}
+
+function startUpdateDownload() {
+  if (!canAutoUpdate() || updateDownloading || updateDownloaded) return updateState;
+  updateDownloading = true;
+  sendUpdate({
+    type: 'downloading',
+    ok: true,
+    available: true,
+    version: pendingUpdateVersion,
+    percent: 0,
+    error: null,
+  });
+  autoUpdater.downloadUpdate().catch((error) => {
+    updateDownloading = false;
+    log('[updater] download failed:', errorText(error));
+    sendUpdate({ type: 'error', ok: false, available: false, error: errorText(error) });
+  });
+  return updateState;
+}
+
+function configureUpdater() {
+  if (updaterConfigured) return;
+  updaterConfigured = true;
+  if (!canAutoUpdate()) return;
+
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.logger = {
+    info: (...args) => log('[updater]', ...args),
+    warn: (...args) => log('[updater]', ...args),
+    error: (...args) => log('[updater]', ...args),
+    debug: () => {},
+  };
+
+  autoUpdater.on('checking-for-update', () => {
+    sendUpdate({ type: 'checking', ok: true, available: false, error: null });
+  });
+  autoUpdater.on('update-available', (info) => {
+    pendingUpdateVersion = String(info && info.version ? info.version : '');
+    updateDownloaded = false;
+    updateDownloading = false;
+    sendUpdate({
+      type: 'available',
       ok: true,
-      available: isNewerVersion(version, app.getVersion()),
-      version,
-      url: typeof data.url === 'string' ? data.url : '',
-      notes: typeof data.notes === 'string' ? data.notes : '',
-      current: app.getVersion(),
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      available: false,
-      current: app.getVersion(),
-      error: error && error.name === 'AbortError' ? 'The update server did not answer.' : String(error && error.message ? error.message : error),
-    };
-  } finally {
-    clearTimeout(timer);
+      available: true,
+      version: pendingUpdateVersion,
+      percent: 0,
+      error: null,
+    });
+    if (settings.autoUpdate) startUpdateDownload();
+  });
+  autoUpdater.on('update-not-available', () => {
+    pendingUpdateVersion = '';
+    sendUpdate({ type: 'latest', ok: true, available: false, version: app.getVersion(), error: null });
+  });
+  autoUpdater.on('download-progress', (progress) => {
+    sendUpdate({
+      type: 'progress',
+      ok: true,
+      available: true,
+      version: pendingUpdateVersion,
+      percent: Number(progress && progress.percent) || 0,
+      error: null,
+    });
+  });
+  autoUpdater.on('update-downloaded', (info) => {
+    updateDownloading = false;
+    updateDownloaded = true;
+    pendingUpdateVersion = String(info && info.version ? info.version : pendingUpdateVersion);
+    sendUpdate({
+      type: 'downloaded',
+      ok: true,
+      available: true,
+      version: pendingUpdateVersion,
+      percent: 100,
+      error: null,
+    });
+    log(`[updater] ${pendingUpdateVersion} downloaded; it will install when Drag Client closes`);
+  });
+  autoUpdater.on('error', (error) => {
+    updateDownloading = false;
+    log('[updater]', errorText(error));
+    sendUpdate({ type: 'error', ok: false, available: false, error: errorText(error) });
+  });
+}
+
+/** Checks GitHub Releases for a newer launcher and downloads it when automatic updates are on. */
+async function checkForUpdates() {
+  configureUpdater();
+  if (!canAutoUpdate()) {
+    const message = !app.isPackaged
+      ? 'Updates are checked in the installed launcher.'
+      : 'Automatic updates are not available in the portable build. Download the latest setup from GitHub Releases.';
+    return sendUpdate({ type: 'unavailable', ok: false, available: false, error: message });
   }
+  if (updateDownloaded || updateDownloading) return { ...updateState };
+
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    if (result && result.updateInfo && updateState.type === 'checking') {
+      return sendUpdate({ type: 'latest', ok: true, available: false, version: result.updateInfo.version, error: null });
+    }
+    return { ...updateState };
+  } catch (error) {
+    log('[updater] check failed:', errorText(error));
+    return sendUpdate({ type: 'error', ok: false, available: false, error: errorText(error) });
+  }
+}
+
+async function installUpdate() {
+  if (!updateDownloaded) throw new Error('No downloaded update is ready yet.');
+  if (core.mods.gameRunning()) throw new Error('Close Minecraft before restarting to update.');
+  log(`[updater] restarting to install ${pendingUpdateVersion}`);
+  setImmediate(() => autoUpdater.quitAndInstall(false, true));
+  return { started: true, version: pendingUpdateVersion };
+}
+
+function startUpdateTimer() {
+  if (updaterTimer || !settings.autoUpdate || !canAutoUpdate()) return;
+  setTimeout(() => {
+    if (settings.autoUpdate) checkForUpdates().catch(() => {});
+  }, 6000).unref?.();
+  updaterTimer = setInterval(() => {
+    if (settings.autoUpdate) checkForUpdates().catch(() => {});
+  }, UPDATE_INTERVAL_MS);
+  updaterTimer.unref?.();
+}
+
+function stopUpdateTimer() {
+  if (!updaterTimer) return;
+  clearInterval(updaterTimer);
+  updaterTimer = null;
 }
 
 function patchSettings(patch) {
@@ -164,6 +294,8 @@ function patchSettings(patch) {
   const next = cleanSettings({ ...settings, ...patch });
   settings = next;
   saveSettings();
+  if (settings.autoUpdate) startUpdateTimer();
+  else stopUpdateTimer();
   return getSettings();
 }
 
@@ -234,6 +366,234 @@ function defaultJar() {
   }) || null;
 }
 
+function uninstallerPath() {
+  if (process.platform !== 'win32' || !app.isPackaged || isPortable()) return null;
+  const directory = path.dirname(app.getPath('exe'));
+  const candidates = [
+    `Uninstall ${app.getName()}.exe`,
+    'Uninstall Drag Client.exe',
+  ];
+  for (const name of candidates) {
+    const candidate = path.join(directory, name);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+function maintenanceInfo() {
+  return {
+    version: app.getVersion(),
+    packaged: app.isPackaged,
+    portable: isPortable(),
+    canUninstall: Boolean(uninstallerPath()),
+    canReinstallLauncher: app.isPackaged && !isPortable(),
+    gameRunning: core.mods.gameRunning(),
+  };
+}
+
+function sha256File(file) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(file);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(hash.digest('hex').toLowerCase()));
+  });
+}
+
+function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function fetchJson(url) {
+  const response = await fetchWithTimeout(url, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      'user-agent': USER_AGENT,
+    },
+  }, 20000);
+  if (!response.ok) throw new Error(`GitHub answered HTTP ${response.status}.`);
+  return response.json();
+}
+
+async function fetchText(url) {
+  const response = await fetchWithTimeout(url, {
+    headers: { 'user-agent': USER_AGENT, accept: 'text/plain' },
+  }, 20000);
+  if (!response.ok) throw new Error(`The release checksum file answered HTTP ${response.status}.`);
+  return response.text();
+}
+
+async function downloadFile(url, destination, onProgress) {
+  const response = await fetchWithTimeout(url, {
+    headers: { 'user-agent': USER_AGENT, accept: 'application/octet-stream' },
+  }, 10 * 60 * 1000);
+  if (!response.ok || !response.body) throw new Error(`The installer download answered HTTP ${response.status}.`);
+
+  const total = Number(response.headers.get('content-length')) || 0;
+  const reader = response.body.getReader();
+  const output = fs.createWriteStream(destination);
+  let received = 0;
+  let lastPercent = -1;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = Buffer.from(value);
+      received += chunk.length;
+      if (!output.write(chunk)) {
+        await new Promise((resolve, reject) => {
+          output.once('drain', resolve);
+          output.once('error', reject);
+        });
+      }
+      if (total && onProgress) {
+        const percent = Math.min(99, Math.floor((received / total) * 100));
+        if (percent !== lastPercent) {
+          lastPercent = percent;
+          onProgress(percent);
+        }
+      }
+    }
+    await new Promise((resolve, reject) => {
+      output.end(resolve);
+      output.once('error', reject);
+    });
+  } catch (error) {
+    output.destroy();
+    throw error;
+  }
+
+  if (total && received !== total) {
+    throw new Error('The installer download was incomplete. Try again.');
+  }
+  if (onProgress) onProgress(100);
+}
+
+async function latestRelease() {
+  try {
+    return await fetchJson(GITHUB_LATEST_RELEASE);
+  } catch (error) {
+    // GitHub leaves prereleases out of /releases/latest. A manual reinstall may use one.
+    const releases = await fetchJson(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=10`);
+    const newest = Array.isArray(releases) ? releases.find((release) => release && !release.draft) : null;
+    if (!newest) throw error;
+    return newest;
+  }
+}
+
+async function downloadLatestInstaller(onProgress) {
+  if (!app.isPackaged) throw new Error('Reinstalling the launcher is only available in the installed build.');
+  if (isPortable()) throw new Error('Use the portable exe or download the latest setup from GitHub Releases.');
+
+  const release = await latestRelease();
+  const setupAsset = core.releases.installerAsset(release);
+  const checksums = core.releases.checksumsAsset(release);
+  if (!setupAsset || !setupAsset.browser_download_url) {
+    throw new Error('The latest GitHub release does not contain a launcher installer yet.');
+  }
+  if (!checksums || !checksums.browser_download_url) {
+    throw new Error('The latest GitHub release does not contain SHA256SUMS.txt, so the installer cannot be verified.');
+  }
+
+  const sums = core.releases.parseChecksums(await fetchText(checksums.browser_download_url));
+  const expected = sums.get(path.basename(setupAsset.name));
+  if (!expected) throw new Error(`SHA256SUMS.txt has no entry for ${setupAsset.name}.`);
+
+  const directory = path.join(app.getPath('temp'), 'dragclient-installers');
+  fs.mkdirSync(directory, { recursive: true });
+  const destination = path.join(directory, path.basename(setupAsset.name));
+
+  if (fs.existsSync(destination) && (await sha256File(destination)) === expected) {
+    if (onProgress) onProgress(100);
+    return { path: destination, version: release.tag_name || release.name || '', name: setupAsset.name };
+  }
+
+  const partial = `${destination}.part`;
+  try {
+    await downloadFile(setupAsset.browser_download_url, partial, onProgress);
+    const actual = await sha256File(partial);
+    if (actual !== expected) throw new Error('The downloaded installer failed its checksum check.');
+    fs.renameSync(partial, destination);
+  } catch (error) {
+    try { fs.rmSync(partial, { force: true }); } catch (_) { /* best effort */ }
+    throw error;
+  }
+
+  return { path: destination, version: release.tag_name || release.name || '', name: setupAsset.name };
+}
+
+async function reinstallMod() {
+  const jar = defaultJar();
+  if (!jar) throw new Error('The bundled Drag Client jar is missing. Reinstall the launcher.');
+  const result = await core.mods.reinstall(jar);
+  log(`[maintenance] Reinstalled the Drag Client jar at ${result.path}`);
+  return { ok: true, ...result };
+}
+
+async function reinstallLauncher() {
+  if (core.mods.gameRunning()) throw new Error('Close Minecraft before reinstalling the launcher.');
+
+  send('drag:maintenance', {
+    action: 'reinstall-launcher',
+    state: 'downloading',
+    percent: 0,
+    text: 'Looking up the latest installer',
+  });
+  const installer = await downloadLatestInstaller((percent) => {
+    send('drag:maintenance', {
+      action: 'reinstall-launcher',
+      state: 'downloading',
+      percent,
+      text: percent >= 100 ? 'Installer ready' : 'Downloading the launcher installer',
+    });
+  });
+
+  log(`[maintenance] Starting launcher installer ${installer.path}`);
+  send('drag:maintenance', {
+    action: 'reinstall-launcher',
+    state: 'launching',
+    percent: 100,
+    text: 'Starting the installer',
+  });
+  const child = spawn(installer.path, [], { detached: true, stdio: 'ignore' });
+  child.on('error', (error) => log('[maintenance] Installer failed to start:', errorText(error)));
+  child.unref();
+  setTimeout(() => app.quit(), 800).unref?.();
+  return { ok: true, version: installer.version, path: installer.path };
+}
+
+async function uninstall(options) {
+  const uninstaller = uninstallerPath();
+  if (!uninstaller) {
+    throw new Error('Uninstall is only available in the installed launcher. Delete the portable exe by hand.');
+  }
+  if (core.mods.gameRunning()) throw new Error('Close Minecraft before uninstalling Drag Client.');
+
+  const opts = options && typeof options === 'object' ? options : {};
+  if (opts.removeMod !== false) {
+    const result = core.mods.remove();
+    log(`[maintenance] Removed ${result.removed.length} Drag Client jar(s) from ${result.dir}`);
+  }
+  deleteDataOnExit = Boolean(opts.removeData);
+
+  send('drag:maintenance', {
+    action: 'uninstall',
+    state: 'launching',
+    percent: 100,
+    text: 'Starting the uninstaller',
+  });
+  log(`[maintenance] Starting uninstaller ${uninstaller}`);
+  const child = spawn(uninstaller, [], { detached: true, stdio: 'ignore' });
+  child.on('error', (error) => log('[maintenance] Uninstaller failed to start:', errorText(error)));
+  child.unref();
+  setTimeout(() => app.quit(), 800).unref?.();
+  return { started: true };
+}
+
 async function play() {
   if (status.state === 'installing' || status.state === 'launching' || status.state === 'playing') return status;
 
@@ -297,18 +657,37 @@ function cancelMicrosoft() {
   send('drag:auth', { done: true });
 }
 
+function deletePrivateDataOnExit() {
+  if (!deleteDataOnExit) return;
+  deleteDataOnExit = false;
+  try {
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    log('[maintenance] Removed launcher data');
+  } catch (error) {
+    log('[maintenance] Could not remove launcher data:', errorText(error));
+  }
+  try {
+    fs.rmSync(path.join(app.getPath('temp'), 'dragclient-installers'), { recursive: true, force: true });
+  } catch (_) { /* cached installers are optional */ }
+}
+
 function state() {
   return {
     version: core.VERSION,
+    launcherVersion: app.getVersion(),
     status: { ...status },
     accounts: core.accounts.list(),
     settings: getSettings(),
     setup: setup(),
+    update: { ...updateState },
+    maintenance: maintenanceInfo(),
   };
 }
 
 function register(getWindowFn) {
   getWindow = getWindowFn;
+  configureUpdater();
+  app.once('will-quit', deletePrivateDataOnExit);
 
   ipcMain.handle('drag:state', () => state());
   ipcMain.handle('drag:play', () => play());
@@ -340,12 +719,14 @@ function register(getWindowFn) {
 
   ipcMain.handle('drag:folder', () => dataDir);
   ipcMain.handle('drag:update-check', () => checkForUpdates());
+  ipcMain.handle('drag:update-install', () => installUpdate());
 
-  if (settings.autoUpdate) {
-    setTimeout(() => {
-      checkForUpdates().then((result) => send('drag:update', result));
-    }, 6000);
-  }
+  ipcMain.handle('drag:maintenance', () => maintenanceInfo());
+  ipcMain.handle('drag:maintenance-reinstall-mod', () => reinstallMod());
+  ipcMain.handle('drag:maintenance-reinstall-launcher', () => reinstallLauncher());
+  ipcMain.handle('drag:maintenance-uninstall', (_event, options) => uninstall(options));
+
+  startUpdateTimer();
 }
 
 module.exports = {
@@ -355,6 +736,8 @@ module.exports = {
   play,
   onStatus,
   checkForUpdates,
+  installUpdate,
+  maintenanceInfo,
   log,
   folder: () => dataDir,
   isReady: () => ready,

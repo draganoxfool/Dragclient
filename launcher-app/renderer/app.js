@@ -18,6 +18,8 @@
   let cosmetics = [];
   let accounts = [];
   let settings = {};
+  let updateInfo = null;
+  let maintenance = {};
   let modFilter = 'all';
   let modQuery = '';
   let cosmeticFilter = 'all';
@@ -122,7 +124,9 @@
     $('#bgm').setAttribute('aria-checked', String(Boolean(settings.bgMotion)));
     $('#rm').setAttribute('aria-checked', String(Boolean(settings.reduceMotion)));
     $('#au').setAttribute('aria-checked', String(Boolean(settings.autoUpdate)));
-    if (!$('#auStatus').dataset.state) $('#auStatus').textContent = settings.autoUpdate ? 'On' : 'Off';
+    if (!$('#auStatus').dataset.state) {
+      $('#auStatus').textContent = settings.autoUpdate ? 'On' : 'Off';
+    }
     $('#scale').value = String(settings.uiScale || 100);
     $('#msAppId').value = settings.msAppId || '';
     window.drag.win.setZoom?.(settings.uiScale || 100);
@@ -557,33 +561,191 @@
     refreshSetup();
   }
 
-  function showUpdate(result) {
+  function setAuStatus(text, state) {
     const status = $('#auStatus');
-    status.dataset.state = 'checked';
+    status.dataset.state = state || 'idle';
+    status.textContent = text;
+  }
+
+  function showUpdate(result) {
+    const install = $('#updateInstall');
     if (!result) {
-      status.textContent = 'Off';
+      updateInfo = null;
+      install.hidden = true;
+      setAuStatus(settings.autoUpdate ? 'On' : 'Off', 'idle');
       return;
     }
-    if (!result.ok) {
-      status.textContent = 'Update server is not set yet.';
+    updateInfo = result;
+    const type = result.type || '';
+    const version = result.version ? String(result.version) : '';
+
+    if (type === 'checking') {
+      install.hidden = true;
+      setAuStatus('Checking...', 'checking');
       return;
     }
-    if (result.available) status.textContent = `Version ${result.version} is available.`;
-    else status.textContent = 'You have the latest version.';
+    if (type === 'available') {
+      install.hidden = true;
+      setAuStatus(`Version ${version} is available.`, 'available');
+      return;
+    }
+    if (type === 'downloading') {
+      install.hidden = true;
+      setAuStatus('Downloading the update...', 'checking');
+      return;
+    }
+    if (type === 'progress') {
+      install.hidden = true;
+      setAuStatus(`Downloading ${version}... ${Math.round(Number(result.percent) || 0)}%`, 'checking');
+      return;
+    }
+    if (type === 'downloaded') {
+      install.hidden = false;
+      install.textContent = 'Restart to update';
+      setAuStatus(`Version ${version} is ready. It installs when Drag Client closes.`, 'ready');
+      return;
+    }
+    if (type === 'latest') {
+      install.hidden = true;
+      setAuStatus(`You have the latest version (${result.current || version || 'current'}).`, 'latest');
+      return;
+    }
+    if (type === 'unavailable' || type === 'error' || result.ok === false) {
+      install.hidden = true;
+      setAuStatus(result.error || 'Could not check for updates.', 'error');
+      return;
+    }
+
+    // Older result shape from a successful check.
+    install.hidden = true;
+    if (result.available) setAuStatus(`Version ${version} is available.`, 'available');
+    else setAuStatus(`You have the latest version (${result.current || version || 'current'}).`, 'latest');
   }
 
   async function checkUpdates() {
-    const status = $('#auStatus');
-    status.dataset.state = 'checking';
-    status.textContent = 'Checking...';
+    $('#updateInstall').hidden = true;
+    setAuStatus('Checking...', 'checking');
     try {
-      showUpdate(await window.drag.updates.check());
-    } catch (_) {
-      showUpdate(null);
+      const result = await window.drag.updates.check();
+      if (result && result.type) showUpdate(result);
+    } catch (error) {
+      showUpdate({ type: 'error', error: error.message || 'Could not check for updates.' });
+    }
+  }
+
+  async function installUpdate() {
+    $('#updateInstall').hidden = true;
+    setAuStatus('Restarting to install the update...', 'checking');
+    try {
+      await window.drag.updates.install();
+    } catch (error) {
+      $('#updateInstall').hidden = false;
+      setAuStatus(error.message || 'The update could not be installed.', 'error');
     }
   }
 
   window.drag.on('update', showUpdate);
+
+  /* ---------- maintenance ---------- */
+
+  function setMaintText(selector, text, error) {
+    const element = $(selector);
+    element.textContent = text;
+    if (error) element.dataset.error = 'true';
+    else delete element.dataset.error;
+  }
+
+  function applyMaintenance() {
+    const info = maintenance || {};
+    const launcherStatus = $('#launcherMaintStatus');
+    if (!info.packaged) {
+      setMaintText('#launcherMaintStatus', 'Reinstall and uninstall are available in the installed launcher.');
+    } else if (info.portable) {
+      setMaintText('#launcherMaintStatus', 'Portable build. Download a newer setup or delete the exe by hand.');
+    } else {
+      setMaintText('#launcherMaintStatus', `Launcher ${info.version || state?.launcherVersion || ''}. Reinstall or remove Drag Client.`);
+    }
+    $('#reinstallLauncher').disabled = !info.canReinstallLauncher;
+    $('#uninstall').disabled = !info.canUninstall;
+    $('#reinstallMod').disabled = false;
+  }
+
+  async function refreshMaintenance() {
+    try {
+      maintenance = await window.drag.maintenance.get();
+      applyMaintenance();
+    } catch (error) {
+      setMaintText('#launcherMaintStatus', error.message || 'Maintenance status is not available.', true);
+    }
+  }
+
+  function showMaintenance(payload) {
+    if (!payload) return;
+    if (payload.action === 'reinstall-launcher') {
+      const percent = Math.round(Number(payload.percent) || 0);
+      setMaintText('#launcherMaintStatus',
+        payload.state === 'error'
+          ? (payload.text || 'The launcher could not be reinstalled.')
+          : `${payload.text || 'Working'}${payload.state === 'downloading' ? ` ${percent}%` : ''}`,
+        payload.state === 'error');
+      return;
+    }
+    if (payload.action === 'uninstall') {
+      setMaintText('#launcherMaintStatus', payload.text || 'Starting the uninstaller.');
+    }
+  }
+
+  async function reinstallModFiles() {
+    const button = $('#reinstallMod');
+    button.disabled = true;
+    setMaintText('#modMaintStatus', 'Reinstalling the Drag Client jar...');
+    try {
+      const result = await window.drag.maintenance.reinstallMod();
+      setMaintText('#modMaintStatus', result.changed
+        ? 'Drag Client jar reinstalled.'
+        : 'Drag Client jar is already up to date.');
+    } catch (error) {
+      setMaintText('#modMaintStatus', error.message || 'The Drag Client jar could not be reinstalled.', true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function reinstallLauncher() {
+    if (!window.confirm('Download the latest installer and run it? Drag Client will close first.')) return;
+    const button = $('#reinstallLauncher');
+    button.disabled = true;
+    setMaintText('#launcherMaintStatus', 'Looking up the latest installer...');
+    try {
+      await window.drag.maintenance.reinstallLauncher();
+    } catch (error) {
+      setMaintText('#launcherMaintStatus', error.message || 'The launcher could not be reinstalled.', true);
+      button.disabled = false;
+    }
+  }
+
+  function openUninstall() {
+    $('#maintError').hidden = true;
+    $('#removeData').setAttribute('aria-checked', 'false');
+    openLayer($('#uninstallModal'));
+  }
+
+  async function confirmUninstall() {
+    const button = $('#confirmUninstall');
+    button.disabled = true;
+    $('#maintError').hidden = true;
+    const removeData = $('#removeData').getAttribute('aria-checked') === 'true';
+    try {
+      await window.drag.maintenance.uninstall({ removeMod: true, removeData });
+      setMaintText('#launcherMaintStatus', 'Starting the uninstaller...');
+    } catch (error) {
+      $('#maintError').textContent = error.message || 'Drag Client could not be uninstalled.';
+      $('#maintError').hidden = false;
+      button.disabled = false;
+    }
+  }
+
+  window.drag.on('maintenance', showMaintenance);
 
   /* ---------- init ---------- */
 
@@ -594,11 +756,14 @@
     accounts = state.accounts || (await window.drag.accounts.list());
     settings = state.settings || (await window.drag.settings.get());
 
+    maintenance = state.maintenance || (await window.drag.maintenance.get());
     applySettings();
+    applyMaintenance();
     renderChip();
     renderMods();
     renderCosmetics();
     refreshSetup();
+    if (state.update && state.update.type && state.update.type !== 'idle') showUpdate(state.update);
     if (state.status) handleStatus(state.status);
     else setPlayState('idle');
     if (!accounts.length) openWelcome();
@@ -766,11 +931,28 @@
       if (next) checkUpdates();
       else showUpdate(null);
     });
+    $('#updateCheck').addEventListener('click', checkUpdates);
+    $('#updateInstall').addEventListener('click', installUpdate);
     $('#scale').addEventListener('change', (event) => saveSettings({ uiScale: Number(event.target.value) }));
     $('#scale').addEventListener('input', (event) => {
       window.drag.win.setZoom?.(Number(event.target.value));
     });
     $('#msAppId').addEventListener('change', (event) => saveSettings({ msAppId: event.target.value.trim() }));
+
+    // maintenance
+    $('#reinstallMod').addEventListener('click', reinstallModFiles);
+    $('#reinstallLauncher').addEventListener('click', reinstallLauncher);
+    $('#uninstall').addEventListener('click', openUninstall);
+    $('#closeUninstall').addEventListener('click', () => closeLayer($('#uninstallModal')));
+    $('#cancelUninstall').addEventListener('click', () => closeLayer($('#uninstallModal')));
+    $('#uninstallModal').addEventListener('mousedown', (event) => {
+      if (event.target === $('#uninstallModal')) closeLayer($('#uninstallModal'));
+    });
+    $('#removeData').addEventListener('click', () => {
+      const next = $('#removeData').getAttribute('aria-checked') !== 'true';
+      $('#removeData').setAttribute('aria-checked', String(next));
+    });
+    $('#confirmUninstall').addEventListener('click', confirmUninstall);
   }
 
   init().catch((error) => {

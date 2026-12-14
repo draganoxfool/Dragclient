@@ -41,9 +41,13 @@ log or a server.
 - **Discord Rich Presence**: optional, off by default, local IPC only. It can
   show the version, state, server and elapsed time. See
   [docs/discord-rich-presence.md](docs/discord-rich-presence.md).
-- **Automatic updates**: off by default. The launcher can read one version file
-  from the update server. The address is a placeholder until the files are
-  hosted. It only checks for now; it does not download or install.
+- **Automatic updates**: off by default. When on, the installed launcher reads
+  the release feed on GitHub every six hours, downloads a newer installer and
+  installs it when the launcher closes. The portable exe does not update itself;
+  download a new setup instead. Each download is checked against the release
+  checksum file.
+- **Maintenance**: copy the bundled Drag Client jar again, reinstall the
+  launcher, or uninstall it and remove the mod files.
 
 ![Mods tab](docs/screenshots/launcher-mods.png)
 

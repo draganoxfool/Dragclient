@@ -11,6 +11,7 @@ const auth = require('./lib/auth');
 const modsLib = require('./lib/mods');
 const externalModsLib = require('./lib/external-mods');
 const cosmeticsLib = require('./lib/cosmetics');
+const releasesLib = require('./lib/releases');
 const util = require('./lib/util');
 
 const VERSION = '1.8.9';
@@ -258,6 +259,14 @@ function syncMods(jarPath) {
   return modsLib.sync(jarPath);
 }
 
+function removeMods() {
+  return modsLib.remove();
+}
+
+function reinstallMods(jarPath) {
+  return modsLib.reinstall(jarPath);
+}
+
 const core = {
   VERSION,
   CoreError,
@@ -277,8 +286,12 @@ const core = {
   auth: {
     microsoftStart,
   },
+  releases: releasesLib,
   mods: {
     sync: syncMods,
+    remove: removeMods,
+    reinstall: reinstallMods,
+    gameRunning: () => modsLib.gameRunning(),
     list: () => modsLib.list(),
     toggle: (id, enabled) => modsLib.toggle(id, enabled),
     external: {

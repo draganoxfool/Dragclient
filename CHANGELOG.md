@@ -9,13 +9,18 @@ First release.
 - Local cosmetics, profiles, onboarding, tray mode and account refresh.
 - Optional Discord Rich Presence. Off by default. Local IPC only, no bot or
   token. Settings are live and the card clears when the game closes.
-- Optional update check in the launcher. Off by default. The server address is
-  a placeholder, so the check reports that the server is not set.
+- Optional automatic updates in the installed launcher. Off by default. It
+  checks GitHub Releases every six hours, shows the download progress and
+  installs the signed release when the launcher closes. The portable exe and
+  development builds check but do not update.
+- Maintenance: reinstall the bundled mod jar, reinstall the launcher from the
+  latest release (checksum checked), or uninstall the launcher and the mod.
 - New launcher screenshots and docs.
 
 Known gaps:
 
-- The build is unsigned, so Windows SmartScreen warns.
+- The build is unsigned, so Windows SmartScreen warns and the automatic update
+  runs an unsigned installer that is checked against the release checksum file
+  only.
 - Users must supply their own Microsoft app ID.
-- The update check does not download or install.
 - Discord art assets are not uploaded yet.

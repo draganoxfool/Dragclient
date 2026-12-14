@@ -120,9 +120,22 @@
             </div></div>
           <div class="r"><div>Background motion</div><button class="tg" id="bgm" role="switch" aria-checked="true" aria-label="Background motion"></button></div>
           <div class="r"><div>Reduce motion</div><button class="tg" id="rm" role="switch" aria-checked="false" aria-label="Reduce motion"></button></div>
-          <div class="r"><div>Automatic updates<small id="auStatus">Off</small></div><button class="tg" id="au" role="switch" aria-checked="false" aria-label="Automatic updates"></button></div>
+          <div class="r"><div>Automatic updates<small>Download newer versions and install them on exit</small></div><button class="tg" id="au" role="switch" aria-checked="false" aria-label="Automatic updates"></button></div>
+          <div class="r"><div>Update status<small id="auStatus">Off</small></div>
+            <div class="acts">
+              <button class="btn small" id="updateCheck">Check now</button>
+              <button class="btn small" id="updateInstall" hidden>Restart to update</button>
+            </div></div>
           <div class="r"><div>UI scale</div><input class="range" id="scale" type="range" min="80" max="140" value="100" aria-label="UI scale"></div>
           <div class="r"><div>Microsoft app ID<small>From your Azure app registration</small></div><input class="inp" id="msAppId" placeholder="Paste app ID" aria-label="Microsoft app ID"></div>
+          <div class="r sep"><div>Maintenance</div></div>
+          <div class="r"><div>Drag Client mod<small id="modMaintStatus">Copies the bundled Drag Client jar into Minecraft 1.8.9 again.</small></div>
+            <button class="btn small" id="reinstallMod">Reinstall</button></div>
+          <div class="r"><div>Launcher<small id="launcherMaintStatus">Reinstall or remove Drag Client from this computer.</small></div>
+            <div class="acts">
+              <button class="btn small" id="reinstallLauncher">Reinstall</button>
+              <button class="btn small danger" id="uninstall">Uninstall</button>
+            </div></div>
         </div>
       </div>
     </section>
@@ -167,6 +180,26 @@
         <button class="btn" id="addOffline">Add offline account</button>
       </div>
       <p class="err" id="accErr" hidden></p>
+    </div>
+  </div>
+
+  <!-- Uninstall -->
+  <div class="scrim" id="uninstallModal" hidden>
+    <div class="g slab modal" role="dialog" aria-modal="true" aria-labelledby="uninstallTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="uninstallTitle">Uninstall Drag Client?</h2>
+          <div class="sub">This runs the Drag Client uninstaller and removes the mod jar from Minecraft 1.8.9.</div>
+        </div>
+        <button class="ghost x" id="closeUninstall" aria-label="Close">Close</button>
+      </div>
+      <div class="r"><div>Also delete launcher data<small>Accounts, profiles, waypoints and settings. Minecraft itself is not removed.</small></div>
+        <button class="tg" id="removeData" role="switch" aria-checked="false" aria-label="Also delete launcher data"></button></div>
+      <p class="err" id="maintError" hidden></p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelUninstall">Cancel</button>
+        <button class="btn danger" id="confirmUninstall">Uninstall</button>
+      </div>
     </div>
   </div>
 
