@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.26.10
+
+- Linux: Microsoft sign-in works when Electron does not detect a system
+  keyring, using its basic_text token storage fallback instead of failing.
+
 ## 1.26.1
 
 - Optional mods: OptiFabric 2.3.6 and OptiFine 1.8.9 HD U M5 are in the

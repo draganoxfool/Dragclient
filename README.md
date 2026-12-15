@@ -12,8 +12,8 @@ with Mojang or Microsoft.
 Get the newest installer or portable exe from the
 [releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
 
-- `Drag-Client-Setup-1.26.1.exe` installs the launcher.
-- `Drag-Client-1.26.1-portable.exe` runs without installing.
+- `Drag-Client-Setup-1.26.10.exe` installs the launcher.
+- `Drag-Client-1.26.10-portable.exe` runs without installing.
 
 Drag Client is free software under GPL-3.0. The matching source for each
 release is this repository at the same tag; see [LICENSE](LICENSE) and

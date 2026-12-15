@@ -139,15 +139,15 @@
     state: {
       get: () => ({
         version: '1.8.9',
-        launcherVersion: '1.26.1',
+        launcherVersion: '1.26.10',
         status: clone(status),
         accounts: clone(accounts),
         settings: clone(settings),
         bundledMicrosoftSignIn: false,
         setup: setup(),
-        update: { type: 'idle', ok: true, available: false, current: '1.26.1', version: '', error: null },
+        update: { type: 'idle', ok: true, available: false, current: '1.26.10', version: '', error: null },
         maintenance: {
-          version: '1.26.1',
+          version: '1.26.10',
           packaged: true,
           portable: false,
           canUninstall: true,
@@ -231,7 +231,7 @@
 
     updates: {
       check: async () => {
-        const result = { type: 'latest', ok: true, available: false, current: '1.26.1', version: '1.26.1', error: null };
+        const result = { type: 'latest', ok: true, available: false, current: '1.26.10', version: '1.26.10', error: null };
         emit('update', result);
         return result;
       },
@@ -240,7 +240,7 @@
 
     maintenance: {
       get: async () => ({
-        version: '1.26.1',
+        version: '1.26.10',
         packaged: true,
         portable: false,
         canUninstall: true,
@@ -255,7 +255,7 @@
           percent: 42,
           text: 'Downloading the launcher installer',
         });
-        return { ok: true, version: '1.26.1', path: 'mock/installer.exe' };
+        return { ok: true, version: '1.26.10', path: 'mock/installer.exe' };
       },
       uninstall: async () => {
         emit('maintenance', { action: 'uninstall', state: 'launching', percent: 100, text: 'Starting the uninstaller' });

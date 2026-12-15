@@ -78,6 +78,16 @@ function log(...args) {
 
 function encryption() {
   try {
+    if (safeStorage && process.platform === 'linux' && !safeStorage.isEncryptionAvailable()
+        && typeof safeStorage.getSelectedStorageBackend === 'function'
+        && safeStorage.getSelectedStorageBackend() === 'basic_text') {
+      // Linux desktops that Electron does not recognise (for example Hyprland)
+      // select the basic_text backend, which reports encryption as unavailable
+      // until it is explicitly enabled. Electron still obfuscates tokens with
+      // its built-in key, so Microsoft sign-in works without a keyring daemon.
+      safeStorage.setUsePlainTextEncryption(true);
+      log('[core] No system keyring detected; using Electron basic_text token storage.');
+    }
     if (safeStorage && safeStorage.isEncryptionAvailable()) {
       return {
         encrypt: (value) => safeStorage.encryptString(String(value)).toString('base64'),
@@ -656,7 +666,7 @@ async function addMicrosoft() {
       if (error && error.code === 'AUTH_DECLINED') send('drag:auth', { done: true });
       else {
         let message = error && error.message ? error.message : 'Microsoft sign-in failed.';
-        if (!settings.msAppId && BUNDLED_MS_APP_ID) {
+        if (!settings.msAppId && BUNDLED_MS_APP_ID && (!error || error.code !== 'UNKNOWN')) {
           message += ' If the bundled sign-in app does not work, paste your own Microsoft app ID in Settings and try again.';
         }
         send('drag:auth', { error: message });
