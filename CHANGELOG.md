@@ -5,6 +5,15 @@
 - Optional mods: OptiFabric 2.3.6 and OptiFine 1.8.9 HD U M5 are in the
   optional mod list. Both are off by default and checked against pinned
   checksums.
+- Spotify module: HUD card with album art, title, artist and progress bar, plus
+  keybinds and clickable controls (Shift + click in the HUD editor). Uses
+  Authorization Code + PKCE with your own Client ID.
+- Microsoft sign-in: releases can embed a bundled app ID from the `MS_APP_ID`
+  secret, with a fallback to the user's own app ID in Settings.
+- Settings: "Open logs folder" button, issue template log instructions, and
+  token redaction in launcher log lines.
+- Release: versions now come from the git tag; Windows packaging is checked in
+  CI and the experimental 1.21.4 jar is no longer attached to releases.
 
 ## 1.0.0
 

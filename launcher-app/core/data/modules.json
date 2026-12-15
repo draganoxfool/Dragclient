@@ -316,6 +316,15 @@
       "versionTag": null
     },
     {
+      "id": "spotify",
+      "name": "Spotify",
+      "description": "See and control Spotify in game: album art, track info, progress bar and keybinds.",
+      "category": "hud",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
       "id": "auto_hide_hud",
       "name": "Auto Hide HUD",
       "description": "Hides your HUD elements while zooming, in F3 or in menus.",

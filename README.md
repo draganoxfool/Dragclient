@@ -1,8 +1,9 @@
 # Drag Client
 
 A free Minecraft 1.8.9 client and launcher. True black glass, seven themes, a
-draggable HUD with 96 modules, local cosmetics and an optional Discord card.
-GPL-3.0, no telemetry and no Drag Client server.
+draggable HUD with 97 modules, local cosmetics and an optional Discord card.
+GPL-3.0, no telemetry and no Drag Client server. Drag Client is not affiliated
+with Mojang or Microsoft.
 
 ![Drag Client launcher](docs/screenshots/launcher.png)
 
@@ -14,6 +15,10 @@ Get the newest installer or portable exe from the
 - `Drag-Client-Setup-1.0.0.exe` installs the launcher.
 - `Drag-Client-1.0.0-portable.exe` runs without installing.
 
+Drag Client is free software under GPL-3.0. The matching source for each
+release is this repository at the same tag; see [LICENSE](LICENSE) and
+[NOTICE](NOTICE).
+
 Windows 10/11, 64-bit. The first Play downloads Minecraft 1.8.9, Java 8 and
 Legacy Fabric, then starts the game with the Drag Client mod.
 
@@ -22,15 +27,16 @@ Legacy Fabric, then starts the game with the Drag Client mod.
 A new install asks for an account before it lets you play:
 
 - **Offline name**: 3 to 16 letters. Works in single player and offline servers.
-- **Microsoft**: sign in with the device code. It needs an Azure public-client
-  app ID, entered under Settings. Drag Client does not ship one.
+- **Microsoft**: sign in with the device code. Releases use a bundled
+  public-client app ID when available; if it is missing or sign-in fails, paste
+  your own Azure app ID under Settings and try again.
 
 Sessions are encrypted with the Windows credential store. Tokens never go to a
 log or a server.
 
 ## What is in it
 
-- **96 modules** across HUD, PvP, Visual, Utility and Social. Every module is a
+- **97 modules** across HUD, PvP, Visual, Utility and Social. Every module is a
   real toggle in the launcher Mods tab and in the in-game menu.
 - **HUD editor**: drag, resize and style every element.
 - **Themes**: White, Silver, Crimson, Ember, Lime, Ice and Violet. True black
@@ -41,6 +47,9 @@ log or a server.
 - **Discord Rich Presence**: optional, off by default, local IPC only. It can
   show the version, state, server and elapsed time. See
   [docs/discord-rich-presence.md](docs/discord-rich-presence.md).
+- **Spotify**: optional HUD card with album art, track info, progress bar and
+  keybinds. Uses Spotify Authorization Code + PKCE with your own Client ID and
+  no client secret. See [docs/spotify.md](docs/spotify.md).
 - **Automatic updates**: off by default. When on, the installed launcher reads
   the release feed on GitHub every six hours, downloads a newer installer and
   installs it when the launcher closes. The portable exe does not update itself;
@@ -113,9 +122,11 @@ cd launcher-app && npm test
 ## More docs
 
 - [Discord Rich Presence](docs/discord-rich-presence.md)
+- [Spotify](docs/spotify.md)
 - [Handoff and current state](docs/dev/handoff.md)
 - [Cosmetics data and assets](docs/cosmetics.md)
 - [Releasing](docs/RELEASING.md)
+- [Manual smoke test](docs/smoke-test.md)
 - [Licence](LICENSE), [credits](NOTICE), [trademarks](TRADEMARKS.md)
 
 ## Licence and credit

@@ -56,6 +56,12 @@ public abstract class HudElement extends Module {
     /** Whether to render right now outside the editor (e.g. hide combo counter at 0). */
     public boolean shouldRender() { return true; }
 
+    /**
+     * Optional clickable areas inside the element, used by the HUD editor while Shift is held.
+     * Coordinates are local to the element's top-left, already divided by {@link #scale()}.
+     */
+    public boolean click(float localX, float localY, int button) { return false; }
+
     protected void size(float w, float h) {
         this.width = Math.max(1, w);
         this.height = Math.max(1, h);

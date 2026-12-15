@@ -65,6 +65,20 @@ public abstract class Module implements EventBus.Owner {
     /** Whether the module's keybind setting should be shown. */
     public boolean bindable() { return true; }
 
+    /** A button shown at the top of the module's settings page (e.g. Log in). */
+    public static final class Action {
+        public final String label;
+        public final Runnable run;
+
+        public Action(String label, Runnable run) {
+            this.label = label;
+            this.run = run;
+        }
+    }
+
+    /** Extra buttons for the module's settings page; empty for most modules. */
+    public List<Action> actions() { return Collections.emptyList(); }
+
     // ------------------------------------------------------------------ state
 
     public boolean isEnabled() { return (enabled || !toggleable()) && !blocked; }

@@ -143,6 +143,7 @@
         status: clone(status),
         accounts: clone(accounts),
         settings: clone(settings),
+        bundledMicrosoftSignIn: false,
         setup: setup(),
         update: { type: 'idle', ok: true, available: false, current: '1.0.0', version: '', error: null },
         maintenance: {
@@ -290,6 +291,7 @@
 
     shell: {
       openFolder: async () => null,
+      openLogs: async () => null,
       copyText: async (text) => {
         try {
           await navigator.clipboard.writeText(String(text));

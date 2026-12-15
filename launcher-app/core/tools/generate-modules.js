@@ -39,7 +39,7 @@ const CATEGORY_NAMES = {
 };
 
 const CLIENT_CATEGORY = 'client';
-const EXPECTED_MODULES = 96;
+const EXPECTED_MODULES = 97;
 
 function fail(message) {
   console.error(`generate-modules: ${message}`);

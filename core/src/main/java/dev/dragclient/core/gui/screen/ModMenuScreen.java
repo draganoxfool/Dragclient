@@ -683,6 +683,12 @@ public final class ModMenuScreen extends UIScreen {
         if (m.bindable() && m.toggleable()) {
             rows.add(new Row(null, "Keybind", "Press to toggle this mod", new KeyBinder(m.keybind())));
         }
+        for (Module.Action action : m.actions()) {
+            Button button = new Button(action.label, action.run);
+            button.w = Math.max(70, Math.min(170, Fonts.small().width(action.label) + 24));
+            button.h = 14;
+            rows.add(new Row(null, "", "", button));
+        }
         for (Setting<?> s : m.settings()) {
             Widget w = SettingWidgets.create(s);
             if (w != null) rows.add(new Row(s, s.name(), s.description(), w));

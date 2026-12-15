@@ -45,3 +45,11 @@ body:
     attributes:
       label: Windows version and Java
       placeholder: Windows 11 23H2, bundled Java 8
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Open Settings → Logs folder for the game logs (launcher.log, latest.log), and attach %APPDATA%\.dragclient\launcher.log too. Remove personal server addresses if you want; tokens are already redacted.
+      placeholder: Drag and drop the log files here.
+    validations:
+      required: false

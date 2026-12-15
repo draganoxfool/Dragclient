@@ -15,6 +15,14 @@ const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
 
 const core = require('./core');
+const BUNDLED_MS_APP_ID = (() => {
+  try {
+    const value = require('./ms-default').appId;
+    return typeof value === 'string' ? value.trim() : '';
+  } catch (_) {
+    return '';
+  }
+})();
 
 const SETTINGS_FILE = 'launcher.json';
 const DEFAULT_SETTINGS = {
@@ -59,7 +67,9 @@ let updateState = {
 };
 
 function log(...args) {
-  const line = `[${new Date().toISOString()}] ${args.map(String).join(' ')}\n`;
+  // Redact anything that looks like a session token before writing to disk.
+  const redacted = args.map((arg) => String(arg).replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '********'));
+  const line = `[${new Date().toISOString()}] ${redacted.join(' ')}\n`;
   try {
     if (dataDir) fs.appendFileSync(path.join(dataDir, 'launcher.log'), line);
   } catch (_) { /* logging must never break a launch */ }
@@ -632,7 +642,8 @@ async function play() {
 
 async function addMicrosoft() {
   if (auth) return { started: true };
-  const flow = await core.auth.microsoftStart({ appId: settings.msAppId || undefined });
+  const appId = settings.msAppId || BUNDLED_MS_APP_ID || undefined;
+  const flow = await core.auth.microsoftStart({ appId });
   auth = flow;
   send('drag:auth', { userCode: flow.userCode, verificationUri: flow.verificationUri });
   flow.done.then(
@@ -643,7 +654,13 @@ async function addMicrosoft() {
     (error) => {
       auth = null;
       if (error && error.code === 'AUTH_DECLINED') send('drag:auth', { done: true });
-      else send('drag:auth', { error: error && error.message ? error.message : 'Microsoft sign-in failed.' });
+      else {
+        let message = error && error.message ? error.message : 'Microsoft sign-in failed.';
+        if (!settings.msAppId && BUNDLED_MS_APP_ID) {
+          message += ' If the bundled sign-in app does not work, paste your own Microsoft app ID in Settings and try again.';
+        }
+        send('drag:auth', { error: message });
+      }
     },
   );
   return { started: true };
@@ -678,6 +695,7 @@ function state() {
     status: { ...status },
     accounts: core.accounts.list(),
     settings: getSettings(),
+    bundledMicrosoftSignIn: Boolean(BUNDLED_MS_APP_ID),
     setup: setup(),
     update: { ...updateState },
     maintenance: maintenanceInfo(),

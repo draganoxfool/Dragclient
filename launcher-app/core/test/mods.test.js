@@ -38,9 +38,9 @@ function byId(id) {
   return found;
 }
 
-test('catalogue has 96 modules plus the client entry', () => {
-  assert.equal(CATALOG.modules.length, 97);
-  assert.equal(CATALOG.modules.filter((module) => module.category !== 'client').length, 96);
+test('catalogue has 97 modules plus the client entry', () => {
+  assert.equal(CATALOG.modules.length, 98);
+  assert.equal(CATALOG.modules.filter((module) => module.category !== 'client').length, 97);
 
   const ids = new Set();
   for (const module of CATALOG.modules) {
@@ -59,13 +59,13 @@ test('catalogue has 96 modules plus the client entry', () => {
 test('generated catalogue is current', () => {
   const tool = path.join(ROOT, 'launcher-app', 'core', 'tools', 'generate-modules.js');
   const output = execFileSync(process.execPath, [tool, '--check'], { encoding: 'utf8' });
-  assert.match(output, /up to date \(97 modules\)/);
+  assert.match(output, /up to date \(98 modules\)/);
 });
 
 test('list returns the contract fields with catalogue defaults', (t) => {
   setup(t);
   const mods = core.mods.list();
-  assert.equal(mods.length, 97);
+  assert.equal(mods.length, 98);
 
   for (const mod of mods) {
     assert.deepEqual(Object.keys(mod).sort(), ['category', 'description', 'enabled', 'id', 'name']);

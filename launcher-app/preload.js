@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('dragBridge', {
   },
   shell: {
     openFolder: () => invoke('shell:open-folder'),
+    openLogs: () => invoke('shell:open-logs'),
     copyText: (text) => invoke('clipboard:write', text),
   },
 });
@@ -104,6 +105,7 @@ if (!SELFTEST) {
 
     shell: {
       openFolder: () => invoke('shell:open-folder'),
+      openLogs: () => invoke('shell:open-logs'),
       copyText: (text) => invoke('clipboard:write', text),
     },
 

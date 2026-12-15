@@ -3,8 +3,26 @@ plugins {
     id "legacy-looming" version "${loom_version}" apply false
 }
 
+// The git tag is the single version source; fall back to gradle.properties for
+// local builds that are not on a tag.
+def gitTagVersion = {
+    def env = System.getenv('DRAGCLIENT_VERSION') ?: System.getenv('GITHUB_REF_NAME')
+    def normalize = { raw ->
+        def text = (raw ?: '').trim().replaceFirst(/^refs\/tags\//, '').replaceFirst(/^v/, '')
+        text ==~ /\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?/ ? text : null
+    }
+    def fromEnv = normalize(env)
+    if (fromEnv) return fromEnv
+    try {
+        def proc = ['git', 'describe', '--tags', '--exact-match', 'HEAD'].execute(null, rootProject.projectDir)
+        proc.waitFor()
+        if (proc.exitValue() == 0) return normalize(proc.in.text.trim())
+    } catch (Exception ignored) { }
+    return null
+}()
+
 allprojects {
-    version = rootProject.mod_version
+    version = gitTagVersion ?: rootProject.mod_version
     group = rootProject.maven_group
 }
 

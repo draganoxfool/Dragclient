@@ -198,6 +198,15 @@ public final class HudEditorScreen extends UIScreen {
             return true;
         }
         if (hovered != null) {
+            if (button == 0 && DragClient.get().platform().input().shift()) {
+                float s = Math.max(0.01f, hovered.scale());
+                float lx = (mx - hovered.screenX(width)) / s;
+                float ly = (my - hovered.screenY(height)) / s;
+                if (hovered.click(lx, ly, button)) {
+                    DragClient.get().platform().playClickSound();
+                    return true;
+                }
+            }
             if (button == 0) {
                 dragging = hovered;
                 dragOffX = mx - hovered.screenX(width);

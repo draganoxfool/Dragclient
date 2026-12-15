@@ -27,6 +27,7 @@ import dev.dragclient.core.modules.hud.SaturationHud;
 import dev.dragclient.core.modules.hud.ServerAddressHud;
 import dev.dragclient.core.modules.hud.SessionTimeHud;
 import dev.dragclient.core.modules.hud.SpeedHud;
+import dev.dragclient.core.modules.hud.SpotifyHud;
 import dev.dragclient.core.modules.hud.StopwatchHud;
 import dev.dragclient.core.modules.hud.TotemCounterHud;
 import dev.dragclient.core.modules.legacy.LegacyModules;
@@ -108,6 +109,7 @@ public final class Modules {
         m.register(new PickupLogHud());
         m.register(new HeldItemInfoHud());
         m.register(new HorseStatsHud());
+        m.register(new SpotifyHud());
         m.register(new UtilityTweaks.AutoHideHud());
 
         // Combat

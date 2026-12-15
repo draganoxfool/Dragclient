@@ -16,29 +16,29 @@ Branch `main`. All phases of the integration plan are done and pushed.
   `-Ddragclient.dataDir` and `-Dcoolclient.dataDir`. Status and progress stream
   to the UI. On exit the UI returns to idle or shows the error.
 - **Modules**: `launcher-app/core/data/modules.json` is generated from
-  `Modules.java`: 95 modules for 1.8.9 plus `client`. The Mods tab lists them
+  `Modules.java`: 97 modules for 1.8.9 plus `client`. The Mods tab lists them
   and toggles the active profile atomically. Toggles are refused while the game
   runs. A damaged profile is backed up as `*.corrupt-<time>`.
 - **Cosmetics**: local catalogue in `cosmetics.json`; nothing is uploaded.
 - **Themes**: seven presets shared by launcher and game (White, Silver, Crimson,
   Ember, Lime, Ice, Violet), true black glass, white accent by default.
 - **Package**: `npm run dist` produces
-  `dist/Drag-Client-Setup-0.1.7.exe` and
-  `dist/Drag-Client-0.1.7-portable.exe`. The mod jar ships as
-  `resources/dragclient.jar`.
+  `dist/Drag-Client-Setup-<version>.exe` and
+  `dist/Drag-Client-<version>-portable.exe`. The mod jar ships as
+  `resources/dragclient.jar`. The release workflow reads the version from the
+  git tag.
 
 ## Verified on this machine
 
-- Build: `:platform:v1_8_9:build` passes; jar `dragclient-1.8.9-0.1.7-beta.jar`.
-- Core tests: `node --test "launcher-app/core/test/*.test.js"` -> 27/27.
+- Build: `:platform:v1_8_9:build` passes; jar `dragclient-1.8.9-<version>.jar`.
+- Core tests and Java tests run in CI.
 - UI selftest: 13 screenshots, exit 0.
-- Real IPC smoke (`electron . --smoke`): account, settings and 96 mods load.
+- Real IPC smoke (`electron . --smoke`): account, settings and the catalogue
+  mods load.
 - Packaged app smoke: `dist/win-unpacked/Drag Client.exe --smoke` prints the
   same state, so the jar and asar are correct.
-- Real launch: Minecraft 1.8.9 started with Fabric 0.18.3, `dragclient
-  0.1.7-beta` in the mod list, no exceptions. The Drag Client cosmetics screen
-  rendered in game; the log showed `[DragClient/WARN] Skin for the menu not
-  loaded: HTTP 204` (offline account, expected).
+- Real launch: Minecraft 1.8.9 started with Fabric 0.18.3, Drag Client in the
+  mod list, no exceptions. See `docs/smoke-test.md` for the full manual check.
 
 Not verified: a full world session with HUD elements on screen, and Microsoft
 sign-in with a real Azure app ID.

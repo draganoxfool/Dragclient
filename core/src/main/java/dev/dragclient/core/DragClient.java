@@ -13,6 +13,7 @@ import dev.dragclient.core.hud.HudManager;
 import dev.dragclient.core.module.ModuleManager;
 import dev.dragclient.core.modules.Modules;
 import dev.dragclient.core.modules.client.ClientSettings;
+import dev.dragclient.core.modules.hud.SpotifyHud;
 import dev.dragclient.core.modules.social.DiscordRichPresence;
 import dev.dragclient.core.net.ServerRules;
 import dev.dragclient.core.render.Scissor;
@@ -231,6 +232,8 @@ public final class DragClient {
         try {
             DiscordRichPresence discord = modules.get(DiscordRichPresence.class);
             if (discord != null) discord.shutdown();
+            SpotifyHud spotify = modules.get(SpotifyHud.class);
+            if (spotify != null) spotify.shutdown();
             config.saveNow();
             cosmetics.saveNow();
             waypoints.saveNow();

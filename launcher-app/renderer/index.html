@@ -128,8 +128,10 @@
               <button class="btn small" id="updateInstall" hidden>Restart to update</button>
             </div></div>
           <div class="r"><div>UI scale</div><input class="range" id="scale" type="range" min="80" max="140" value="100" aria-label="UI scale"></div>
-          <div class="r"><div>Microsoft app ID<small>From your Azure app registration</small></div><input class="inp" id="msAppId" placeholder="Paste app ID" aria-label="Microsoft app ID"></div>
+          <div class="r"><div>Microsoft app ID<small id="msAppIdHint">Leave empty to use the bundled app, or paste your own Azure app ID if sign-in fails</small></div><input class="inp" id="msAppId" placeholder="Bundled app (or paste your own)" aria-label="Microsoft app ID"></div>
           <div class="r sep"><div>Maintenance</div></div>
+          <div class="r"><div>Logs<small>Open the folder with launcher.log and the game logs. Tokens are redacted.</small></div>
+            <button class="btn small" id="openLogs">Open logs folder</button></div>
           <div class="r"><div>Drag Client mod<small id="modMaintStatus">Copies the bundled Drag Client jar into Minecraft 1.8.9 again.</small></div>
             <button class="btn small" id="reinstallMod">Reinstall</button></div>
           <div class="r"><div>Launcher<small id="launcherMaintStatus">Reinstall or remove Drag Client from this computer.</small></div>
@@ -137,6 +139,7 @@
               <button class="btn small" id="reinstallLauncher">Reinstall</button>
               <button class="btn small danger" id="uninstall">Uninstall</button>
             </div></div>
+          <div class="r"><div><small>Drag Client is not affiliated with Mojang or Microsoft.</small></div></div>
         </div>
       </div>
     </section>

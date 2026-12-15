@@ -6,9 +6,10 @@ const { spawn } = require('child_process');
 const { StringDecoder } = require('string_decoder');
 
 const util = require('./util');
+const { version } = require('./version');
 const { paths } = require('./state');
 
-const LAUNCHER_VERSION = '0.2.0';
+const LAUNCHER_VERSION = version();
 const MAX_LOG_BYTES = 8 * 1024 * 1024;
 
 function substitute(value, vars) {

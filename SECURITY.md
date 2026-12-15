@@ -24,8 +24,11 @@ aim to reply within 72 hours and will credit you in the release notes unless you
 
 ## Release signing checklist (maintainers)
 
-1. Tag the commit (`git tag v0.x.y && git push --tags`); the release workflow builds a draft.
-2. Code-sign `Drag Client.exe` before publishing (SignPath's free open-source program or Azure
-   Trusted Signing) so Windows SmartScreen doesn't warn.
+1. Tag the commit (`git tag v0.x.y && git push --tags`); the release workflow builds a draft,
+   sets every version from the tag, builds checksums and attaches build provenance.
+2. Add `CSC_LINK` and `CSC_KEY_PASSWORD` as repository secrets so the workflow code-signs the
+   exe automatically (otherwise use SignPath's free open-source program or Azure Trusted Signing
+   before publishing) and Windows SmartScreen doesn't warn.
 3. Scan the files on VirusTotal and link the results in the release notes.
-4. Publish the draft. Never upload files built on a personal machine.
+4. Run `docs/smoke-test.md` on a clean Windows machine.
+5. Publish the draft. Never upload files built on a personal machine.

@@ -34,8 +34,9 @@ renderer/assets/     Unbounded + Hanken Grotesk (SIL OFL) and their licenses
 
 `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, no webview,
 no navigation, no `window.open`, strict CSP, all requests except the bundled
-files blocked. There is no auto-updater and no telemetry. The only allowed
-remote image origin is `https://textures.minecraft.net`.
+files blocked. There is no telemetry; updates are opt-in via GitHub Releases in
+the installed build. The only allowed remote image origin is
+`https://textures.minecraft.net`.
 
 ## Replacing the mock
 

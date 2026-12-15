@@ -6,8 +6,7 @@ const path = require('path');
 
 const { CoreError } = require('./errors');
 const util = require('./util');
-
-const USER_AGENT = 'DragClientLauncher/0.2.0';
+const { USER_AGENT } = require('./version');
 const DEFAULT_TIMEOUT = 5 * 60 * 1000;
 
 function hostOf(url) {

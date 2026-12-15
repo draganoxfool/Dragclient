@@ -765,6 +765,9 @@
     cosmetics = await window.drag.cosmetics.list();
     accounts = state.accounts || (await window.drag.accounts.list());
     settings = state.settings || (await window.drag.settings.get());
+    if (state.bundledMicrosoftSignIn && $('#msAppIdHint')) {
+      $('#msAppIdHint').textContent = 'Leave empty to use the bundled app; if sign-in fails, paste your own Azure app ID';
+    }
 
     maintenance = state.maintenance || (await window.drag.maintenance.get());
     const cosCanvas = $('#cosCanvas');
@@ -957,6 +960,14 @@
     $('#msAppId').addEventListener('change', (event) => saveSettings({ msAppId: event.target.value.trim() }));
 
     // maintenance
+    $('#openLogs').addEventListener('click', async () => {
+      try {
+        const error = await window.drag.shell.openLogs();
+        if (error) setMaintText('#launcherMaintStatus', error, true);
+      } catch (error) {
+        setMaintText('#launcherMaintStatus', error.message || 'The logs folder could not be opened.', true);
+      }
+    });
     $('#reinstallMod').addEventListener('click', reinstallModFiles);
     $('#reinstallLauncher').addEventListener('click', reinstallLauncher);
     $('#uninstall').addEventListener('click', openUninstall);

@@ -22,7 +22,7 @@
   "build": {
     "appId": "dev.dragclient.launcher",
     "productName": "Drag Client",
-    "copyright": "Drag Client contributors",
+    "copyright": "Drag Client contributors. Not affiliated with Mojang or Microsoft.",
     "directories": {
       "output": "../dist",
       "buildResources": "build"
@@ -30,6 +30,7 @@
     "files": [
       "main.js",
       "main-core.js",
+      "ms-default.js",
       "preload.js",
       "selftest.js",
       "renderer/**/*",

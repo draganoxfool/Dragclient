@@ -7,9 +7,9 @@ It is a legit PvP client: visual and quality-of-life modules only.
 
 | Part | What it is | Status |
 |---|---|---|
-| Java mod | 60+ modules, drag-and-drop HUD, themes, shader menu and skybox UI, local cosmetics | works; builds as `dragclient-<mc>-<version>.jar` |
-| Electron launcher | frameless 1120x700 UI from `Design/drag-launcher.html`, mock API until the core is wired | UI done; core in progress |
-| Sharing | none: no server, no store, no telemetry, no auto-update | by design |
+| Java mod | 97 modules, drag-and-drop HUD, themes, shader menu and skybox UI, local cosmetics | works; builds as `dragclient-<mc>-<version>.jar` |
+| Electron launcher | frameless 1120x700 UI wired to the Node core (1.8.9 installer, accounts, launch, optional GitHub updates) | working; 1.21.4 not wired in |
+| Sharing | none: no server, no store, no telemetry; updates are opt-in from GitHub Releases | by design |
 
 ## Layout
 
@@ -32,6 +32,7 @@ It is a legit PvP client: visual and quality-of-life modules only.
 ## Rules
 
 - GPL-3.0, upstream headers and attribution stay.
-- No cheating modules, no token logging, no telemetry, no auto-update.
+- No cheating modules, no token logging, no telemetry; only optional GitHub
+  Releases updates.
 - Allowed hosts: Mojang/Minecraft, Legacy Fabric and Fabric, Microsoft/Xbox,
-  `textures.minecraft.net`.
+  `textures.minecraft.net`, `api.github.com` and GitHub Releases.

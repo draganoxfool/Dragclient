@@ -1,6 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, session, shell } = require('electron');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const core = require('./main-core');
@@ -134,6 +135,12 @@ ipcMain.handle('clipboard:write', (_event, text) => {
 ipcMain.handle('shell:open-folder', async () => {
   const target = core.folder() || path.join(app.getPath('appData'), '.dragclient');
   const error = await shell.openPath(target);
+  return error || null;
+});
+ipcMain.handle('shell:open-logs', async () => {
+  const logs = core._paths().instanceLogs;
+  fs.mkdirSync(logs, { recursive: true });
+  const error = await shell.openPath(logs);
   return error || null;
 });
 
