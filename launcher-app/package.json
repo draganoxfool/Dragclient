@@ -13,7 +13,7 @@
     "test": "node scripts/test.js",
     "selftest": "electron . --selftest",
     "pack": "node scripts/prepare-mod.js && electron-builder --win --dir",
-    "dist": "node scripts/prepare-mod.js && electron-builder --win"
+    "dist": "node scripts/prepare-mod.js && electron-builder --win --publish never"
   },
   "devDependencies": {
     "electron": "^45.7.0",
