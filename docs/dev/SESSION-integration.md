@@ -68,3 +68,24 @@ the instance.
 Still open: FPS/p99 numbers per mod (no measurements yet, only load
 compatibility), the Performance card in the UI (waits for the Phase 3 IPC work),
 and the one-click preset for the in-house modules.
+
+## 2026-12-15 — OptiFabric + OptiFine
+
+Added two optional 1.8.9 mods, off by default:
+
+- **OptiFabric 2.3.6+1.3.1-1.13.2** from Modrinth (project `FCvC00y3`, version
+  `VxbRKwpM`), SHA-1 `978f7718dde66fed44f4a52968b4a9d62ca05059`, size 448470.
+- **OptiFine 1.8.9 HD U M5** from the official OptiFine download page, SHA-1
+  `d362d58a28f5373b141b9e426e8e160638bfafcd`, size 2585014. The launcher fetches
+  the download page and resolves the `downloadx` link before download; it does
+  not bundle the jar.
+
+Verified:
+
+- `node --test launcher-app/core/test/external-mods.test.js` -> 12/12.
+- Real launcher-core install of both mods matched the pinned size and SHA-1.
+- `:platform:v1_8_9:prodClient -Pselftest` passed with both jars in the run's
+  mods folder. OptiFine loaded and the full self-test completed with exit 0.
+- Dev `runClient` cannot load OptiFabric: its remapper fails on named-mapping
+  conflicts (`renderDistance`, `rotate`) in this Yarn setup. The production
+  path has no such conflict.

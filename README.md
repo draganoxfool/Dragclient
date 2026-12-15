@@ -46,6 +46,9 @@ log or a server.
   installs it when the launcher closes. The portable exe does not update itself;
   download a new setup instead. Each download is checked against the release
   checksum file.
+- **Optional 1.8.9 mods**: Ksyxis, Phosphor-Legacy, OptiFabric and OptiFine.
+  They are off by default and download only when you turn them on. OptiFine
+  needs OptiFabric too.
 - **Maintenance**: copy the bundled Drag Client jar again, reinstall the
   launcher, or uninstall it and remove the mod files.
 
