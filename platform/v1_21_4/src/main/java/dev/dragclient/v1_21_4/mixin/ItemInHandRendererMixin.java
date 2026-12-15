@@ -3,6 +3,7 @@ package dev.dragclient.v1_21_4.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.dragclient.core.DragClient;
 import dev.dragclient.core.modules.cpvp.CrystalPvpTweaks;
+import dev.dragclient.core.modules.visual.ItemResize;
 import dev.dragclient.core.modules.visual.ViewModel;
 import dev.dragclient.v1_21_4.Hooks21;
 import net.minecraft.client.Minecraft;
@@ -71,6 +72,16 @@ public abstract class ItemInHandRendererMixin {
         if (vm == null || !vm.hasTransform()) return;
         float s = vm.scale.f();
         pose.scale(s, s, s);
+    }
+
+    /** Item Resize: scale the item in your hand. */
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    private void cool$itemResize(AbstractClientPlayer player, float tickDelta, float pitch, InteractionHand hand, float swing,
+                                 ItemStack stack, float equip, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
+        if (!Hooks21.ready()) return;
+        float s = ItemResize.held();
+        if (s != 1f) pose.scale(s, s, s);
     }
 
     // ---------------------------------------------------------------- low shield

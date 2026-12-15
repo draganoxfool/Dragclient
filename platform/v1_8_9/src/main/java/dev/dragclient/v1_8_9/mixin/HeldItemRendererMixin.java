@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import dev.dragclient.core.DragClient;
 import dev.dragclient.core.modules.legacy.LegacyModules;
 import dev.dragclient.core.modules.visual.HandChams;
+import dev.dragclient.core.modules.visual.ItemResize;
 import dev.dragclient.core.modules.visual.ViewModel;
 import dev.dragclient.core.modules.visual.VisualTweaks;
 import dev.dragclient.v1_8_9.Chams189;
@@ -107,6 +108,15 @@ public abstract class HeldItemRendererMixin {
         if (vm == null || !vm.hasTransform()) return;
         float s = vm.scale.f();
         GlStateManager.scale(s, s, s);
+    }
+
+    /** Item Resize: scale the held item in first person. */
+    @Inject(method = "renderArmHoldingItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformation$Mode;)V"))
+    private void cool$itemResize(float tickDelta, CallbackInfo ci) {
+        if (!Hooks189.ready()) return;
+        float s = ItemResize.held();
+        if (s != 1f) GlStateManager.scale(s, s, s);
     }
 
     @Inject(method = "updateHeldItems", at = @At("TAIL"))

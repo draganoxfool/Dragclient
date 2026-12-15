@@ -39,6 +39,7 @@ import dev.dragclient.core.modules.visual.BlockOutline;
 import dev.dragclient.core.modules.visual.Crosshair;
 import dev.dragclient.core.modules.visual.Freelook;
 import dev.dragclient.core.modules.visual.HandChams;
+import dev.dragclient.core.modules.visual.ItemResize;
 import dev.dragclient.core.modules.visual.Skybox;
 import dev.dragclient.core.modules.visual.ToggleSprint;
 import dev.dragclient.core.modules.visual.ViewModel;
@@ -127,6 +128,7 @@ public final class Modules {
         // Visual
         m.register(new HandChams());
         m.register(new ViewModel());
+        m.register(new ItemResize());
         m.register(new BlockOutline());
         m.register(new Crosshair());
         m.register(new VisualTweaks.Nametags());

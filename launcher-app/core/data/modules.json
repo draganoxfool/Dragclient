@@ -406,6 +406,15 @@
       "versionTag": null
     },
     {
+      "id": "item_resize",
+      "name": "Item Resize",
+      "description": "Make the item in your hand bigger or smaller.",
+      "category": "visual",
+      "defaultEnabled": false,
+      "toggleable": true,
+      "versionTag": null
+    },
+    {
       "id": "block_outline",
       "name": "Block Outline",
       "description": "Customise the outline of the block you're looking at.",

@@ -1,7 +1,7 @@
 # Drag Client
 
 A free Minecraft 1.8.9 client and launcher. True black glass, seven themes, a
-draggable HUD with 96 modules, local cosmetics and an optional Discord card.
+draggable HUD with 97 modules, local cosmetics and an optional Discord card.
 GPL-3.0, no telemetry and no Drag Client server.
 
 ![Drag Client launcher](docs/screenshots/launcher.png)
@@ -30,7 +30,7 @@ log or a server.
 
 ## What is in it
 
-- **96 modules** across HUD, PvP, Visual, Utility and Social. Every module is a
+- **97 modules** across HUD, PvP, Visual, Utility and Social. Every module is a
   real toggle in the launcher Mods tab and in the in-game menu.
 - **HUD editor**: drag, resize and style every element.
 - **Themes**: White, Silver, Crimson, Ember, Lime, Ice and Violet. True black
