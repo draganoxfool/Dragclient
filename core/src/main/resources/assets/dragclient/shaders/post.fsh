@@ -1,10 +1,11 @@
 // Full-screen post effects over the finished world frame.
 // uMode 0: colour grading of uFrame (saturation, contrast, brightness, hue).
-// uMode 1: frame blending, uFrame (the previous frame) drawn with alpha uGrade.x.
+// uMode 1: frame blending, mix(current uFrame, previous uPrev, uGrade.x).
 VARYING_IN vec2 vPos;
 uniform sampler2D uFrame;
+uniform sampler2D uPrev;
 uniform vec4 uViewport;   // framebuffer size xy
-uniform vec4 uGrade;      // x saturation, y contrast, z brightness, w hue shift (radians)
+uniform vec4 uGrade;      // x saturation / blend, y contrast, z brightness, w hue shift (radians)
 uniform int uMode;
 
 vec3 hueShift(vec3 c, float a) {
@@ -18,7 +19,8 @@ void main() {
     vec2 uv = gl_FragCoord.xy / uViewport.xy;
     vec4 src = TEX(uFrame, uv);
     if (uMode == 1) {
-        FRAG_COLOR = vec4(src.rgb, uGrade.x);
+        vec3 previous = TEX(uPrev, uv).rgb;
+        FRAG_COLOR = vec4(mix(src.rgb, previous, clamp(uGrade.x, 0.0, 1.0)), 1.0);
         return;
     }
     vec3 c = src.rgb;

@@ -1,5 +1,6 @@
 package dev.dragclient.core.modules.visual;
 
+import dev.dragclient.core.DragClient;
 import dev.dragclient.core.api.Feature;
 import dev.dragclient.core.module.Category;
 import dev.dragclient.core.module.Module;
@@ -81,13 +82,55 @@ public final class VisualTweaks {
     }
 
     public static final class MotionBlur extends Module {
-        public final NumberSetting strength = add(new NumberSetting("Strength", 4, 1, 9, 1));
+        public final NumberSetting strength = add(new NumberSetting("Strength", 4, 1, 9, 1)
+                .describe("1-9; higher keeps the trail for longer (15-190 ms)"));
+        public final BoolSetting cameraAware = add(new BoolSetting("Camera Aware", true)
+                .describe("Only blur while the camera turns; nearly no trail when standing still"));
+
+        private float lastYaw, lastPitch;
+        private boolean poseKnown;
 
         public MotionBlur() {
             super("Motion Blur", "Smooth frame blending.", Category.VISUAL, Feature.MOTION_BLUR);
+            cameraAware.onChange(() -> poseKnown = false);
         }
 
-        public float amount() { return 0.2f + strength.f() * 0.08f; }
+        /** Persistence time in milliseconds for the current strength. */
+        public float tauMs() { return MotionBlurMath.tauMs(strength.f()); }
+
+        /**
+         * The per-frame blend weight. Camera-aware mode scales it by the view's angular speed,
+         * which is measured in degrees/second so the result is independent of the frame rate.
+         */
+        public float blendAlpha(float frameMs) {
+            float a = MotionBlurMath.alpha(strength.f(), frameMs);
+            if (!cameraAware.on()) {
+                poseKnown = false;
+                return a;
+            }
+            float yaw = game().yaw(), pitch = game().pitch();
+            Freelook freelook = DragClient.get().modules().get(Freelook.class);
+            if (freelook != null && freelook.active()) {
+                yaw = freelook.yaw();
+                pitch = freelook.pitch();
+            }
+            if (!poseKnown) {
+                lastYaw = yaw;
+                lastPitch = pitch;
+                poseKnown = true;
+                return 0f;
+            }
+            float speed = MotionBlurMath.cameraSpeed(lastYaw, lastPitch, yaw, pitch, frameMs);
+            lastYaw = yaw;
+            lastPitch = pitch;
+            return a * MotionBlurMath.cameraScale(speed);
+        }
+
+        @Override
+        protected void onEnable() { poseKnown = false; }
+
+        @Override
+        protected void onDisable() { poseKnown = false; }
     }
 
     public static final class Fullbright extends Module {

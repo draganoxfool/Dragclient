@@ -8,7 +8,8 @@ import dev.dragclient.core.api.GuiRenderer;
  * and frame-blending motion blur. Both draw a GUI-sized quad with {@code post.fsh}.
  */
 public final class PostFx {
-    private static final int BLUR_SLOT = 1;
+    private static final int BLUR_CURRENT_SLOT = 0;
+    private static final int BLUR_PREVIOUS_SLOT = 1;
     private static boolean blurPrimed;
 
     private PostFx() {}
@@ -43,28 +44,36 @@ public final class PostFx {
         GpuDraw.invalidateBackdrop();
     }
 
-    /** Blends last frame over this one with {@code amount} (0..1), then keeps this frame for next time. */
-    public static void blur(GuiRenderer r, float amount) {
+    /** Blends last frame over this one with {@code alpha} (0..1), then keeps the result for next time. */
+    public static void blur(GuiRenderer r, float alpha) {
         Gpu g = GpuDraw.gpu(r);
         if (g == null) return;
         Shaders.Program p = Shaders.post(g);
         if (p == null) return;
+        int current = g.copyFrame(BLUR_CURRENT_SLOT);
+        if (current == 0) {
+            blurPrimed = false;
+            return;
+        }
         if (blurPrimed) {
-            int prev = g.keptFrame(BLUR_SLOT);
-            if (prev != 0) {
+            int previous = g.keptFrame(BLUR_PREVIOUS_SLOT);
+            if (previous != 0) {
                 g.begin(p.id);
                 try {
-                    g.bindTexture(0, prev);
+                    g.bindTexture(0, current);
+                    g.bindTexture(1, previous);
                     g.uniformInt(p.u("uFrame"), 0);
+                    g.uniformInt(p.u("uPrev"), 1);
                     g.uniformInt(p.u("uMode"), 1);
-                    g.uniform(p.u("uGrade"), Math.max(0f, Math.min(0.95f, amount)), 0f, 0f, 0f);
+                    g.uniform(p.u("uGrade"), Math.max(0f, Math.min(1f, alpha)), 0f, 0f, 0f);
                     fullScreen(g, p, r);
                 } finally {
                     g.end();
                 }
             }
         }
-        blurPrimed = g.copyFrame(BLUR_SLOT) != 0;
+        // Store the blended frame: next frame's "previous" must include its own history.
+        blurPrimed = g.copyFrame(BLUR_PREVIOUS_SLOT) != 0;
         GpuDraw.invalidateBackdrop();
     }
 
