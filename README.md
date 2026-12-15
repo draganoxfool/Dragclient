@@ -86,13 +86,6 @@ Copy the bundled Drag Client jar again, reinstall the launcher, or uninstall it 
 | --- | --- |
 | ![Launcher](docs/screenshots/launcher.png) | ![In-game HUD](docs/screenshots/ingame-hud.png) |
 
-| Main menu | Mod menu |
-| --- | --- |
-| ![Main menu](docs/screenshots/main-menu.png) | ![Mod menu](docs/screenshots/mod-menu.png) |
-
-| Sky themes | Glass |
-| --- | --- |
-| ![Sky sunset](docs/screenshots/sky-sunset.png) | ![Glass](docs/screenshots/glass-1.8.9.png) |
 
 ## Your files
 
