@@ -46,15 +46,9 @@ Drag, resize and style every element to match your screen.
 
 White, Silver, Crimson, Ember, Lime, Ice and Violet. True black glass, white accent by default.
 
-![Themes](docs/screenshots/themes.png)
-
 ### Cosmetics
 
 Capes, hats, wings and more. The launcher shows a 3D preview you can drag to turn. Only you see them, and the loadout stays in a local file.
-
-![Cosmetics](docs/screenshots/cosmetics.png)
-
-![Cosmetics in game](docs/screenshots/cosmetics-ingame.png)
 
 ### Profiles
 
