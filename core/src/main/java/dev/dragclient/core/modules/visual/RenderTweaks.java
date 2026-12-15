@@ -276,6 +276,6 @@ public final class RenderTweaks {
             PostFx.resetBlur();
             return;
         }
-        PostFx.blur(r, mb.amount());
+        PostFx.blur(r, mb.blendAlpha(Time.delta() * 1000f));
     }
 }
