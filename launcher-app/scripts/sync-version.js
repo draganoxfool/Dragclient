@@ -39,7 +39,8 @@ function tagVersion() {
 }
 
 function read(relative) {
-  return fs.readFileSync(path.join(ROOT, relative), 'utf8');
+  // Windows checkouts can turn LF into CRLF; normalize so the patterns below match.
+  return fs.readFileSync(path.join(ROOT, relative), 'utf8').replace(/\r\n/g, '\n');
 }
 
 function write(relative, text) {
