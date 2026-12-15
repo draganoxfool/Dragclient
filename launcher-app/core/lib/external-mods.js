@@ -55,7 +55,27 @@ function recordFile() {
 }
 
 function downloadUrl(mod) {
+  if (mod.downloadPage) return mod.downloadPage;
   return `${CDN}/${mod.projectId}/versions/${mod.versionId}/${mod.file}`;
+}
+
+/** Turns a catalogue download page into the direct jar URL. */
+async function resolveDownloadUrl(mod, opts) {
+  const pageUrl = downloadUrl(mod);
+  if (!mod.downloadPage) return pageUrl;
+  const response = await http.request(pageUrl, {
+    headers: { Referer: 'https://optifine.net/downloads' },
+    fetch: opts.fetch,
+  });
+  if (response.status !== 200) {
+    throw new CoreError('NETWORK', `${mod.name} download page could not be loaded (HTTP ${response.status}).`);
+  }
+  const html = await response.text();
+  const match = html.match(/href=['"](?:https?:\/\/optifine\.net\/)?(downloadx\?[^'"]+)['"]/i);
+  if (!match) {
+    throw new CoreError('NETWORK', `${mod.name} download link was not found on its page.`);
+  }
+  return new URL(match[1], pageUrl).toString();
 }
 
 function gameRunning() {
@@ -157,7 +177,8 @@ async function install(id, options) {
     util.mkdirp(cacheDir());
     stateModule.log(`[core] Downloading optional mod ${mod.name} ${mod.version}`);
     try {
-      await http.download(downloadUrl(mod), cache, {
+      const url = await resolveDownloadUrl(mod, opts);
+      await http.download(url, cache, {
         sha1: mod.sha1,
         size: mod.size,
         fetch: opts.fetch,

@@ -13,16 +13,19 @@ Downloaded at runtime, not bundled or redistributed:
 | Legacy Fabric loader, intermediary, ASM, Mixin, patched LWJGL 2 | Legacy Fabric / FabricMC | Apache-2.0 (loader, ASM), MIT (Mixin), BSD-style (LWJGL) |
 | Drag Client mod jar | this repository | GPL-3.0 |
 
-Optional performance mods for 1.8.9 (downloaded from Modrinth only when the
-player asks, never bundled with the launcher):
+Optional mods for 1.8.9 (downloaded only when the player asks, never bundled
+with the launcher):
 
 | Component | Source | License |
 |---|---|---|
 | Ksyxis 1.4.6 | https://github.com/VidTu/Ksyxis | MIT |
 | Phosphor-Legacy 0.1.5+1.8.9 | https://github.com/Grayray75/phosphor-legacy | LGPL-3.0-only |
+| OptiFabric 2.3.6 | https://github.com/tildejustin/optifabric | MPL-2.0 |
+| OptiFine 1.8.9 HD U M5 | https://optifine.net/downloads | OptiFine License |
 
-Each jar is pinned by Modrinth version id, file size and SHA-1 in
-`data/external-mods.json`; a mismatch is rejected. Legacy VanillaFix was
+Each jar is pinned by file size and SHA-1 in `data/external-mods.json`; a
+mismatch is rejected. OptiFabric comes from Modrinth. OptiFine is downloaded
+from its official download page and is not bundled. Legacy VanillaFix was
 evaluated and removed: its `PlayerEntityRendererMixin` merges the method our
 arm-colour redirect targets, so the two cannot load together.
 

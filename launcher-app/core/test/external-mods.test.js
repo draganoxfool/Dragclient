@@ -116,13 +116,17 @@ test('shipped catalogue is valid and 1.8.9 only', () => {
     assert.ok(mod.name && mod.description, `${mod.id} text`);
     assert.ok(mod.license && mod.licenseUrl, `${mod.id} license`);
     assert.ok(mod.source.startsWith('https://'), `${mod.id} source`);
-    assert.ok(mod.projectId && mod.versionId, `${mod.id} pinned ids`);
+    assert.ok((mod.projectId && mod.versionId) || mod.downloadPage, `${mod.id} pinned source`);
     assert.equal(mod.defaultEnabled, false, `${mod.id} must be opt-in`);
-    assert.equal(external.downloadUrl(mod),
-      `https://cdn.modrinth.com/data/${mod.projectId}/versions/${mod.versionId}/${mod.file}`);
+    if (mod.downloadPage) {
+      assert.equal(external.downloadUrl(mod), mod.downloadPage);
+    } else {
+      assert.equal(external.downloadUrl(mod),
+        `https://cdn.modrinth.com/data/${mod.projectId}/versions/${mod.versionId}/${mod.file}`);
+    }
   }
 
-  assert.deepEqual([...ids].sort(), ['ksyxis', 'phosphor-legacy']);
+  assert.deepEqual([...ids].sort(), ['ksyxis', 'optifabric', 'optifine', 'phosphor-legacy']);
 });
 
 test('list starts empty and reports no cache', (t) => {
@@ -296,4 +300,38 @@ test('prepareLaunch with safe mode off leaves the mods folder alone', async (t) 
   const result = external.prepareLaunch();
   assert.deepEqual(result, { safeMode: false, moved: [] });
   assert.ok(fs.existsSync(path.join(modsDir(dir), 'alpha-1.0.0.jar')));
+});
+
+test('a download-page mod resolves its link and installs', async (t) => {
+  notRunning(t);
+  const dir = setup(t);
+  const bytes = Buffer.from('example-download-page-jar');
+  const page = 'https://example.invalid/adloadx?f=example.jar';
+  const direct = 'https://example.invalid/downloadx?f=example.jar&x=abc';
+  external._setCatalog({
+    schemaVersion: 1,
+    gameVersion: '1.8.9',
+    loader: 'legacy-fabric',
+    mods: [fakeMod('gamma', bytes, { projectId: undefined, versionId: undefined, downloadPage: page })],
+  });
+  t.after(() => external._resetCatalog());
+
+  const seen = [];
+  const fetch = async (url, init) => {
+    seen.push({ url, referer: init && init.headers && init.headers.Referer });
+    if (url === page) {
+      return { status: 200, text: async () => `<a href='downloadx?f=example.jar&x=abc'>Download</a>` };
+    }
+    if (url === direct) {
+      return { status: 200, body: (async function* body() { yield bytes; })() };
+    }
+    throw new Error(`unexpected URL ${url}`);
+  };
+
+  const result = await core.mods.external.install('gamma', { fetch });
+  assert.equal(result.installed, true);
+  assert.equal(seen[0].url, page);
+  assert.equal(seen[0].referer, 'https://optifine.net/downloads');
+  assert.equal(seen[1].url, direct);
+  assert.equal(fs.readFileSync(path.join(modsDir(dir), 'gamma-1.0.0.jar'), 'utf8'), bytes.toString());
 });
