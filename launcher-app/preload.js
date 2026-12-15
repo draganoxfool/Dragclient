@@ -84,6 +84,15 @@ if (!SELFTEST) {
     mods: {
       list: () => invoke('drag:mods-list'),
       toggle: (id, enabled) => invoke('drag:mods-toggle', id, enabled),
+      external: {
+        list: () => invoke('drag:mods-external-list'),
+        install: (id) => invoke('drag:mods-external-install', id),
+        remove: (id) => invoke('drag:mods-external-remove', id),
+        safeMode: {
+          get: () => invoke('drag:mods-external-safe-mode-get'),
+          set: (enabled) => invoke('drag:mods-external-safe-mode-set', enabled),
+        },
+      },
     },
 
     cosmetics: {

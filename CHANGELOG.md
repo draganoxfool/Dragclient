@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.26.11
+
+- Launcher: optional 1.8.9 mods are now available in the **Mods → Optional**
+  tab, including OptiFabric and OptiFine. They download on demand from their
+  official sources with checksum checks, and installing OptiFine also installs
+  the required OptiFabric.
+
 ## 1.26.10
 
 - Linux: Microsoft sign-in works when Electron does not detect a system

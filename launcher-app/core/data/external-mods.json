@@ -72,7 +72,7 @@
       "id": "optifine",
       "name": "OptiFine",
       "version": "1.8.9 HD U M5",
-      "description": "OptiFine for 1.8.9, from the official OptiFine site. Turn on OptiFabric at the same time.",
+      "description": "OptiFine for 1.8.9, from the official OptiFine site. OptiFabric is installed with it.",
       "authors": [
         "sp614x"
       ],
@@ -84,6 +84,9 @@
       "file": "OptiFine_1.8.9_HD_U_M5.jar",
       "size": 2585014,
       "sha1": "d362d58a28f5373b141b9e426e8e160638bfafcd",
+      "requires": [
+        "optifabric"
+      ],
       "defaultEnabled": false,
       "requiresRestart": true
     }

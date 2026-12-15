@@ -150,6 +150,7 @@ function list() {
       file: mod.file,
       size: mod.size,
       requiresRestart: mod.requiresRestart !== false,
+      requires: Array.isArray(mod.requires) ? mod.requires.slice() : [],
       installed,
       enabled: installed,
       cached: util.exists(cached),
@@ -166,9 +167,14 @@ async function install(id, options) {
   assertNotRunning();
   const mod = find(id);
 
+  const dependencies = [];
+  for (const dependency of Array.isArray(mod.requires) ? mod.requires : []) {
+    dependencies.push(await install(dependency, opts));
+  }
+
   const dest = modsPath(mod);
   if (await verified(dest, mod)) {
-    return { id: mod.id, installed: true, changed: false, fromCache: true };
+    return { id: mod.id, installed: true, changed: false, fromCache: true, dependencies };
   }
 
   const cache = path.join(cacheDir(), mod.file);
@@ -194,7 +200,7 @@ async function install(id, options) {
   }
 
   await copyAtomic(cache, dest);
-  return { id: mod.id, installed: true, changed: true, fromCache };
+  return { id: mod.id, installed: true, changed: true, fromCache, dependencies };
 }
 
 /** Removes one catalogue jar. Also clears a safe-mode copy, if present. */

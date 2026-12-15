@@ -16,8 +16,8 @@
 
 Get the newest installer or portable exe from the [releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
 
-- `Drag-Client-Setup-1.26.10.exe` installs the launcher.
-- `Drag-Client-1.26.10-portable.exe` runs without installing.
+- `Drag-Client-Setup-1.26.11.exe` installs the launcher.
+- `Drag-Client-1.26.11-portable.exe` runs without installing.
 
 Drag Client is free software under GPL-3.0. The matching source for each release is this repository at the same tag; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
@@ -74,7 +74,7 @@ Off by default. When on, the installed launcher reads the release feed on GitHub
 
 ### Optional 1.8.9 mods
 
-Ksyxis, Phosphor-Legacy, OptiFabric and OptiFine. They are off by default and download only when you turn them on. OptiFine needs OptiFabric too.
+Ksyxis, Phosphor-Legacy, OptiFabric and OptiFine. They are off by default and download only when you turn them on from the launcher's **Mods → Optional** tab. Installing OptiFine also installs the required OptiFabric.
 
 ### Maintenance
 

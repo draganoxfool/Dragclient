@@ -741,6 +741,11 @@ function register(getWindowFn) {
 
   ipcMain.handle('drag:mods-list', () => core.mods.list());
   ipcMain.handle('drag:mods-toggle', (_event, id, enabled) => core.mods.toggle(String(id), enabled));
+  ipcMain.handle('drag:mods-external-list', () => core.mods.external.list());
+  ipcMain.handle('drag:mods-external-install', (_event, id) => core.mods.external.install(String(id)));
+  ipcMain.handle('drag:mods-external-remove', (_event, id) => core.mods.external.remove(String(id)));
+  ipcMain.handle('drag:mods-external-safe-mode-get', () => core.mods.external.safeMode.get());
+  ipcMain.handle('drag:mods-external-safe-mode-set', (_event, enabled) => core.mods.external.safeMode.set(Boolean(enabled)));
 
   ipcMain.handle('drag:cosmetics-list', () => core.cosmetics.list());
   ipcMain.handle('drag:cosmetics-equip', (_event, id, equipped) => core.cosmetics.equip(String(id), equipped));

@@ -62,6 +62,14 @@
     { id: 'waypoints', name: 'Waypoints', description: 'Saved per server', category: 'utility', enabled: true },
   ];
 
+  const externalMods = [
+    { id: 'ksyxis', name: 'Ksyxis', version: '1.4.6', description: 'Skips loading the spawn chunks, so worlds open faster and use less memory.', installed: false, enabled: false, requiresRestart: true, safeMode: false },
+    { id: 'phosphor-legacy', name: 'Phosphor-Legacy', version: '0.1.5+1.8.9', description: 'Asynchronous lighting engine. Removes lighting stutter while chunks load.', installed: false, enabled: false, requiresRestart: true, safeMode: false },
+    { id: 'optifabric', name: 'OptiFabric', version: '2.3.6+1.3.1-1.13.2', description: 'Loads OptiFine into Legacy Fabric. Turn on OptiFine at the same time.', installed: false, enabled: false, requiresRestart: true, safeMode: false },
+    { id: 'optifine', name: 'OptiFine', version: '1.8.9 HD U M5', description: 'OptiFine for 1.8.9, from the official OptiFine site. OptiFabric is installed with it.', installed: false, enabled: false, requiresRestart: true, safeMode: false },
+  ];
+  let safeMode = false;
+
   const cosmetics = [
     { id: 'obsidian-cape', name: 'Obsidian cape', category: 'capes', equipped: true, note: 'Matte black' },
     { id: 'crown', name: 'Crown', category: 'hats', equipped: false, note: 'Hat' },
@@ -277,6 +285,39 @@
         const mod = mods.find((entry) => entry.id === id);
         if (mod) mod.enabled = Boolean(enabled);
         return clone(mods);
+      },
+      external: {
+        list: () => clone(externalMods),
+        async install(id) {
+          const mod = externalMods.find((entry) => entry.id === id);
+          if (!mod) throw new Error(`There is no optional mod called "${id}".`);
+          if (id === 'optifine') {
+            const fabric = externalMods.find((entry) => entry.id === 'optifabric');
+            if (fabric) {
+              fabric.installed = true;
+              fabric.enabled = true;
+            }
+          }
+          const changed = !mod.installed;
+          mod.installed = true;
+          mod.enabled = true;
+          return { id: mod.id, installed: true, changed, fromCache: false };
+        },
+        async remove(id) {
+          const mod = externalMods.find((entry) => entry.id === id);
+          if (!mod) throw new Error(`There is no optional mod called "${id}".`);
+          const changed = mod.installed;
+          mod.installed = false;
+          mod.enabled = false;
+          return { id: mod.id, installed: false, changed };
+        },
+        safeMode: {
+          get: () => safeMode,
+          set(enabled) {
+            safeMode = Boolean(enabled);
+            return safeMode;
+          },
+        },
       },
     },
 

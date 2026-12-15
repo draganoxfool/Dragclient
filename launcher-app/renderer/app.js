@@ -15,6 +15,7 @@
 
   let state = null;
   let mods = [];
+  let externalMods = [];
   let cosmetics = [];
   let accounts = [];
   let settings = {};
@@ -78,6 +79,14 @@
     utility: ART.sliders,
     social: ART.chat,
     client: ART.gear,
+    external: ART.sparkle,
+  };
+
+  const EXTERNAL_ICONS = {
+    ksyxis: ART.sparkle,
+    'phosphor-legacy': ART.moon,
+    optifabric: ART.cube,
+    optifine: ART.bolt,
   };
 
   const CAPE_PATH = 'M6 3h44l5 55c-18 6-36 6-54 0z';
@@ -142,7 +151,8 @@
   }
 
   function refreshSetup() {
-    const modsOn = mods.filter((mod) => mod.enabled).length;
+    const modsOn = mods.filter((mod) => mod.enabled).length + externalMods.filter((mod) => mod.installed).length;
+    const modsTotal = mods.length + externalMods.length;
     const worn = cosmetics.filter((cosmetic) => cosmetic.equipped).length;
     $('#setupVersion').textContent = state?.setup?.version || '1.8.9';
     $('#setupProfile').textContent = state?.setup?.profile || 'Default';
@@ -151,7 +161,7 @@
     $('#setupMemory').textContent = memoryLabel(settings.memoryMb);
     $('#memoryLabel').textContent = `Memory ${memoryLabel(settings.memoryMb)}`;
     $('#versionLabel').textContent = state?.setup?.version || '1.8.9';
-    $('#mc').textContent = `${modsOn} of ${mods.length} mods on.`;
+    $('#mc').textContent = `${modsOn} of ${modsTotal} mods on. Optional add-ons download on demand.`;
 
     const wornNames = cosmetics.filter((cosmetic) => cosmetic.equipped).map((cosmetic) => cosmetic.name);
     const previewNote = $('.prev .note');
@@ -197,6 +207,54 @@
         toggle.setAttribute('aria-checked', String(next));
         refreshSetup();
         await window.drag.mods.toggle(mod.id, next);
+      });
+
+      card.append(icon, text, toggle);
+      list.appendChild(card);
+    }
+    for (const mod of externalMods) {
+      const card = document.createElement('div');
+      card.className = 'r g ext';
+      card.dataset.c = 'external';
+      card.dataset.id = `ext-${mod.id}`;
+
+      const icon = document.createElement('span');
+      icon.className = 'ico';
+      const art = EXTERNAL_ICONS[mod.id] || ART.sparkle;
+      icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
+
+      const text = document.createElement('div');
+      text.textContent = mod.name;
+      const desc = document.createElement('small');
+      desc.textContent = mod.description;
+      const stateEl = document.createElement('small');
+      stateEl.className = 'ext-state';
+      stateEl.textContent = mod.installed
+        ? 'Installed — restart Minecraft to load'
+        : `Download ${mod.version}`;
+      text.append(desc, stateEl);
+
+      const toggle = document.createElement('button');
+      toggle.className = 'tg';
+      toggle.setAttribute('role', 'switch');
+      toggle.setAttribute('aria-checked', String(Boolean(mod.installed)));
+      toggle.setAttribute('aria-label', mod.name);
+      toggle.addEventListener('click', async () => {
+        const next = toggle.getAttribute('aria-checked') !== 'true';
+        toggle.disabled = true;
+        stateEl.dataset.error = 'false';
+        stateEl.textContent = next ? `Downloading ${mod.name}...` : `Removing ${mod.name}...`;
+        try {
+          if (next) await window.drag.mods.external.install(mod.id);
+          else await window.drag.mods.external.remove(mod.id);
+          externalMods = await window.drag.mods.external.list();
+          renderMods();
+          refreshSetup();
+        } catch (error) {
+          stateEl.textContent = error.message || `${mod.name} could not be changed.`;
+          stateEl.dataset.error = 'true';
+          toggle.disabled = false;
+        }
       });
 
       card.append(icon, text, toggle);
@@ -762,6 +820,7 @@
   async function init() {
     state = await window.drag.state.get();
     mods = await window.drag.mods.list();
+    externalMods = window.drag.mods.external ? await window.drag.mods.external.list() : [];
     cosmetics = await window.drag.cosmetics.list();
     accounts = state.accounts || (await window.drag.accounts.list());
     settings = state.settings || (await window.drag.settings.get());

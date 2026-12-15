@@ -117,6 +117,9 @@ test('shipped catalogue is valid and 1.8.9 only', () => {
     assert.ok(mod.license && mod.licenseUrl, `${mod.id} license`);
     assert.ok(mod.source.startsWith('https://'), `${mod.id} source`);
     assert.ok((mod.projectId && mod.versionId) || mod.downloadPage, `${mod.id} pinned source`);
+    for (const required of mod.requires || []) {
+      assert.ok(ids.has(required), `${mod.id} requires unknown ${required}`);
+    }
     assert.equal(mod.defaultEnabled, false, `${mod.id} must be opt-in`);
     if (mod.downloadPage) {
       assert.equal(external.downloadUrl(mod), mod.downloadPage);
@@ -200,6 +203,32 @@ test('checksum mismatch leaves nothing behind', async (t) => {
   );
   assert.equal(fs.existsSync(path.join(modsDir(dir), 'alpha-1.0.0.jar')), false);
   assert.equal(fs.existsSync(path.join(cacheDir(dir), 'alpha-1.0.0.jar')), false);
+});
+
+test('installing a mod installs its required dependencies', async (t) => {
+  notRunning(t);
+  const dir = setup(t);
+  external._setCatalog({
+    schemaVersion: 1,
+    gameVersion: '1.8.9',
+    loader: 'legacy-fabric',
+    mods: [
+      fakeMod('alpha', ALPHA_BYTES),
+      fakeMod('beta', BETA_BYTES, { requires: ['alpha'] }),
+    ],
+  });
+  t.after(() => external._resetCatalog());
+
+  const fetch = async (url) => {
+    const bytes = url.includes('alpha') ? ALPHA_BYTES : BETA_BYTES;
+    return { status: 200, body: (async function* body() { yield Buffer.from(bytes); })() };
+  };
+  const result = await core.mods.external.install('beta', { fetch });
+  assert.equal(result.installed, true);
+  assert.equal(result.dependencies.length, 1);
+  assert.equal(result.dependencies[0].id, 'alpha');
+  assert.ok(fs.existsSync(path.join(modsDir(dir), 'alpha-1.0.0.jar')));
+  assert.ok(fs.existsSync(path.join(modsDir(dir), 'beta-1.0.0.jar')));
 });
 
 test('remove is idempotent and never touches user jars', async (t) => {
