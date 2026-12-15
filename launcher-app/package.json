@@ -1,7 +1,7 @@
 {
   "name": "dragclient-launcher",
   "productName": "Drag Client",
-  "version": "1.0.0",
+  "version": "1.26.1",
   "description": "Drag Client launcher",
   "main": "main.js",
   "private": true,

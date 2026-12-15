@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.26.1
 
 - Optional mods: OptiFabric 2.3.6 and OptiFine 1.8.9 HD U M5 are in the
   optional mod list. Both are off by default and checked against pinned

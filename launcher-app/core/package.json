@@ -1,6 +1,6 @@
 {
   "name": "@dragclient/core",
-  "version": "1.0.0",
+  "version": "1.26.1",
   "private": true,
   "description": "Drag Client launcher core: Minecraft 1.8.9 + Legacy Fabric install, launch, accounts and Microsoft sign-in. Plain Node.js, no Electron.",
   "license": "GPL-3.0",
