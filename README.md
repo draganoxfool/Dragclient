@@ -14,10 +14,11 @@
 
 ## Download
 
-Get the newest installer or portable exe from the [releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
+Get the newest installer from the [releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
 
-- `Drag-Client-Setup-1.26.11.exe` installs the launcher.
-- `Drag-Client-1.26.11-portable.exe` runs without installing.
+- `Drag.Client_2.26.0_x64-setup.exe` installs the launcher (Tauri build, about 5 MB).
+- The 2.26.0 launcher replaces the Electron launcher. To move from 1.x, install 2.26.0 by hand once. Microsoft accounts sign in again once; offline accounts, profiles and settings stay.
+- Releases up to 1.26.11 also had `Drag-Client-<version>-portable.exe` and a `Drag-Client-Setup-<version>.exe` file. Version 2.26.0 has no portable exe yet.
 
 Drag Client is free software under GPL-3.0. The matching source for each release is this repository at the same tag; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
@@ -64,7 +65,7 @@ Optional HUD card with album art, track info, progress bar and keybinds. Uses Sp
 
 ### Automatic updates
 
-Off by default. When on, the installed launcher reads the release feed on GitHub every six hours, downloads a newer installer and installs it when the launcher closes. The portable exe does not update itself; download a new setup instead. Each download is checked against the release checksum file.
+Off by default. When on, the installed launcher reads the newest GitHub release every six hours. When a newer version exists, it downloads the setup exe, checks it against `SHA256SUMS.txt`, then asks to restart and runs the installer. Portable builds do not update themselves; download a new setup instead. Setting `PORTABLE_EXECUTABLE_DIR` turns automatic updates off.
 
 ### Optional 1.8.9 mods
 
