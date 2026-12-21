@@ -61,8 +61,6 @@ function targets(version) {
   );
   const pkg = JSON.parse(read('launcher-app/package.json'));
   pkg.version = version;
-  const corePkg = JSON.parse(read('launcher-app/core/package.json'));
-  corePkg.version = version;
   let lockText = read('launcher-app/package-lock.json');
   lockText = replaceOnce(lockText, /(\n  "version": ")[^"]*(")/, `$1${version}$2`, 'top-level version in package-lock.json');
   lockText = replaceOnce(
@@ -77,11 +75,27 @@ function targets(version) {
     `$1${version}$2`,
     'DragClient.VERSION',
   );
+  const cargo = replaceOnce(
+    read('launcher-app/src-tauri/Cargo.toml'),
+    /^version = "[^"]*"$/m,
+    `version = "${version}"`,
+    'package version in src-tauri/Cargo.toml',
+  );
+  const cargoCore = replaceOnce(
+    read('launcher-app/launcher-core/Cargo.toml'),
+    /^version = "[^"]*"$/m,
+    `version = "${version}"`,
+    'package version in launcher-core/Cargo.toml',
+  );
+  const tauriConf = JSON.parse(read('launcher-app/src-tauri/tauri.conf.json'));
+  tauriConf.version = version;
   return {
     'gradle.properties': gradleProps,
     'launcher-app/package.json': `${JSON.stringify(pkg, null, 2)}\n`,
     'launcher-app/package-lock.json': lockText,
-    'launcher-app/core/package.json': `${JSON.stringify(corePkg, null, 2)}\n`,
+    'launcher-app/src-tauri/Cargo.toml': cargo,
+    'launcher-app/launcher-core/Cargo.toml': cargoCore,
+    'launcher-app/src-tauri/tauri.conf.json': `${JSON.stringify(tauriConf, null, 2)}\n`,
     'core/src/main/java/dev/dragclient/core/DragClient.java': java,
   };
 }
@@ -92,10 +106,19 @@ function main() {
   if (!version) {
     if (check) {
       const pkg = JSON.parse(read('launcher-app/package.json'));
-      const corePkg = JSON.parse(read('launcher-app/core/package.json'));
       const gradle = read('gradle.properties').match(/^mod_version=(.*)$/m);
       const java = read('core/src/main/java/dev/dragclient/core/DragClient.java').match(/VERSION = "([^"]*)"/);
-      const values = [pkg.version, corePkg.version, gradle && gradle[1].trim(), java && java[1]];
+      const cargo = read('launcher-app/src-tauri/Cargo.toml').match(/^version = "([^"]*)"/m);
+      const cargoCore = read('launcher-app/launcher-core/Cargo.toml').match(/^version = "([^"]*)"/m);
+      const tauriConf = JSON.parse(read('launcher-app/src-tauri/tauri.conf.json'));
+      const values = [
+        pkg.version,
+        gradle && gradle[1].trim(),
+        java && java[1],
+        cargo && cargo[1],
+        cargoCore && cargoCore[1],
+        tauriConf.version,
+      ];
       if (new Set(values).size !== 1) {
         console.error(`Version mismatch (no release tag): ${values.join(', ')}`);
         process.exit(1);

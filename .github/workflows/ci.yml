@@ -23,19 +23,16 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: launcher-app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
       - name: Build client jars and run tests
         run: ./gradlew build
-      - name: Install launcher packages
-        working-directory: launcher-app
-        run: npm ci
       - name: Check generated module data
-        run: node launcher-app/core/tools/generate-modules.js --check
+        run: node launcher-app/tools/generate-modules.js --check
       - name: Check version consistency
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: node launcher-app/scripts/sync-version.js --check
-      - name: Test launcher core
-        working-directory: launcher-app
-        run: npm test
+      - name: Test launcher core (Rust)
+        run: cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
 
   package-windows:
     runs-on: windows-latest
@@ -54,16 +51,18 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: launcher-app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
       - name: Build 1.8.9 mod jar
         run: ./gradlew :platform:v1_8_9:build
+      - name: Prepare launcher resources
+        run: node launcher-app/scripts/prepare-mod.js
+      - name: Check generated module data
+        run: node launcher-app/tools/generate-modules.js --check
+      - name: Test launcher core (Rust)
+        run: cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
       - name: Install launcher packages
         working-directory: launcher-app
         run: npm ci
-      - name: Check generated module data
-        run: node launcher-app/core/tools/generate-modules.js --check
-      - name: Test launcher core
-        working-directory: launcher-app
-        run: npm test
       - name: Package the Windows app without signing
         working-directory: launcher-app
-        run: npm run pack
+        run: npm run build

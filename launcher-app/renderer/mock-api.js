@@ -366,5 +366,12 @@
     },
   };
 
-  window.drag = Object.assign({}, bridge, api);
+  const merged = Object.assign({}, bridge, api);
+  // A native Tauri bridge (Phase 2 shell) keeps its real window and shell
+  // controls; the mock only supplies the core data.
+  if (bridge.native) {
+    merged.win = bridge.win;
+    merged.shell = bridge.shell;
+  }
+  window.drag = merged;
 })();

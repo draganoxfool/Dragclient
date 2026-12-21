@@ -21,12 +21,11 @@ publish it.
    it as the bundled default. If the secret is empty or sign-in with the
    bundled app fails, the launcher asks users to paste their own ID in Settings.
    Do not reuse another launcher's app ID.
-3. **Updates**: the GitHub release is the update feed. electron-builder writes
-   `latest.yml` and the blockmap; the workflow uploads both next to the setup
-   exe. Keep `publish` in `launcher-app/package.json` on this repository.
-   Prereleases are not offered to automatic updates. A manual reinstall can use
-   the newest release, including a prerelease. Downloads are checked against
-   `SHA256SUMS.txt` before running.
+3. **Updates**: the GitHub release is the update feed. The Tauri launcher
+   reads the newest release from the GitHub API, compares the tag with its own
+   version, downloads the setup exe and checks it against `SHA256SUMS.txt` before
+   running it. Prereleases are not offered to automatic updates. A manual
+   reinstall can use the newest release, including a prerelease.
 4. **Discord art**: upload `drag_logo`, `drag_v189` and `drag_v1214` in
    `discord-assets/` to the Discord application art assets.
 5. **Legal**: lawyer check for selling a Minecraft client, privacy policy
@@ -40,7 +39,8 @@ which updates:
 
 - `gradle.properties` (`mod_version`) and the Gradle build
 - `launcher-app/package.json` and `package-lock.json`
-- `launcher-app/core/package.json` (used by the HTTP user agent and launch args)
+- `launcher-app/src-tauri/Cargo.toml` and `tauri.conf.json`
+- `launcher-app/launcher-core/Cargo.toml` (used by the HTTP user agent and launch args)
 - `core/src/main/java/dev/dragclient/core/DragClient.java` (`VERSION`)
 
 Do not bump these by hand for a release. For a local check without a tag, run
@@ -60,14 +60,13 @@ git push origin v1.0.0
 
 The workflow needs about 10 minutes. It uploads:
 
-- `Drag-Client-Setup-<version>.exe` and its `.blockmap`
-- `Drag-Client-<version>-portable.exe`
-- `latest.yml` for the updater
+- `Drag Client_<version>_x64-setup.exe` (Tauri NSIS installer)
 - the 1.8.9 jar
 - `SHA256SUMS.txt`
 
-Without `latest.yml` and the blockmap, the installed build cannot update. Keep
-all of them together in one release.
+The Tauri build has no portable exe yet and no `latest.yml`; the launcher's own
+updater reads the release assets directly. Old Electron installs cannot
+auto-update to 2.26.0, so ask those users to install it once by hand.
 
 Check the draft: install on a clean Windows PC, follow `docs/smoke-test.md`,
 and scan the files on VirusTotal. Then publish.

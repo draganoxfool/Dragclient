@@ -1,48 +1,64 @@
 # Drag Client launcher
 
-Electron launcher for Drag Client (Minecraft 1.8.9). Plain JavaScript, no
-bundler. The renderer runs against a mock of the `window.drag` API until the
-core integration is wired in.
+Tauri 2 launcher for Drag Client (Minecraft 1.8.9, Windows). The UI is plain
+HTML, CSS and JavaScript with no bundler. The backend is Rust.
+
+## Requirements
+
+- Windows 10 or 11 with WebView2 (already present on almost all machines)
+- Rust stable (`rustup`) and the Tauri 2 CLI (`npm install` installs it)
+- Node 18 or newer (only for the module catalogue tool and the Tauri CLI)
 
 ## Run
 
 ```bash
 cd launcher-app
 npm install
-npm run dev      # opens the launcher with devtools
-npm run start    # normal launch
-npm run selftest # tours the tabs and modals, writes selftest/*.png, exits
+npm run dev    # tauri dev: opens the launcher with devtools
+npm run build  # copies the mod jar and builds the NSIS installer
+npm test       # cargo test for launcher-core
 ```
-
-`selftest` needs a visible desktop session; the screenshots are captured with
-`webContents.capturePage`.
 
 ## Layout
 
 ```
-main.js              main process: window, CSP, navigation blocking, IPC, selftest hook
-preload.js           contextBridge: window controls, open folder, clipboard (window.dragBridge)
-selftest.js          screenshot tour used by `npm run selftest`
-renderer/index.html  markup (no inline scripts or styles: strict CSP)
-renderer/styles.css  the whole visual system, fonts included with @font-face
+src-tauri/           Tauri app: window, tray, single instance, commands (src/lib.rs), config
+launcher-core/       Rust port of the old Node core: install, launch, accounts, Microsoft sign-in,
+                     mods, optional mods, cosmetics, updates helpers, with cargo tests
+data/                modules.json (generated) and external-mods.json (optional mod catalogue)
+tools/               generate-modules.js: rebuilds data/modules.json from the Java sources
+renderer/index.html  markup (strict CSP in a meta tag)
+renderer/styles.css  the visual system, fonts included with @font-face
 renderer/app.js      UI logic and event wiring
-renderer/mock-api.js the full window.drag API with fake data
+renderer/api.js      maps window.drag and window.dragBridge to Tauri commands and events
+renderer/mock-api.js fake window.drag data for browser-only previews
 renderer/assets/     Unbounded + Hanken Grotesk (SIL OFL) and their licenses
+scripts/prepare-mod.js  copies the built 1.8.9 jar to build/dragclient.jar
+scripts/sync-version.js bumps every version file from the git tag
+build/               dragclient.jar and icon.ico used as bundle resources
 ```
 
-## Security
+## Data folder
 
-`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, no webview,
-no navigation, no `window.open`, strict CSP, all requests except the bundled
-files blocked. There is no telemetry; updates are opt-in via GitHub Releases in
-the installed build. The only allowed remote image origin is
-`https://textures.minecraft.net`.
+Everything lives in `%APPDATA%\.dragclient` (same as the old launcher):
 
-## Replacing the mock
+```
+launcher.json          launcher settings
+accounts.json          account list (Microsoft tokens encrypted with the Windows key store)
+instances\1.8.9\
+  mods\                Drag Client jar and optional mods
+  dragclient\          client.json, profiles\*.json, cosmetics.json
+```
 
-`preload.js` exposes `window.dragBridge` with `hasCore = false` plus the window
-controls. `contextBridge` freezes that object, so `renderer/mock-api.js` makes a
-plain `window.drag` from the bridge and the mock, and the UI only calls
-`window.drag`. To wire the real core, expose the full API as `window.drag` with
-`hasCore: true`; the mock then steps aside. The renderer only ever calls the API
-from `.agents/00-CONTRACT.md` section 5.
+Microsoft tokens saved by the Electron launcher used a different encryption
+format. They cannot be read by the Rust launcher, so Microsoft accounts sign in
+once again after the switch. Offline accounts, profiles and settings carry over.
+
+## Notes
+
+- The release workflow sets `MS_APP_ID` at build time; it is compiled into the
+  binary as the bundled Microsoft sign-in app ID.
+- The auto-updater checks GitHub Releases and runs the downloaded setup. A
+  portable build does not update itself.
+- Build with MSVC on Windows for release installers. The GNU toolchain works for
+  local checks and debug builds.
