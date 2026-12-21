@@ -45,3 +45,8 @@ server/.env
 
 # Local Netlify folder
 .netlify
+
+# Rust / Tauri
+launcher-app/src-tauri/target/
+launcher-app/src-tauri/gen/
+launcher-app/launcher-core/target/

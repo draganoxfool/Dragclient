@@ -1,78 +1,18 @@
 {
   "name": "dragclient-launcher",
   "productName": "Drag Client",
-  "version": "1.26.11",
-  "description": "Drag Client launcher",
-  "main": "main.js",
+  "version": "2.26.0",
+  "description": "Drag Client launcher (Tauri 2 + Rust core)",
   "private": true,
   "license": "GPL-3.0",
   "author": "Drag Client contributors",
   "scripts": {
-    "dev": "electron . --dev",
-    "start": "electron .",
-    "test": "node scripts/test.js",
-    "selftest": "electron . --selftest",
-    "pack": "node scripts/prepare-mod.js && electron-builder --win --dir",
-    "dist": "node scripts/prepare-mod.js && electron-builder --win --publish never"
+    "dev": "tauri dev",
+    "build": "node scripts/prepare-mod.js && tauri build",
+    "test": "cargo test --manifest-path launcher-core/Cargo.toml",
+    "tauri": "tauri"
   },
   "devDependencies": {
-    "electron": "^45.7.0",
-    "electron-builder": "^26.0.0"
-  },
-  "build": {
-    "appId": "dev.dragclient.launcher",
-    "productName": "Drag Client",
-    "copyright": "Drag Client contributors. Not affiliated with Mojang or Microsoft.",
-    "directories": {
-      "output": "../dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "main.js",
-      "main-core.js",
-      "ms-default.js",
-      "preload.js",
-      "selftest.js",
-      "renderer/**/*",
-      "core/**/*",
-      "!core/test/**",
-      "!core/tools/**"
-    ],
-    "extraResources": [
-      {
-        "from": "build/dragclient.jar",
-        "to": "dragclient.jar"
-      },
-      {
-        "from": "build/icon.ico",
-        "to": "icon.ico"
-      }
-    ],
-    "asar": true,
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "draganoxfool",
-        "repo": "Dragclient"
-      }
-    ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "Drag-Client-Setup-${version}.${ext}"
-    },
-    "portable": {
-      "artifactName": "Drag-Client-${version}-portable.${ext}"
-    }
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.11"
+    "@tauri-apps/cli": "^2"
   }
 }

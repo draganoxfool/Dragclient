@@ -106,35 +106,35 @@ Profiles and module toggles are written atomically. A damaged profile is copied 
 
 ## Build from source
 
-Needs JDK 21 (the mod targets Java 8) and Node 18+.
+Needs JDK 21 (the mod targets Java 8), Rust stable and Node 18+ (for the Tauri CLI and the module data tool). On Windows, use the MSVC Rust toolchain for installers.
 
 ```bash
 ./gradlew :platform:v1_8_9:build
 cd launcher-app
 npm install
-npm start            # launcher from source
-npm run selftest     # UI screenshots in launcher-app/selftest
-npm run dist         # installer + portable exe in dist/
+npm run dev          # Tauri launcher from source
+npm test             # Rust core tests
+npm run build        # NSIS installer in src-tauri/target/release/bundle/nsis
 ```
 
-The mod jar is `platform/v1_8_9/build/libs/dragclient-1.8.9-1.0.0.jar`. `npm run dist` copies it into the app as `resources/dragclient.jar`.
+The mod jar is `platform/v1_8_9/build/libs/dragclient-1.8.9-<version>.jar`. `npm run build` copies it to `launcher-app/build/dragclient.jar` and bundles it as a resource.
 
-The core also runs without Electron:
-
-```bash
-node launcher-app/core/cli.js accounts add-offline Steve
-node launcher-app/core/cli.js play --offline Steve --dry-run
-node launcher-app/core/cli.js mods list
-node launcher-app/core/cli.js mods disable fps
-```
+The launcher backend is Rust (`launcher-app/launcher-core`). The old Electron launcher is gone.
 
 Module data is generated from the Java sources:
 
 ```bash
-node launcher-app/core/tools/generate-modules.js
-node launcher-app/core/tools/generate-modules.js --check
-cd launcher-app && npm test
+node launcher-app/tools/generate-modules.js
+node launcher-app/tools/generate-modules.js --check
+cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
 ```
+
+## Known issues
+
+These bugs are known and will be fixed later:
+
+- Small layouts are not responsive yet. When the window is small, elements do not scale or wrap, and text can run outside its box.
+- Spotify login can fail with `redirect_uri: Not matching configuration` in the browser. This comes from the settings of the Spotify app that owns your Client ID. The login code sends `http://127.0.0.1:24816/callback`. Add this exact URI to the app in the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and save it.
 
 ## More docs
 

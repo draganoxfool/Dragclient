@@ -5,7 +5,7 @@ release. Automated tests cannot replace a real launch.
 
 ## Launcher
 
-- [ ] Install `Drag-Client-Setup-<version>.exe` to a fresh folder and start it.
+- [ ] Install `Drag Client_<version>_x64-setup.exe` to a fresh folder and start it.
       Windows SmartScreen shows the publisher name when the build is signed.
 - [ ] First run: create an offline account; confirm the welcome dialog and
       Play tab show version `1.8.9` and the expected mod count.
@@ -16,7 +16,9 @@ release. Automated tests cannot replace a real launch.
 - [ ] Settings → Check now reports the current version. Installed build only:
       turn on automatic updates and confirm it reports Off/latest without
       downloading when already current.
-- [ ] Portable exe starts and says automatic updates are unavailable.
+- [ ] Window controls work: drag on the top bar, minimize, maximize, close, UI scale.
+- [ ] Tray icon: click opens the window; Quit closes the launcher. A second launch focuses the first window.
+- [ ] While Minecraft runs the window hides to the tray and comes back on exit.
 
 ## Microsoft sign-in (needs a configured, approved app ID)
 

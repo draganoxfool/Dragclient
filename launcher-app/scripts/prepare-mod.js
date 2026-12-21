@@ -2,7 +2,7 @@
 
 /**
  * Copies the built Drag Client mod jar and app icon into launcher-app/build,
- * where electron-builder picks them up as resources.
+ * where the Tauri bundle picks them up as resources.
  *
  * Run after `gradlew :platform:v1_8_9:build`:
  *   node scripts/prepare-mod.js

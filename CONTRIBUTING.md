@@ -8,29 +8,29 @@ licence with the existing copyright headers.
 ```
 core/            client core: modules, HUD, GUI, themes, Discord
 platform/        version glue: v1_8_9, v1_21_4
-launcher-app/    Electron launcher and its Node core
+launcher-app/    Tauri launcher, its Rust core (launcher-core), data and tools
 docs/            user docs, dev notes, screenshots
 discord-assets/  images for the Discord application
 ```
 
 ## Build and test
 
-Needs JDK 21 and Node 18 or newer.
+Needs JDK 21, Rust stable and Node 18 or newer.
 
 ```bash
 ./gradlew build
 cd launcher-app
 npm ci
-npm start                     # launcher from source
-npm test
+npm run dev                   # Tauri launcher from source
+npm test                      # Rust core tests
 ```
 
 Change a module's name, category or default in Java, then regenerate the
 launcher data. CI fails if it is stale:
 
 ```bash
-node launcher-app/core/tools/generate-modules.js
-node launcher-app/core/tools/generate-modules.js --check
+node launcher-app/tools/generate-modules.js
+node launcher-app/tools/generate-modules.js --check
 ```
 
 ## Rules

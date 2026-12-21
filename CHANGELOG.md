@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.26.0
+
+- Launcher: switched from Electron to Tauri 2 with a Rust backend
+  (`launcher-app/launcher-core`). The UI (HTML/CSS/JS) and the data folder
+  `%APPDATA%\.dragclient` stay the same. Windows only for now.
+- Launcher: Microsoft tokens now use the Windows Credential Manager key and
+  XChaCha20-Poly1305. Tokens saved by the Electron launcher cannot be read, so
+  Microsoft accounts sign in once again. Offline accounts, profiles and
+  settings carry over.
+- Launcher: updater reads GitHub Releases, downloads the setup exe and checks
+  it against `SHA256SUMS.txt` before running it. There is no portable exe yet.
+- Dev: module catalogue moved to `launcher-app/data/`; generator moved to
+  `launcher-app/tools/generate-modules.js`. The version script now also bumps
+  the Cargo and Tauri config files.
+
 ## 1.26.11
 
 - Launcher: optional 1.8.9 mods are now available in the **Mods → Optional**

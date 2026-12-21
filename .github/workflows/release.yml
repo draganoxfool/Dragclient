@@ -1,9 +1,8 @@
-# Pushing a tag like v1.0.0 builds every download on GitHub's own machines, straight from
+# Pushing a tag like v2.26.0 builds every download on GitHub's own machines, straight from
 # the tagged source, and attaches signed build provenance. Anyone can then check that a file came
 # from this repository and this workflow:  gh attestation verify <file> --repo <owner>/<repo>
 # The release is created as a draft so it can be reviewed first. It carries the 1.8.9 mod jar,
-# the installer, the portable exe and one checksum file. Add CSC_LINK and CSC_KEY_PASSWORD as
-# repository secrets to sign the exe; without them the build says it is unsigned.
+# the Tauri NSIS installer and one checksum file.
 name: Release
 
 on:
@@ -33,35 +32,30 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: launcher-app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
       - name: Set versions from the release tag
         run: node launcher-app/scripts/sync-version.js
       - name: Build and test everything
         run: ./gradlew build
-      - name: Install and test launcher core
-        working-directory: launcher-app
-        run: |
-          npm ci
-          npm test
+      - name: Test launcher core (Rust)
+        run: cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
       - name: Check generated module data
-        run: node launcher-app/core/tools/generate-modules.js --check
-      - name: Bundle Microsoft sign-in app ID
+        run: node launcher-app/tools/generate-modules.js --check
+      - name: Prepare launcher resources
+        run: node launcher-app/scripts/prepare-mod.js
+      - name: Install launcher packages
+        working-directory: launcher-app
+        run: npm ci
+      - name: Build launcher installer (MS_APP_ID is compiled in when set)
+        working-directory: launcher-app
         env:
           MS_APP_ID: ${{ secrets.MS_APP_ID }}
-        run: node launcher-app/scripts/set-ms-app-id.js
-      - name: Build launcher installer and portable exe
-        working-directory: launcher-app
-        env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-        run: npm run dist
+        run: npm run build
       - name: Collect release files and checksums
         run: |
           mkdir release
           cp platform/v1_8_9/build/libs/dragclient-1.8.9-*.jar release/
-          cp dist/Drag-Client-Setup-*.exe release/
-          cp dist/Drag-Client-Setup-*.exe.blockmap release/
-          cp dist/Drag-Client-*-portable.exe release/
-          cp dist/latest.yml release/
+          cp launcher-app/src-tauri/target/release/bundle/nsis/*.exe release/
           cd release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       # Provenance attestations need a public repository (or GitHub Enterprise).
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
