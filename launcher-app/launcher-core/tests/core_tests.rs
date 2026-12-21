@@ -310,7 +310,11 @@ fn launch_rules_and_event_format() {
         { "action": "allow" },
         { "action": "disallow", "os": { "name": "osx" } }
     ]);
-    assert_eq!(versions::allowed(Some(&rules), &features), cfg!(target_os = "windows"));
+    assert_eq!(
+        versions::allowed(Some(&rules), &features),
+        cfg!(not(target_os = "macos")),
+        "every OS except macOS is allowed by this rule list"
+    );
     assert!(versions::allowed(None, &features));
     let xml = r#"<log4j:Event logger="net.minecraft.Main" timestamp="0" level="INFO" thread="main"><log4j:Message><![CDATA[Hello world]]></log4j:Message></log4j:Event>"#;
     let formatted = format_event(xml);
