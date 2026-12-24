@@ -114,4 +114,145 @@ BUILD SUCCESSFUL in 1s
 - Nothing PENDING for S1.
 
 ### Status
-DONE - awaiting go-ahead for S2.
+DONE.
+
+## S2 - Meshes
+
+### Changes
+- `CosmeticExporter` now exports every non-cape cosmetic into `launcher-app/renderer/cosmetics/meshes/<id>.bin.gz` and animated ones into `<id>.anim.bin.gz` (little-endian `DCM1` / `DCA1`, gzip-compressed).
+- Header: flags bit0 = `c.animated`, loopMode (0 loop / 1 pingpong), frameCount, fps, union bounds over all frames, `c.headroom()`, then frame 0. Frames: u16 quadCount, quads with u8 flags (bit0 emissive), 4 vertices as i16 x/y/z = `round(coord * 64)` (assert `|coord| < 500`) and u32 ARGB.
+- Sampling: every mesh is captured by `RecordingModelRenderer` via `c.render(recorder, ctx, c.defaultColor)` with `ctx.white = 1`, `ctx.self = true`, `ctx.age = seconds * 20f`.
+- Loop detection: tries lengths 0.50 s to 6.00 s in 0.05 s steps against frame 0 (only when quad counts match; positions within 0.4% of the mesh diagonal and colours within 3 per channel; emissive flags equal). First match gives loopMode 0, fps 12 (10 when frame-0 quads > 900), `frameCount = round(length * fps)`. No match gives loopMode 1 (pingpong) sampled at the D2 rate: 24 frames at 12 fps, or 16 frames at 10 fps for > 900 quads. Non-animated cosmetics get 1 frame, fps 0.
+  - Found loops: `hat_catears` 0.50 s (6 frames), `wings_butterfly` 1.00 s (10 frames at 10 fps), `bandana_*` 1.25 s (15 frames at 12 fps), `hat_crown` 1.40 s (14 frames at 10 fps). All other animated meshes use the pingpong fallback.
+  - Note: `hat_catears` has a rest pose at both t=0 and t=0.5 s, so the first-match rule loops the twitch every 0.5 s instead of the in-game 4.3 s cadence. This is what the specified first-length rule produces; flagging it as a visual cadence risk.
+  - Decision note: the S2 sentence "24 frames over 3 s" conflicts with D2 ("24 frames at 12 fps; > 900 quads: 16 frames at 10 fps"). D2 was treated as authoritative for frame counts and fps; pingpong spans 2 s / 1.6 s at those rates.
+- Budget: meshes are encoded in memory; if the total exceeds D2's 6 MB budget the largest animated mesh has its fps/frame count halved step by step (keeping the loop length or pingpong span, never dropping quads) until it fits. The current export fits without any reduction.
+- Stale files in `meshes/` are removed on regeneration.
+- Added `core/src/test/java/dev/dragclient/core/tools/CosmeticExportTest.java`:
+  - `exportIsDeterministic`: exports the whole set twice into temp folders and compares every relative path and SHA-256 hash.
+  - `exportedMeshesDecodeAndFitBudget`: decodes every `.bin.gz` / `.anim.bin.gz` with a test-side little-endian decoder, checks magic/flags/loopMode/frameCount/fps/headroom/bounds, re-renders every frame directly and compares every quad, emissive flag, quantized vertex and ARGB, verifies the file set, prints the table and asserts total bytes <= budget.
+- Randomness check: `java.util.Random`, `Math.random`, current time and UUID were searched in `core/.../cosmetic/*.java` and `core/.../cosmetic/model/*.java`; none exist. `AuraCosmetic` uses the pure `Noise.hash`, and the determinism test confirms byte-identical output.
+
+### Checks
+
+`$env:JAVA_HOME="D:\Python\Drag\.tools\jdk21"; .\gradlew.bat :core:build --console=plain`
+
+```
+> Configure project :platform:v1_21_4
+Fabric Loom: 1.16.3
+
+> Configure project :platform:v1_8_9
+Fabric Loom: 1.16.3
+Legacy Looming: 1.16.1
+
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:assemble
+
+> Task :core:compileTestJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses
+> Task :core:test
+> Task :core:check
+> Task :core:build
+
+[Incubating] Problems report is available at: file:///D:/Python/Drag/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 12s
+5 actionable tasks: 3 executed, 2 up-to-date
+```
+
+`.\gradlew.bat :core:test --tests dev.dragclient.core.tools.CosmeticExportTest --console=plain --rerun-tasks`
+
+```
+> Configure project :platform:v1_21_4
+Fabric Loom: 1.16.3
+
+> Configure project :platform:v1_8_9
+Fabric Loom: 1.16.3
+Legacy Looming: 1.16.1
+
+> Task :core:compileJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :core:processResources
+> Task :core:classes
+
+> Task :core:compileTestJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses
+> Task :core:test
+
+[Incubating] Problems report is available at: file:///D:/Python/Drag/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 8s
+4 actionable tasks: 4 executed
+```
+
+(The decoder test's printed table is in `core/build/test-results/test/TEST-dev.dragclient.core.tools.CosmeticExportTest.xml` and matches the exporter table below; JUnit reports 2 tests, 0 failures.)
+
+`.\gradlew.bat :core:exportCosmetics --console=plain`
+
+```
+> Task :core:exportCosmetics
+id                    quads frames     bytes
+hat_pilgrim             144      1      1582
+hat_turkey              424     24     47453
+aura_leaves              14     24      8947
+wings_dragon            162     24     45363
+wings_angel             304     24    108628
+wings_demon             330     24     84761
+wings_butterfly        1304     10    118126
+wings_energy            304     24    114268
+halo_gold              1272     16    215267
+halo_aurora            1272     16    215257
+halo_crimson           1272     16    215252
+hat_crown              1328     14    186335
+hat_tophat              316      1      3609
+hat_witch               280     24     15316
+hat_catears              16      6       901
+hat_horns               208      1      3314
+bandana_red             148     15      4748
+bandana_black           148     15      4729
+bandana_aurora          148     15      4749
+aura_sparkle            576     24    105192
+aura_flame              984     16    157266
+aura_snow              1008     16    194910
+aura_hearts             480     24     94917
+aura_orbit              246     24     66846
+TOTAL 2017736 bytes (budget 6291456 bytes)
+Exported 45 file(s) to launcher-app\renderer\cosmetics
+
+BUILD SUCCESSFUL in 2s
+```
+
+`.\gradlew.bat :core:exportCosmetics --args=--check --console=plain`
+
+```
+> Task :core:exportCosmetics
+Cosmetics export matches committed files (45 file(s))
+
+BUILD SUCCESSFUL in 2s
+```
+
+### Notes
+- 45 files, 2,017,736 bytes (~1.92 MiB) of meshes, well inside the 6 MB budget; capes and `catalog.json` are S3 and will need to fit in the remaining ~4.2 MB.
+- Nothing PENDING for S2.
+
+### Status
+DONE - awaiting go-ahead for S3.
