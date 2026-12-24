@@ -17,3 +17,13 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
     options.release = 8
 }
+
+tasks.register("exportCosmetics", JavaExec) {
+    group = "build"
+    description = "Exports real cosmetic meshes, capes and catalog for the launcher preview."
+    dependsOn tasks.named("classes")
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = "dev.dragclient.core.tools.CosmeticExporter"
+    workingDir = rootProject.projectDir
+    args = ["launcher-app/renderer/cosmetics"]
+}
