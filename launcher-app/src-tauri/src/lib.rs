@@ -267,6 +267,8 @@ fn default_jar(state: &AppState, app: &AppHandle) -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(resources) = app.path().resource_dir() {
         candidates.push(resources.join("dragclient.jar"));
+        // 2.26.0 installers placed ../ resources under _up_/build/.
+        candidates.push(resources.join("_up_").join("build").join("dragclient.jar"));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {

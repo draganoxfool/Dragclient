@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.26.1
+
+- Launcher: fix the bundled Drag Client jar path. The 2.26.0 installer placed it in `_up_/build/dragclient.jar`, so Play said "The bundled Drag Client jar is missing." The jar and icon now sit next to the launcher exe.
+
 ## 2.26.0
 
 - Launcher: switched from Electron to Tauri 2 with a Rust backend

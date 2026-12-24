@@ -1,6 +1,6 @@
 [package]
 name = "launcher-core"
-version = "2.26.0"
+version = "2.26.1"
 edition = "2021"
 license = "GPL-3.0"
 description = "Drag Client launcher core: Minecraft 1.8.9 + Legacy Fabric install, launch, accounts and Microsoft sign-in. Pure Rust, no Electron or Node."
