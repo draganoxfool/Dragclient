@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.26.3
 
 - Launcher: real cosmetics preview. The fake SVG catalog and WebGL mannequin are
   replaced by the full 44-item catalog generated from the Java definitions in
