@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-core"
-version = "2.26.2"
+version = "2.26.3"
 dependencies = [
  "chacha20poly1305",
  "chrono",
