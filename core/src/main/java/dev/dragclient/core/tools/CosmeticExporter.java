@@ -4,7 +4,15 @@ import dev.dragclient.core.cosmetic.Cosmetic;
 import dev.dragclient.core.cosmetic.CosmeticCatalog;
 import dev.dragclient.core.cosmetic.CosmeticContext;
 import dev.dragclient.core.cosmetic.CosmeticType;
+import dev.dragclient.core.cosmetic.Rarity;
+import dev.dragclient.core.cosmetic.Season;
+import dev.dragclient.core.cosmetic.Unlock;
+import dev.dragclient.core.cosmetic.cape.CapeCosmetic;
+import dev.dragclient.core.cosmetic.cape.CapeTextures;
+import dev.dragclient.core.json.Json;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -12,10 +20,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +52,15 @@ public final class CosmeticExporter {
     public static final int HIGH_QUAD_FPS = 10;
     public static final int HIGH_QUAD_FRAMES = 16;
     public static final int HIGH_QUAD_THRESHOLD = 900;
+    /** S3: capes are a vertical sprite strip of 88 x 68 crops covering the vanilla cape layout. */
+    public static final int CAPE_WIDTH = 88;
+    public static final int CAPE_HEIGHT = 68;
+    public static final int CAPE_FRAMES = 24;
+    public static final int CAPE_FPS = 15;
+    public static final int CAPE_FACE_WIDTH = 80;
+    public static final int CAPE_FACE_HEIGHT = 128;
+    public static final String GENERATED_BY =
+            "core/src/main/java/dev/dragclient/core/tools/CosmeticExporter.java";
 
     private static final float COORD_SCALE = 64f;
     private static final float MAX_COORD = 500f;
@@ -107,43 +127,79 @@ public final class CosmeticExporter {
 
     static int export(Path outputDir, PrintStream log) throws IOException {
         Files.createDirectories(outputDir);
+        List<Cosmetic> all = CosmeticCatalog.all();
         List<Cosmetic> meshCosmetics = new ArrayList<Cosmetic>();
-        for (Cosmetic c : CosmeticCatalog.all()) {
-            if (c.type != CosmeticType.CAPE) meshCosmetics.add(c);
+        List<Cosmetic> capeCosmetics = new ArrayList<Cosmetic>();
+        for (Cosmetic c : all) {
+            if (c.type == CosmeticType.CAPE) capeCosmetics.add(c);
+            else meshCosmetics.add(c);
         }
 
         List<ExportedMesh> meshes = new ArrayList<ExportedMesh>();
         for (Cosmetic c : meshCosmetics) {
             meshes.add(planMesh(c));
         }
+        List<ExportedCape> capes = new ArrayList<ExportedCape>();
+        for (Cosmetic c : capeCosmetics) {
+            capes.add(planCape((CapeCosmetic) c, CAPE_FRAMES, (float) CAPE_FPS));
+        }
 
-        // D2: if the meshes alone exceed the budget, lower the frame rate/count of the largest
-        // animated meshes step by step. Quads are never dropped.
-        long total = totalMeshBytes(meshes);
-        while (total > BUDGET_BYTES) {
-            // Try the largest animated mesh first; if halving its rate cannot shrink it
-            // (it is already at two frames), move on to the next largest.
-            List<Integer> order = new ArrayList<Integer>();
-            for (int i = 0; i < meshes.size(); i++) order.add(i);
-            Collections.sort(order, (a, b) -> Long.compare(meshes.get(b).byteSize(), meshes.get(a).byteSize()));
+        // D2: all generated files together must stay under 6 MB. Lower the frame count/rate of
+        // the largest animated output step by step (meshes keep quads and their span, capes keep
+        // their duration) until the meshes, capes and catalog fit.
+        byte[] catalogBytes;
+        long total;
+        while (true) {
+            catalogBytes = buildCatalog(all, meshes, capes);
+            total = totalBytes(meshes, capes, catalogBytes.length);
+            if (total <= BUDGET_BYTES) break;
             boolean reduced = false;
-            for (int index : order) {
-                ExportedMesh current = meshes.get(index);
-                if (!current.animated || current.frames() <= 2) continue;
-                ExportedMesh smaller = planMesh(current.cosmetic, current.loopLength, current.pingPongSpan,
-                        current.fps / 2f, current.animated);
-                if (smaller.byteSize() < current.byteSize() && smaller.frames() < current.frames()) {
-                    meshes.set(index, smaller);
-                    reduced = true;
-                    break;
+            long largest = -1;
+            boolean capeTarget = false;
+            int target = -1;
+            for (int i = 0; i < meshes.size(); i++) {
+                ExportedMesh m = meshes.get(i);
+                if (m.animated && m.frames() > 2 && m.byteSize() > largest) {
+                    largest = m.byteSize();
+                    capeTarget = false;
+                    target = i;
+                }
+            }
+            for (int i = 0; i < capes.size(); i++) {
+                ExportedCape c = capes.get(i);
+                if (c.frames > 2 && c.byteSize() > largest) {
+                    largest = c.byteSize();
+                    capeTarget = true;
+                    target = i;
+                }
+            }
+            if (target >= 0) {
+                if (capeTarget) {
+                    ExportedCape current = capes.get(target);
+                    int nextFrames = Math.max(2, current.frames / 2);
+                    float nextFps = nextFrames / (current.frames / current.fps);
+                    ExportedCape smaller = planCape(current.cosmetic, nextFrames, nextFps);
+                    if (smaller.byteSize() < current.byteSize() && smaller.frames < current.frames) {
+                        capes.set(target, smaller);
+                        reduced = true;
+                    }
+                } else {
+                    ExportedMesh current = meshes.get(target);
+                    ExportedMesh smaller = planMesh(current.cosmetic, current.loopLength, current.pingPongSpan,
+                            current.fps / 2f, current.animated);
+                    if (smaller.byteSize() < current.byteSize() && smaller.frames() < current.frames()) {
+                        meshes.set(target, smaller);
+                        reduced = true;
+                    }
                 }
             }
             if (!reduced) break;
-            total = totalMeshBytes(meshes);
         }
 
         Path meshDir = outputDir.resolve("meshes");
         Files.createDirectories(meshDir);
+        Path capeDir = outputDir.resolve("capes");
+        Files.createDirectories(capeDir);
 
         if (log != null) {
             log.printf(Locale.ROOT, "%-20s %6s %6s %9s%n", "id", "quads", "frames", "bytes");
@@ -167,26 +223,209 @@ public final class CosmeticExporter {
             }
         }
         // Remove stale mesh files from earlier exports so regenerating stays clean.
-        if (Files.isDirectory(meshDir)) {
-            List<Path> existing = new ArrayList<Path>();
-            try (Stream<Path> list = Files.list(meshDir)) {
-                list.filter(Files::isRegularFile).forEach(existing::add);
-            }
-            for (Path p : existing) {
-                if (!expected.contains(p.getFileName().toString())) Files.deleteIfExists(p);
+        cleanupDir(meshDir, expected);
+
+        if (log != null) {
+            log.printf(Locale.ROOT, "%-20s %13s %9s%n", "cape", "frames", "bytes");
+        }
+        Set<String> expectedCapes = new HashSet<String>();
+        for (ExportedCape c : capes) {
+            String stripName = c.cosmetic.id + ".png";
+            String faceName = c.cosmetic.id + ".face.png";
+            Files.write(capeDir.resolve(stripName), c.stripBytes);
+            Files.write(capeDir.resolve(faceName), c.faceBytes);
+            expectedCapes.add(stripName);
+            expectedCapes.add(faceName);
+            written += 2;
+            if (log != null) {
+                log.printf(Locale.ROOT, "%-20s %13d %9d%n", c.cosmetic.id, c.frames, c.byteSize());
             }
         }
+        cleanupDir(capeDir, expectedCapes);
+
+        Files.write(outputDir.resolve("catalog.json"), catalogBytes);
+        written++;
         if (log != null) {
-            long budget = BUDGET_BYTES;
-            log.printf(Locale.ROOT, "TOTAL %d bytes (budget %d bytes)%n", total, budget);
+            log.printf(Locale.ROOT, "%-20s %13s %9d%n", "catalog.json", "-", catalogBytes.length);
+            log.printf(Locale.ROOT, "TOTAL %d bytes (budget %d bytes)%n", total, BUDGET_BYTES);
         }
         return written;
     }
 
-    private static long totalMeshBytes(List<ExportedMesh> meshes) {
-        long total = 0;
+    private static void cleanupDir(Path dir, Set<String> expected) throws IOException {
+        if (!Files.isDirectory(dir)) return;
+        List<Path> existing = new ArrayList<Path>();
+        try (Stream<Path> list = Files.list(dir)) {
+            list.filter(Files::isRegularFile).forEach(existing::add);
+        }
+        for (Path p : existing) {
+            if (!expected.contains(p.getFileName().toString())) Files.deleteIfExists(p);
+        }
+    }
+
+    private static long totalBytes(List<ExportedMesh> meshes, List<ExportedCape> capes, long catalogBytes) {
+        long total = catalogBytes;
         for (ExportedMesh m : meshes) total += m.byteSize();
+        for (ExportedCape c : capes) total += c.byteSize();
         return total;
+    }
+
+    // ------------------------------------------------------------------ capes and catalog
+
+    private static ExportedCape planCape(CapeCosmetic c, int frames, float fps) {
+        byte[] strip = encodeCapeStrip(c, frames, fps);
+        byte[] face = encodeCapeFace(c);
+        return new ExportedCape(c, frames, fps, strip, face);
+    }
+
+    /** Vertical strip: each 88 x 68 frame is the top-left crop of the painted 256 x 128 cape texture. */
+    private static byte[] encodeCapeStrip(CapeCosmetic c, int frames, float fps) {
+        BufferedImage strip = new BufferedImage(CAPE_WIDTH, CAPE_HEIGHT * frames, BufferedImage.TYPE_INT_ARGB);
+        int[] painted = new int[CapeTextures.WIDTH * CapeTextures.HEIGHT];
+        int[] row = new int[CAPE_WIDTH];
+        for (int frame = 0; frame < frames; frame++) {
+            float time = frame / fps;
+            CapeTextures.paint(painted, c.style, time, c.defaultColor);
+            for (int y = 0; y < CAPE_HEIGHT; y++) {
+                System.arraycopy(painted, y * CapeTextures.WIDTH, row, 0, CAPE_WIDTH);
+                strip.setRGB(0, frame * CAPE_HEIGHT + y, CAPE_WIDTH, 1, row, 0, CAPE_WIDTH);
+            }
+        }
+        return writePng(strip, c.id + " cape strip");
+    }
+
+    /** Still outer face at 8x resolution (10 x 16 model pixels), sampled via CapeStyle.sample. */
+    private static byte[] encodeCapeFace(CapeCosmetic c) {
+        BufferedImage face = new BufferedImage(CAPE_FACE_WIDTH, CAPE_FACE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        int[] row = new int[CAPE_FACE_WIDTH];
+        for (int y = 0; y < CAPE_FACE_HEIGHT; y++) {
+            float v = (y + 0.5f) / CAPE_FACE_HEIGHT;
+            for (int x = 0; x < CAPE_FACE_WIDTH; x++) {
+                float u = (x + 0.5f) / CAPE_FACE_WIDTH;
+                row[x] = c.style.sample(u, v, 1f, c.defaultColor) | 0xFF000000;
+            }
+            face.setRGB(0, y, CAPE_FACE_WIDTH, 1, row, 0, CAPE_FACE_WIDTH);
+        }
+        return writePng(face, c.id + " cape face");
+    }
+
+    private static byte[] writePng(BufferedImage image, String what) {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            if (!ImageIO.write(image, "png", out)) throw new IOException("No PNG writer available");
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to encode " + what, e);
+        }
+    }
+
+    private static byte[] buildCatalog(List<Cosmetic> all, List<ExportedMesh> meshes, List<ExportedCape> capes) {
+        Map<String, ExportedMesh> meshById = new LinkedHashMap<String, ExportedMesh>();
+        for (ExportedMesh m : meshes) meshById.put(m.cosmetic.id, m);
+        Map<String, ExportedCape> capeById = new LinkedHashMap<String, ExportedCape>();
+        for (ExportedCape c : capes) capeById.put(c.cosmetic.id, c);
+
+        List<Object> items = new ArrayList<Object>();
+        for (Cosmetic c : all) {
+            Map<String, Object> item = new LinkedHashMap<String, Object>();
+            item.put("id", c.id);
+            item.put("name", c.name);
+            item.put("description", c.description);
+            item.put("type", c.type.name());
+            item.put("category", c.type.displayName.toLowerCase(Locale.ROOT));
+            item.put("group", groupOf(c.type));
+            item.put("rarity", c.rarity.name());
+            item.put("rarityName", c.rarity.displayName);
+            item.put("rarityColor", hexColor(c.rarity.color));
+            item.put("unlock", c.unlock.name());
+            item.put("unlockName", c.unlock.displayName);
+            item.put("unlockColor", hexColor(c.unlock.color));
+            item.put("defaultColor", hexColor(c.defaultColor));
+            item.put("tintable", c.tintable);
+            item.put("animated", c.animated);
+            Season season = c.season();
+            if (season == null) {
+                item.put("season", null);
+            } else {
+                Map<String, Object> seasonMap = new LinkedHashMap<String, Object>();
+                seasonMap.put("id", season.id);
+                seasonMap.put("name", season.displayName);
+                seasonMap.put("color", hexColor(season.color));
+                seasonMap.put("from", season.fromKey());
+                seasonMap.put("to", season.toKey());
+                seasonMap.put("chip", season.chip());
+                item.put("season", seasonMap);
+            }
+
+            ExportedCape cape = capeById.get(c.id);
+            if (cape != null) {
+                Map<String, Object> capeMap = new LinkedHashMap<String, Object>();
+                Map<String, Object> strip = fileRef("capes/" + c.id + ".png", cape.stripBytes);
+                strip.put("width", CAPE_WIDTH);
+                strip.put("height", CAPE_HEIGHT);
+                strip.put("frames", cape.frames);
+                strip.put("fps", (double) cape.fps);
+                capeMap.put("strip", strip);
+                Map<String, Object> face = fileRef("capes/" + c.id + ".face.png", cape.faceBytes);
+                face.put("width", CAPE_FACE_WIDTH);
+                face.put("height", CAPE_FACE_HEIGHT);
+                capeMap.put("face", face);
+                item.put("cape", capeMap);
+            } else {
+                ExportedMesh mesh = meshById.get(c.id);
+                if (mesh == null) throw new IllegalStateException("No exported asset for " + c.id);
+                item.put("mesh", fileRef("meshes/" + c.id + ".bin.gz", mesh.meshBytes));
+                if (mesh.animBytes != null) {
+                    item.put("anim", fileRef("meshes/" + c.id + ".anim.bin.gz", mesh.animBytes));
+                }
+            }
+            items.add(item);
+        }
+
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        root.put("version", 1);
+        root.put("generatedBy", GENERATED_BY);
+        root.put("items", items);
+        return (Json.pretty(root) + "\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String groupOf(CosmeticType type) {
+        switch (type) {
+            case CAPE:
+                return "capes";
+            case WINGS:
+                return "wings";
+            case HAT:
+            case HALO:
+            case BANDANA:
+                return "head";
+            case AURA:
+                return "auras";
+            default:
+                return type.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private static String hexColor(int argb) {
+        return String.format(Locale.ROOT, "#%06X", argb & 0xFFFFFF);
+    }
+
+    private static Map<String, Object> fileRef(String path, byte[] bytes) {
+        Map<String, Object> ref = new LinkedHashMap<String, Object>();
+        ref.put("path", path);
+        ref.put("sha256", sha256(bytes));
+        return ref;
+    }
+
+    private static String sha256(byte[] data) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(data);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
     }
 
     // ------------------------------------------------------------------ mesh planning
@@ -478,6 +717,26 @@ public final class CosmeticExporter {
 
         long byteSize() {
             return meshBytes.length + (animBytes == null ? 0 : animBytes.length);
+        }
+    }
+
+    private static final class ExportedCape {
+        final CapeCosmetic cosmetic;
+        final int frames;
+        final float fps;
+        final byte[] stripBytes;
+        final byte[] faceBytes;
+
+        ExportedCape(CapeCosmetic cosmetic, int frames, float fps, byte[] stripBytes, byte[] faceBytes) {
+            this.cosmetic = cosmetic;
+            this.frames = frames;
+            this.fps = fps;
+            this.stripBytes = stripBytes;
+            this.faceBytes = faceBytes;
+        }
+
+        long byteSize() {
+            return stripBytes.length + faceBytes.length;
         }
     }
 

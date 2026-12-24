@@ -255,4 +255,128 @@ BUILD SUCCESSFUL in 2s
 - Nothing PENDING for S2.
 
 ### Status
-DONE - awaiting go-ahead for S3.
+DONE.
+
+## S3 - Capes, catalog and CI
+
+### Changes
+- `CosmeticExporter` now also exports all capes:
+  - `capes/<id>.png`: vertical strip, 24 frames at 15 fps, each frame an 88 x 68 top-left crop of the painted 256 x 128 `CapeTextures.paint` texture (outer face, inner face, edges and the 88 x 68 cape region, no elytra). Only the outer-face/edge region is cropped; 88 = 22 * 4 and 68 = 17 * 4.
+  - `capes/<id>.face.png`: 80 x 128 still outer face sampled at `t = 1f` with `CapeStyle.sample((x + 0.5) / 80, (y + 0.5) / 128, 1f, defaultColor) | 0xFF000000`.
+  - Both PNGs use deterministic `ImageIO` encoding (no timestamps or ancillary text chunks).
+- `catalog.json` written at the root of the cosmetics folder:
+  - `version: 1`, `generatedBy: "core/src/main/java/dev/dragclient/core/tools/CosmeticExporter.java"`, `items` in `CosmeticCatalog` order.
+  - Every item carries `id`, `name`, `description`, `type` (`CAPE`, `WINGS`, `HAT`, `HALO`, `BANDANA`, `AURA`), `category` (lowercase plural from `CosmeticType.displayName`), `group` (`capes`, `wings`, `head`, `auras`), `rarity`, `rarityName`, `rarityColor`, `unlock`, `unlockName`, `unlockColor`, `defaultColor` (`#RRGGBB`), `tintable`, `animated`, and `season` (null, or `{id, name, color, from, to, chip}`).
+  - File references carry `path` and a lowercase hex `sha256` of the exact bytes: mesh items have `mesh` and (when animated) `anim`; capes have `cape.strip` (`width: 88`, `height: 68`, `frames`, `fps`) and `cape.face` (`width: 80`, `height: 128`).
+  - No timestamps, UUIDs, absolute paths or locale-dependent formatting.
+- Budget now counts meshes + capes + `catalog.json` together (D2 6 MB). The reduction loop can halve the frame rate/count of the largest animated mesh or cape (preserving duration) until everything fits; currently no reduction is needed.
+- Stale files in `capes/` (and `meshes/`) are removed on export.
+- Generated files: 86 total = 45 mesh files + 40 cape PNGs + `catalog.json`, 5,241,034 bytes (~5.00 MiB), under the 6,291,456 byte budget.
+- Added `.github/workflows/ci.yml` step `Check generated cosmetic previews`: `./gradlew :core:exportCosmetics --args=--check`.
+- Extended `CosmeticExportTest` with `exportedCapesAndCatalogAreValid`: validates catalog metadata against `CosmeticCatalog`, sha256 of every referenced file, no unreferenced files, PNG dimensions, sampled strip frames against direct `CapeTextures.paint`, all face pixels against `CapeStyle.sample`, and the total all-files budget. Existing `exportIsDeterministic` now also covers capes and `catalog.json` (byte-identical across two exports).
+
+### Checks
+
+`$env:JAVA_HOME="D:\Python\Drag\.tools\jdk21"; .\gradlew.bat :core:test --tests dev.dragclient.core.tools.CosmeticExportTest --console=plain --rerun-tasks`
+
+```
+> Configure project :platform:v1_21_4
+Fabric Loom: 1.16.3
+
+> Configure project :platform:v1_8_9
+Fabric Loom: 1.16.3
+Legacy Looming: 1.16.1
+
+> Task :core:compileJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :core:processResources
+> Task :core:classes
+
+> Task :core:compileTestJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses
+> Task :core:test
+
+[Incubating] Problems report is available at: file:///D:/Python/Drag/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 16s
+4 actionable tasks: 4 executed
+```
+
+Test XML: `<testsuite name="dev.dragclient.core.tools.CosmeticExportTest" tests="3" skipped="0" failures="0" errors="0" ... time="10.101">`
+
+`$env:JAVA_HOME="D:\Python\Drag\.tools\jdk21"; .\gradlew.bat :core:build --console=plain`
+
+```
+> Configure project :platform:v1_21_4
+Fabric Loom: 1.16.3
+
+> Configure project :platform:v1_8_9
+Fabric Loom: 1.16.3
+Legacy Looming: 1.16.1
+
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:assemble
+> Task :core:compileTestJava UP-TO-DATE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+> Task :core:check
+> Task :core:build
+
+[Incubating] Problems report is available at: file:///D:/Python/Drag/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 18s
+5 actionable tasks: 2 executed, 3 up-to-date
+```
+
+`.\gradlew.bat :core:exportCosmetics --console=plain` (first and second run both produced the same files and totals; the second run left `git status` with only the expected new cape/catalog files)
+
+```
+> Task :core:exportCosmetics
+...
+cape_founder                    24    101375
+cape_media                      24     69662
+cape_onair                      24     92095
+cape_premiere                   24    171694
+cape_owner                      24    147549
+cape_gradient                   24    119124
+catalog.json                     -     38715
+TOTAL 5241034 bytes (budget 6291456 bytes)
+Exported 86 file(s) to launcher-app\renderer\cosmetics
+
+BUILD SUCCESSFUL in 3s
+3 actionable tasks: 1 executed, 2 up-to-date
+```
+
+Cape rows from that export (`id frames bytes`): cape_autumn 24 44941, cape_gobbler 24 170009, cape_harvestmoon 24 42336, cape_aurora 24 355887, cape_logo 24 187304, cape_galaxy 24 231340, cape_inferno 24 200509, cape_ocean 24 294684, cape_rainbow 24 389451, cape_matrix 24 74988, cape_synthwave 24 26558, cape_void 24 290171, cape_sakura 24 24809, cape_storm 24 150097, cape_founder 24 101375, cape_media 24 69662, cape_onair 24 92095, cape_premiere 24 171694, cape_owner 24 147549, cape_gradient 24 119124. Face PNG total: 20 files, 263,034 bytes.
+
+`.\gradlew.bat :core:exportCosmetics --args=--check --console=plain`
+
+```
+> Task :core:exportCosmetics
+Cosmetics export matches committed files (86 file(s))
+
+BUILD SUCCESSFUL in 4s
+3 actionable tasks: 1 executed, 2 up-to-date
+```
+
+### Notes
+- All generated files together (meshes, capes, catalog) are 5,241,034 bytes, under D2's 6 MB budget.
+- `catalog.json` `cape.strip.width/height` are per-frame dimensions; the PNG height is `height * frames`.
+- Nothing PENDING for S3.
+
+### Status
+DONE.

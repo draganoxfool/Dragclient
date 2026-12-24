@@ -3,8 +3,14 @@ package dev.dragclient.core.tools;
 import dev.dragclient.core.cosmetic.Cosmetic;
 import dev.dragclient.core.cosmetic.CosmeticCatalog;
 import dev.dragclient.core.cosmetic.CosmeticType;
+import dev.dragclient.core.cosmetic.Season;
+import dev.dragclient.core.cosmetic.cape.CapeCosmetic;
+import dev.dragclient.core.cosmetic.cape.CapeTextures;
+import dev.dragclient.core.json.Json;
 import org.junit.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -28,6 +34,8 @@ import java.util.zip.GZIPInputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** S2 checks: deterministic generation, decoders, quad/frame counts and size budget. */
@@ -150,6 +158,185 @@ public class CosmeticExportTest {
         } finally {
             deleteTree(out);
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void exportedCapesAndCatalogAreValid() throws Exception {
+        Path out = Files.createTempDirectory("drag-cosmetics-capes-");
+        try {
+            CosmeticExporter.export(out, null);
+            Path catalogPath = out.resolve("catalog.json");
+            assertTrue("catalog.json exists", Files.isRegularFile(catalogPath));
+            Map<String, Object> root = Json.parseObject(
+                    new String(Files.readAllBytes(catalogPath), StandardCharsets.UTF_8));
+            assertEquals(1, ((Number) root.get("version")).intValue());
+            assertTrue(root.get("generatedBy") instanceof String);
+            assertFalse(((String) root.get("generatedBy")).isEmpty());
+            List<Object> items = (List<Object>) root.get("items");
+            assertNotNull(items);
+            List<Cosmetic> expected = CosmeticCatalog.all();
+            assertEquals("catalog items", expected.size(), items.size());
+
+            Set<String> referenced = new TreeSet<String>();
+            referenced.add("catalog.json");
+            long capeBytes = 0;
+            int capeCount = 0;
+            for (int i = 0; i < expected.size(); i++) {
+                Cosmetic c = expected.get(i);
+                Map<String, Object> item = (Map<String, Object>) items.get(i);
+                assertEquals("id", c.id, item.get("id"));
+                assertEquals("name of " + c.id, c.name, item.get("name"));
+                assertEquals("description of " + c.id, c.description, item.get("description"));
+                assertEquals("type of " + c.id, c.type.name(), item.get("type"));
+                assertEquals("category of " + c.id, c.type.displayName.toLowerCase(Locale.ROOT), item.get("category"));
+                assertEquals("rarity of " + c.id, c.rarity.name(), item.get("rarity"));
+                assertEquals("rarity name of " + c.id, c.rarity.displayName, item.get("rarityName"));
+                assertEquals("rarity colour of " + c.id, hex(c.rarity.color), item.get("rarityColor"));
+                assertEquals("unlock of " + c.id, c.unlock.name(), item.get("unlock"));
+                assertEquals("default colour of " + c.id, hex(c.defaultColor), item.get("defaultColor"));
+                assertEquals("tintable of " + c.id, c.tintable, item.get("tintable"));
+                assertEquals("animated of " + c.id, c.animated, item.get("animated"));
+
+                Season season = c.season();
+                if (season == null) {
+                    assertNull("season of " + c.id, item.get("season"));
+                } else {
+                    Map<String, Object> sm = (Map<String, Object>) item.get("season");
+                    assertNotNull("season of " + c.id, sm);
+                    assertEquals("season id of " + c.id, season.id, sm.get("id"));
+                    assertEquals("season name of " + c.id, season.displayName, sm.get("name"));
+                    assertEquals("season colour of " + c.id, hex(season.color), sm.get("color"));
+                    assertEquals("season from of " + c.id, season.fromKey(), sm.get("from"));
+                    assertEquals("season to of " + c.id, season.toKey(), sm.get("to"));
+                }
+
+                if (c.type == CosmeticType.CAPE) {
+                    assertFalse("mesh on cape " + c.id, item.containsKey("mesh"));
+                    assertFalse("anim on cape " + c.id, item.containsKey("anim"));
+                    Map<String, Object> cape = (Map<String, Object>) item.get("cape");
+                    assertNotNull("cape block of " + c.id, cape);
+                    Map<String, Object> strip = (Map<String, Object>) cape.get("strip");
+                    Map<String, Object> face = (Map<String, Object>) cape.get("face");
+                    assertNotNull(strip);
+                    assertNotNull(face);
+                    assertEquals("strip width", 88, ((Number) strip.get("width")).intValue());
+                    assertEquals("strip frame height", 68, ((Number) strip.get("height")).intValue());
+                    int frames = ((Number) strip.get("frames")).intValue();
+                    double fps = ((Number) strip.get("fps")).doubleValue();
+                    assertTrue("cape frames", frames >= 2);
+                    assertTrue("cape fps", fps > 0);
+                    if (!c.animated) assertEquals("still cape frames", 1, frames);
+
+                    byte[] stripBytes = verifyFile(out, referenced, strip);
+                    BufferedImage stripImg = ImageIO.read(new ByteArrayInputStream(stripBytes));
+                    assertNotNull("strip PNG decodes for " + c.id, stripImg);
+                    assertEquals("strip PNG width " + c.id, 88, stripImg.getWidth());
+                    assertEquals("strip PNG height " + c.id, 68 * frames, stripImg.getHeight());
+                    assertStripFramesMatch(c, stripImg, frames, (float) fps);
+
+                    assertEquals("face width", 80, ((Number) face.get("width")).intValue());
+                    assertEquals("face height", 128, ((Number) face.get("height")).intValue());
+                    byte[] faceBytes = verifyFile(out, referenced, face);
+                    BufferedImage faceImg = ImageIO.read(new ByteArrayInputStream(faceBytes));
+                    assertNotNull("face PNG decodes for " + c.id, faceImg);
+                    assertEquals("face PNG width " + c.id, 80, faceImg.getWidth());
+                    assertEquals("face PNG height " + c.id, 128, faceImg.getHeight());
+                    assertFaceMatches((CapeCosmetic) c, faceImg);
+
+                    capeBytes += stripBytes.length + faceBytes.length;
+                    capeCount++;
+                } else {
+                    assertFalse("cape on mesh " + c.id, item.containsKey("cape"));
+                    Map<String, Object> mesh = (Map<String, Object>) item.get("mesh");
+                    assertNotNull("mesh block of " + c.id, mesh);
+                    assertEquals("meshes/" + c.id + ".bin.gz", mesh.get("path"));
+                    verifyFile(out, referenced, mesh);
+                    Map<String, Object> anim = (Map<String, Object>) item.get("anim");
+                    if (c.animated) {
+                        assertNotNull("anim block of " + c.id, anim);
+                        assertEquals("meshes/" + c.id + ".anim.bin.gz", anim.get("path"));
+                        verifyFile(out, referenced, anim);
+                    } else {
+                        assertNull("anim block on static " + c.id, anim);
+                    }
+                }
+            }
+
+            Set<String> actual = new TreeSet<String>();
+            long total = 0;
+            try (Stream<Path> walk = Files.walk(out)) {
+                List<Path> files = new ArrayList<Path>();
+                walk.filter(Files::isRegularFile).forEach(files::add);
+                for (Path p : files) {
+                    actual.add(out.relativize(p).toString().replace('\\', '/'));
+                    total += Files.size(p);
+                }
+            }
+            assertEquals("all exported files are referenced by the catalog", referenced, actual);
+            assertTrue("all generated files " + total + " exceed D2 budget " + CosmeticExporter.BUDGET_BYTES,
+                    total <= CosmeticExporter.BUDGET_BYTES);
+            System.out.printf(Locale.ROOT, "CAPES %d files %d bytes, catalog.json %d bytes, TOTAL %d bytes (budget %d)%n",
+                    capeCount, capeBytes, Files.size(catalogPath), total, CosmeticExporter.BUDGET_BYTES);
+        } finally {
+            deleteTree(out);
+        }
+    }
+
+    private static byte[] verifyFile(Path root, Set<String> referenced, Map<String, Object> ref) throws Exception {
+        String path = (String) ref.get("path");
+        String expectedHash = (String) ref.get("sha256");
+        assertNotNull(path);
+        assertNotNull(expectedHash);
+        assertTrue("file " + path + " exists", Files.isRegularFile(root.resolve(path)));
+        assertTrue("path is relative " + path, !path.contains("..") && !path.startsWith("/"));
+        assertTrue("catalog lists " + path + " once", referenced.add(path));
+        byte[] data = Files.readAllBytes(root.resolve(path));
+        assertEquals("sha256 of " + path, sha256(data), expectedHash);
+        return data;
+    }
+
+    private static void assertStripFramesMatch(Cosmetic c, BufferedImage strip, int frames, float fps) {
+        int[] painted = new int[CapeTextures.WIDTH * CapeTextures.HEIGHT];
+        int[] probes = frames == 1 ? new int[]{0} : new int[]{0, frames / 2, frames - 1};
+        for (int frame : probes) {
+            CapeTextures.paint(painted, ((CapeCosmetic) c).style, frame / fps, c.defaultColor);
+            for (int y = 0; y < 68; y++) {
+                for (int x = 0; x < 88; x++) {
+                    int expected = painted[y * CapeTextures.WIDTH + x];
+                    int actual = strip.getRGB(x, frame * 68 + y);
+                    if (expected != actual) {
+                        assertEquals(c.id + " strip frame " + frame + " at " + x + "," + y, expected, actual);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void assertFaceMatches(CapeCosmetic c, BufferedImage face) {
+        for (int y = 0; y < 128; y++) {
+            float v = (y + 0.5f) / 128f;
+            for (int x = 0; x < 80; x++) {
+                float u = (x + 0.5f) / 80f;
+                int expected = c.style.sample(u, v, 1f, c.defaultColor) | 0xFF000000;
+                int actual = face.getRGB(x, y);
+                if (expected != actual) {
+                    assertEquals(c.id + " face at " + x + "," + y, expected, actual);
+                }
+            }
+        }
+    }
+
+    private static String hex(int argb) {
+        return String.format(Locale.ROOT, "#%06X", argb & 0xFFFFFF);
+    }
+
+    private static String sha256(byte[] data) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = digest.digest(data);
+        StringBuilder sb = new StringBuilder();
+        for (byte b : hash) sb.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
+        return sb.toString();
     }
 
     private static void assertFrameMatches(String where, CosmeticExporter.Frame direct, DecodedFrame decoded) {

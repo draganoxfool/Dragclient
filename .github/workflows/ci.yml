@@ -28,6 +28,8 @@ jobs:
         run: ./gradlew build
       - name: Check generated module data
         run: node launcher-app/tools/generate-modules.js --check
+      - name: Check generated cosmetic previews
+        run: ./gradlew :core:exportCosmetics --args=--check
       - name: Check version consistency
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: node launcher-app/scripts/sync-version.js --check

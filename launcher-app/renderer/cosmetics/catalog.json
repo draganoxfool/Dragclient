@@ -1,0 +1,1340 @@
+{
+  "version": 1,
+  "generatedBy": "core/src/main/java/dev/dragclient/core/tools/CosmeticExporter.java",
+  "items": [
+    {
+      "id": "cape_autumn",
+      "name": "Autumn",
+      "description": "Maple leaves tumbling down on a warm afternoon.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#F29A1F",
+      "tintable": false,
+      "animated": true,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "cape": {
+        "strip": {
+          "path": "capes/cape_autumn.png",
+          "sha256": "de49acd08528db82298f94539418afa2ec861f09884432ef4039c2f7432278fa",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_autumn.face.png",
+          "sha256": "07dbe556fcecde197f9144c8a8fca8b47be506b2ab6ad1fbe3b7b657d22e55e7",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_gobbler",
+      "name": "Gobbler",
+      "description": "A proud turkey showing off its tail. Gobbles now and then.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#E0731F",
+      "tintable": false,
+      "animated": true,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "cape": {
+        "strip": {
+          "path": "capes/cape_gobbler.png",
+          "sha256": "7e81c805207d9619d8610bd64363b56bc59e5e3c469851096eb5a25187bda43c",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_gobbler.face.png",
+          "sha256": "3869519554cc6c12c88ee0cb5b0c0a69fd462ced566039bde2422ddb2da91290",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_harvestmoon",
+      "name": "Harvest Moon",
+      "description": "A big orange moon over the fields, geese heading south.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#FF9A3C",
+      "tintable": false,
+      "animated": true,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "cape": {
+        "strip": {
+          "path": "capes/cape_harvestmoon.png",
+          "sha256": "606fbefa72008b966e237681469e6c1541d1a10a60f4aeb33fbc6f84c890f1a6",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_harvestmoon.face.png",
+          "sha256": "f2dd18c841c93113f98bc72e016fd4922332a9254fda44ff85cc54c8c0981ace",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "hat_pilgrim",
+      "name": "Pilgrim Hat",
+      "description": "Buckle up, dinner's ready.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#26262E",
+      "tintable": true,
+      "animated": false,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "mesh": {
+        "path": "meshes/hat_pilgrim.bin.gz",
+        "sha256": "7a2ba55b32c87c45db2457a955107ba403c6cb4620290dc93931b73706c7a14b"
+      }
+    },
+    {
+      "id": "hat_turkey",
+      "name": "Turkey Hat",
+      "description": "Gobble gobble.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#7A4520",
+      "tintable": true,
+      "animated": true,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "mesh": {
+        "path": "meshes/hat_turkey.bin.gz",
+        "sha256": "9203d568d52efd2f4fa0d7da1232d0292626921e70333ea6deb70b375066b33d"
+      },
+      "anim": {
+        "path": "meshes/hat_turkey.anim.bin.gz",
+        "sha256": "175a65d8d81e92d5553a2ffe4a2a7d18f40e5274396de1d9158f1afa79002bed"
+      }
+    },
+    {
+      "id": "aura_leaves",
+      "name": "Falling Leaves",
+      "description": "Your own little autumn.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#F29A1F",
+      "tintable": false,
+      "animated": true,
+      "season": {
+        "id": "thanksgiving",
+        "name": "Thanksgiving",
+        "color": "#FF9A3C",
+        "from": "11-01",
+        "to": "11-30",
+        "chip": "NOV ONLY"
+      },
+      "mesh": {
+        "path": "meshes/aura_leaves.bin.gz",
+        "sha256": "5c859ff7bf75821707529194ea10d154051135cf6fc338c9d01edd0a0f80799e"
+      },
+      "anim": {
+        "path": "meshes/aura_leaves.anim.bin.gz",
+        "sha256": "712120d901686374f60310c9bee2c614229c37137f45ed1429b702884daa5bc7"
+      }
+    },
+    {
+      "id": "cape_aurora",
+      "name": "Aurora Borealis",
+      "description": "Northern lights dancing over a starry sky.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "STORE",
+      "unlockName": "Store",
+      "unlockColor": "#FF5470",
+      "defaultColor": "#2DE2C1",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_aurora.png",
+          "sha256": "b57c79a1b9a9f279a95f1181ba81c4adef05193a4bad9fced5357955379ec66c",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_aurora.face.png",
+          "sha256": "326c83f950797d2424512f0e19d193347fb885b936b585b00ff294690810ffba",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_logo",
+      "name": "Drag Emblem",
+      "description": "The official Drag Client cape.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#2DE2C1",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_logo.png",
+          "sha256": "40b0d95360c4d1b0fbeb2a0332b86cb86fa7a5dc086c044a3f2cb0ba6a11f077",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_logo.face.png",
+          "sha256": "c80eb9ee3b750ad95dca0eb5ed325ea83bf7a055670f3c45e39fd1e7b0f82576",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_galaxy",
+      "name": "Galaxy",
+      "description": "A slowly turning nebula.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#6A2BD9",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_galaxy.png",
+          "sha256": "d0d6dbaddf72bd5b6256ac98225ed7b56f7a1027750dc501c127d29bf796ddd7",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_galaxy.face.png",
+          "sha256": "c5343719c601b560c0b55a1febbc2834aa9b5b2e6c92f47ef9f4cd71be508372",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_inferno",
+      "name": "Inferno",
+      "description": "Flames that never go out.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FF5A12",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_inferno.png",
+          "sha256": "9cbbc01e04c1a74156a25662eda44a80a2497a431a6343501362f23749008165",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_inferno.face.png",
+          "sha256": "9368a11a947496543ac06fdbf45c1cc069fcdc37482d3fbf79e823a228397374",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_ocean",
+      "name": "Ocean",
+      "description": "Rolling waves and sunlit caustics.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#1FB6D6",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_ocean.png",
+          "sha256": "bf8cecc3c455f6e8512873081f0d51ef66a6f86dfd6e12dc48777f0fa25966c4",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_ocean.face.png",
+          "sha256": "96aa626660d4a9a729e8e9ea5779abbceef01231690e3c0a964cc94a9f667c8b",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_rainbow",
+      "name": "Spectrum",
+      "description": "Every colour, always moving.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#FF5470",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_rainbow.png",
+          "sha256": "6745cbee2d0c5f8fd4355f398fb0cd5b462ed1fbb13b39675ba98c4e70fc692f",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_rainbow.face.png",
+          "sha256": "3c1c21e3a0be01e5957566e487dcfe6cd0f7d1681aac9d5fc03baf96bb128413",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_matrix",
+      "name": "Matrix",
+      "description": "Wake up.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#22FF66",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_matrix.png",
+          "sha256": "aea28f7aab619b15579bf5633dd6fffdb663a54fb2a8ee7411e095c37c8d1e33",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_matrix.face.png",
+          "sha256": "7d4736cec3e9f2644340b3f5d3a78a3982e5b08088e4072d4f9040bfe1bb20db",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_synthwave",
+      "name": "Synthwave",
+      "description": "Retro sun over an endless grid.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FF3DD2",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_synthwave.png",
+          "sha256": "50b05d0c29ef63da42d763fffcd838aaa083a08a065092dda9d2bb8d693c6bf8",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_synthwave.face.png",
+          "sha256": "8da6f2d1936af0d1dcc60aae7bffdcf194285ba1b72ce87a97015f8c1477a16e",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_void",
+      "name": "Void",
+      "description": "Stare into it.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#B14DFF",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_void.png",
+          "sha256": "c51536ea9c3e0c3c5dea49c93dfbf93c3078ec3ad3e808c2a7d5535a3d931336",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_void.face.png",
+          "sha256": "7cdfc9d5d45b2e7e1b7209048449fbf7c3a505286ca1b153dcb3060a71613b5e",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_sakura",
+      "name": "Sakura",
+      "description": "Cherry petals on the breeze.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#FF7FB0",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_sakura.png",
+          "sha256": "3745e78ccf8926da45e0e23c24938f7dd979975e35cc41cbea9edd8235c0fb29",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_sakura.face.png",
+          "sha256": "d58a87cd3b3d4c51d8a094d508711cceb1b6aa3403c6baade3f7d2434195a390",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_storm",
+      "name": "Thunderstorm",
+      "description": "Lightning strikes every few seconds.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#8FB3FF",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_storm.png",
+          "sha256": "99492e914c251f986428e9a29e8d05701e01bfe0bca79229c9674fd94d0b795c",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_storm.face.png",
+          "sha256": "3b7dfcc6144eba884eb016553579a2eb0d7cb3c4c25c1804f16650bff560ede5",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_founder",
+      "name": "Founder",
+      "description": "For the first players. Never sold.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "EXCLUSIVE",
+      "unlockName": "Exclusive",
+      "unlockColor": "#FFD34D",
+      "defaultColor": "#FFC83A",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_founder.png",
+          "sha256": "e87642e654e04143097fb4b2a08c02237f8421d03710aa8dfec6ace4bee7498a",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_founder.face.png",
+          "sha256": "2ed5f255e4b242eb0784047e4917de36634f0b3afd42cb4d2c452ef660c6f110",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_media",
+      "name": "Media",
+      "description": "Hit record.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "MEDIA",
+      "unlockName": "Media",
+      "unlockColor": "#FF3B4E",
+      "defaultColor": "#FF2D4A",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_media.png",
+          "sha256": "ca461ea3706b578acb251eaf32117e281bf752cfaae57b768b94b9ac4e6fd91d",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_media.face.png",
+          "sha256": "722accb1740ce5ca9298eeaec4578f87715dac4e4e256e00e63244f12b2d805a",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_onair",
+      "name": "On Air",
+      "description": "The sign is always on.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "MEDIA",
+      "unlockName": "Media",
+      "unlockColor": "#FF3B4E",
+      "defaultColor": "#FF2D4A",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_onair.png",
+          "sha256": "3e4967dfc10099d0c6153ee85600e6eb94349c9291718375bc00f488d7f364fe",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_onair.face.png",
+          "sha256": "6562771dd873bb6eb6a9ce3ad721f793a4fadef9283305ae577cd1fa11ad85e0",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_premiere",
+      "name": "Premiere",
+      "description": "Opening night, every night.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "MEDIA",
+      "unlockName": "Media",
+      "unlockColor": "#FF3B4E",
+      "defaultColor": "#FFC83A",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_premiere.png",
+          "sha256": "0e5d7ce9772fae67c1e9bb0ecc6a541823957016221acbe57f04fb621c33ef68",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_premiere.face.png",
+          "sha256": "d4fdce6bb7dd4e557eb07120bf27d019c46cf8f305a12b682b954643f9de8f37",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_owner",
+      "name": "Owner",
+      "description": "Only one of these exists.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "OWNER",
+      "unlockName": "Owner",
+      "unlockColor": "#C9A2FF",
+      "defaultColor": "#8A5CFF",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_owner.png",
+          "sha256": "e07be50d9c8a16344c280a140c1d77734152e3e924f4ae73304ab4c83675f0f7",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_owner.face.png",
+          "sha256": "ba395b7a0b1f338cd280272f30be864cf2e5b4d3b8244fb2f0a725fb3f1d2158",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "cape_gradient",
+      "name": "Custom Gradient",
+      "description": "Your colour, with a moving sheen.",
+      "type": "CAPE",
+      "category": "capes",
+      "group": "capes",
+      "rarity": "COMMON",
+      "rarityName": "Common",
+      "rarityColor": "#B0B8D0",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#8A5CFF",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "cape": {
+        "strip": {
+          "path": "capes/cape_gradient.png",
+          "sha256": "eb62bace5bb2e77da3ebd572621c4eaff26ae87fe770c3b53d5008bbe6f17054",
+          "width": 88,
+          "height": 68,
+          "frames": 24,
+          "fps": 15
+        },
+        "face": {
+          "path": "capes/cape_gradient.face.png",
+          "sha256": "ef5af23245c5dbec0032f7a0f2e75d1ae72cec622cf9b6c30c804f3e3e5e5d18",
+          "width": 80,
+          "height": 128
+        }
+      }
+    },
+    {
+      "id": "wings_dragon",
+      "name": "Dragon Wings",
+      "description": "Leathery wings with bone fingers.",
+      "type": "WINGS",
+      "category": "wings",
+      "group": "wings",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#5A1F8A",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/wings_dragon.bin.gz",
+        "sha256": "acfc9e813f9f3c831f2e60c15f4e8315d41588cd4203440611d1870e847b5c9b"
+      },
+      "anim": {
+        "path": "meshes/wings_dragon.anim.bin.gz",
+        "sha256": "bce3fcedf84eeeed5cfab07232df664faccaf17d7403845d143b711b91ab9976"
+      }
+    },
+    {
+      "id": "wings_angel",
+      "name": "Angel Wings",
+      "description": "Soft layered feathers.",
+      "type": "WINGS",
+      "category": "wings",
+      "group": "wings",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#F4F7FF",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/wings_angel.bin.gz",
+        "sha256": "7ac2df40c82b66b5647d9e8d75c88db509b9ac7db01bc6412f996e506ec2a25e"
+      },
+      "anim": {
+        "path": "meshes/wings_angel.anim.bin.gz",
+        "sha256": "5607a24bb011d9c7120efbd8d3d7d90b1c57e00dbc69c36b52c55718558c86ed"
+      }
+    },
+    {
+      "id": "wings_demon",
+      "name": "Demon Wings",
+      "description": "Glowing claws and dark membranes.",
+      "type": "WINGS",
+      "category": "wings",
+      "group": "wings",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "STORE",
+      "unlockName": "Store",
+      "unlockColor": "#FF5470",
+      "defaultColor": "#FF2A2A",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/wings_demon.bin.gz",
+        "sha256": "176f24cc873b5717f2effcbcffad8870e6cd9523153569a81732b04a629e4c2a"
+      },
+      "anim": {
+        "path": "meshes/wings_demon.anim.bin.gz",
+        "sha256": "e32625286087ff7bce9289a5bd02333385630a3689ae80d7c763a9fe746760a1"
+      }
+    },
+    {
+      "id": "wings_butterfly",
+      "name": "Butterfly Wings",
+      "description": "Light and quick.",
+      "type": "WINGS",
+      "category": "wings",
+      "group": "wings",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#4DA3FF",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/wings_butterfly.bin.gz",
+        "sha256": "ca19f1daef768795d49521c25c500f5154d6de3f52dd35f65ce5b0d5ad44ea58"
+      },
+      "anim": {
+        "path": "meshes/wings_butterfly.anim.bin.gz",
+        "sha256": "deb9186b658a8574a21f98289fdc03bc0fa2f2b12d3152d45d43a2ef9b8af22f"
+      }
+    },
+    {
+      "id": "wings_energy",
+      "name": "Energy Wings",
+      "description": "Translucent, glowing, pulsing.",
+      "type": "WINGS",
+      "category": "wings",
+      "group": "wings",
+      "rarity": "MYTHIC",
+      "rarityName": "Mythic",
+      "rarityColor": "#FF5470",
+      "unlock": "STORE",
+      "unlockName": "Store",
+      "unlockColor": "#FF5470",
+      "defaultColor": "#2DE2C1",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/wings_energy.bin.gz",
+        "sha256": "ce63be97f10221cc6a66048980bd512badffee2a2b7bf1a7bd2badd1f92b53b5"
+      },
+      "anim": {
+        "path": "meshes/wings_energy.anim.bin.gz",
+        "sha256": "637e1b1dbd30103e44c408adbeed3d43223d4f01a7b87e9ca851168424333392"
+      }
+    },
+    {
+      "id": "halo_gold",
+      "name": "Golden Halo",
+      "description": "A glowing ring floating above your head.",
+      "type": "HALO",
+      "category": "halos",
+      "group": "head",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FFD34D",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/halo_gold.bin.gz",
+        "sha256": "cf821bba35ffd2ad1c77a86a5f6d0048565467ac2b7aeeac5f59117d6e4083bc"
+      },
+      "anim": {
+        "path": "meshes/halo_gold.anim.bin.gz",
+        "sha256": "66dc9f11be6da00616f104c26d83b891dd569cd1ece9e37bb4b20d11fdc7c091"
+      }
+    },
+    {
+      "id": "halo_aurora",
+      "name": "Frost Halo",
+      "description": "A glowing ring floating above your head.",
+      "type": "HALO",
+      "category": "halos",
+      "group": "head",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#2DE2C1",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/halo_aurora.bin.gz",
+        "sha256": "94244580cc89de3ff1b9e7fe9d0311df8768354f7bf396810a09e762c0b547bb"
+      },
+      "anim": {
+        "path": "meshes/halo_aurora.anim.bin.gz",
+        "sha256": "251312f82d92889a17149a5282cad51bd3feab0172a24085a418deed53d82322"
+      }
+    },
+    {
+      "id": "halo_crimson",
+      "name": "Crimson Halo",
+      "description": "A glowing ring floating above your head.",
+      "type": "HALO",
+      "category": "halos",
+      "group": "head",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FF3A5A",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/halo_crimson.bin.gz",
+        "sha256": "31a22d7172f065b27b59ec311e1d6772b0c018a0429837e9e75030aafc9d91a3"
+      },
+      "anim": {
+        "path": "meshes/halo_crimson.anim.bin.gz",
+        "sha256": "f7c46f9b5a530e66671a7d8487ce042c10c2c25a1d5d9449c806a66a7b4fa972"
+      }
+    },
+    {
+      "id": "hat_crown",
+      "name": "Royal Crown",
+      "description": "Rule the server.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FFC83A",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/hat_crown.bin.gz",
+        "sha256": "f0c51dcc0c2de60839172e0914b4fe08fa4c92955ea2f219416bcaf5eb582a7d"
+      },
+      "anim": {
+        "path": "meshes/hat_crown.anim.bin.gz",
+        "sha256": "8ef9f425aa59161e1bd5fdfdaf60f891c0984cbcda1a3f88082a76ee6c6653aa"
+      }
+    },
+    {
+      "id": "hat_tophat",
+      "name": "Top Hat",
+      "description": "Classy.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#B0202A",
+      "tintable": true,
+      "animated": false,
+      "season": null,
+      "mesh": {
+        "path": "meshes/hat_tophat.bin.gz",
+        "sha256": "aacf0301e3aed352e60575a762a2dd9556b7d0e8b3509e9b22b0958614e28dfd"
+      }
+    },
+    {
+      "id": "hat_witch",
+      "name": "Witch Hat",
+      "description": "Bubble, bubble.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#6A2BD9",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/hat_witch.bin.gz",
+        "sha256": "03a99fcd2ed59b6eb04ebf873e807c8250ec4a84cf8d345282e2cf3d325c47ca"
+      },
+      "anim": {
+        "path": "meshes/hat_witch.anim.bin.gz",
+        "sha256": "b740260c382408e65d9ca2988d1fccc171250bf541059ff4ce2714fdb3d9c0b8"
+      }
+    },
+    {
+      "id": "hat_catears",
+      "name": "Cat Ears",
+      "description": "Nya.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#2A2A30",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/hat_catears.bin.gz",
+        "sha256": "82d6c71bd7531e3f9a62b986876d44ed80b77ea103945f2920f06622eddc960f"
+      },
+      "anim": {
+        "path": "meshes/hat_catears.anim.bin.gz",
+        "sha256": "54e0a445d91e97166cd4333822dd02db52a9570d40f4b3fa48d13e26fc6f6f85"
+      }
+    },
+    {
+      "id": "hat_horns",
+      "name": "Demon Horns",
+      "description": "Curved demon horns.",
+      "type": "HAT",
+      "category": "hats",
+      "group": "head",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#3A1A1A",
+      "tintable": true,
+      "animated": false,
+      "season": null,
+      "mesh": {
+        "path": "meshes/hat_horns.bin.gz",
+        "sha256": "b995e33bfd8f843915e2d690cd74f827de4e677106fd22e7d3b7b90d6821c074"
+      }
+    },
+    {
+      "id": "bandana_red",
+      "name": "Red Bandana",
+      "description": "Tied tight around your forehead.",
+      "type": "BANDANA",
+      "category": "bandanas",
+      "group": "head",
+      "rarity": "COMMON",
+      "rarityName": "Common",
+      "rarityColor": "#B0B8D0",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#D62839",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/bandana_red.bin.gz",
+        "sha256": "6945a4081291b0fe9c6cfec5b42da069cc0e53e5512c228fc7a753ec9e6755dd"
+      },
+      "anim": {
+        "path": "meshes/bandana_red.anim.bin.gz",
+        "sha256": "862fac5d5dfc0754b5a25e9cffd0372634528b046f421c57e8404c3bef4c8063"
+      }
+    },
+    {
+      "id": "bandana_black",
+      "name": "Shadow Bandana",
+      "description": "Tied tight around your forehead.",
+      "type": "BANDANA",
+      "category": "bandanas",
+      "group": "head",
+      "rarity": "COMMON",
+      "rarityName": "Common",
+      "rarityColor": "#B0B8D0",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#1A1C24",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/bandana_black.bin.gz",
+        "sha256": "034a751a5cce0945780d7563629b1897ce3458403e8debadc614eddde10fe1cb"
+      },
+      "anim": {
+        "path": "meshes/bandana_black.anim.bin.gz",
+        "sha256": "3bafb89c4927c3f6cdb9bb30a8cfdc36d52a2d64a426b14468c563cabedc7867"
+      }
+    },
+    {
+      "id": "bandana_aurora",
+      "name": "Frost Bandana",
+      "description": "Tied tight around your forehead.",
+      "type": "BANDANA",
+      "category": "bandanas",
+      "group": "head",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#2DE2C1",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/bandana_aurora.bin.gz",
+        "sha256": "916371042de4fe4d742dc8e38fa43156fca4d9e511b6f4605341fdbd8873e743"
+      },
+      "anim": {
+        "path": "meshes/bandana_aurora.anim.bin.gz",
+        "sha256": "ddc803a960d4ed0f2a9c22823998245565b54a52d4815f093ecb37f46352cf7c"
+      }
+    },
+    {
+      "id": "aura_sparkle",
+      "name": "Sparkles",
+      "description": "Twinkling stars around you.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#8AF2FF",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/aura_sparkle.bin.gz",
+        "sha256": "3b685c6c90b2e81bf5476652348091e5474818ace78860b5b1353838ca2ec568"
+      },
+      "anim": {
+        "path": "meshes/aura_sparkle.anim.bin.gz",
+        "sha256": "e839a98ce4f548a636310fc91a99a4fe766e1cd48187c87d4bbc0b321ea03905"
+      }
+    },
+    {
+      "id": "aura_flame",
+      "name": "Flame Aura",
+      "description": "Embers rising from your feet.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "EPIC",
+      "rarityName": "Epic",
+      "rarityColor": "#8A5CFF",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#FF7A1A",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/aura_flame.bin.gz",
+        "sha256": "c68b2d8981c02b3d1290bb6c8e311624cf9f3bd3e6be3cbe489d8eb5716bf2a2"
+      },
+      "anim": {
+        "path": "meshes/aura_flame.anim.bin.gz",
+        "sha256": "7d708073e0f68b2ee09329ce9e57e18eafcde6741149af0e471dc4a5ffed3447"
+      }
+    },
+    {
+      "id": "aura_snow",
+      "name": "Snowfall",
+      "description": "Your own winter.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#FFFFFF",
+      "tintable": false,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/aura_snow.bin.gz",
+        "sha256": "7417c2b08428f6d00535fe406d1f06082a83b4341b24fe91e231a55df8f02e09"
+      },
+      "anim": {
+        "path": "meshes/aura_snow.anim.bin.gz",
+        "sha256": "96c6fac16532785d16504920f318e4fb0e3b55675eceee5bb1b36f0ecf252e51"
+      }
+    },
+    {
+      "id": "aura_hearts",
+      "name": "Hearts",
+      "description": "Spread the love.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "RARE",
+      "rarityName": "Rare",
+      "rarityColor": "#4DA3FF",
+      "unlock": "FREE",
+      "unlockName": "Free",
+      "unlockColor": "#8D97B0",
+      "defaultColor": "#FF4F7A",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/aura_hearts.bin.gz",
+        "sha256": "e995206b1d084f5d88e2a4ead00f4a10af886ff4c02ad3412eca5e5af3a40fc6"
+      },
+      "anim": {
+        "path": "meshes/aura_hearts.anim.bin.gz",
+        "sha256": "d5bda09da62c5b8c4167fbe8d0aa32ec6623d328a3e7994069150427213094bd"
+      }
+    },
+    {
+      "id": "aura_orbit",
+      "name": "Orbiting Orbs",
+      "description": "Three comets circling you.",
+      "type": "AURA",
+      "category": "auras",
+      "group": "auras",
+      "rarity": "LEGENDARY",
+      "rarityName": "Legendary",
+      "rarityColor": "#FFB547",
+      "unlock": "SUPPORTER",
+      "unlockName": "Supporter",
+      "unlockColor": "#FFC83A",
+      "defaultColor": "#8A5CFF",
+      "tintable": true,
+      "animated": true,
+      "season": null,
+      "mesh": {
+        "path": "meshes/aura_orbit.bin.gz",
+        "sha256": "b24f057de9da765fa5eabaed873b201f85ae841422880dfa4d10af6d92049901"
+      },
+      "anim": {
+        "path": "meshes/aura_orbit.anim.bin.gz",
+        "sha256": "a6b62b9e9a78293e7232ec786729fa92e66ec0081a2674f14641317e641acea0"
+      }
+    }
+  ]
+}
