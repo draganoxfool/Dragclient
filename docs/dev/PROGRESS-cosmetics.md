@@ -809,3 +809,55 @@ Unrelated untracked files (`knownbugs.md`, `drag_icon.png`, `drag_logo.png`, `pa
 
 ### Status
 DONE (one optional Windows/WebView2 manual visual check marked PENDING above).
+
+## Follow-up - category tabs visible and larger preview figure
+
+### What changed
+- `launcher-app/renderer/styles.css`: `.cos .sub-tabs{flex:0 0 auto}` stops the Cosmetics tab strip shrinking inside the flex column (it had collapsed to 6.9px because both the tab strip and the huge tile grid could shrink). The Cosmetics preview column is now `clamp(340px, 38vw, 440px)` and the 3D canvas fills it (`width:100%`, height up to 430px). This only affects the Cosmetics view.
+- `launcher-app/renderer/figure3d.js`: tightened the stage camera fit and horizontal spans (body 20, aura 34, wings 58) so the person fills the larger preview.
+- `docs/screenshots/launcher-cosmetics.png`: refreshed with category tabs visible and the larger figure.
+
+### Checks
+`node --check launcher-app/renderer/figure3d.js; node --test launcher-app/tools/cosmetics.test.js`
+
+```text
+✔ catalog has the full 44-item set with the expected group mapping (2.3376ms)
+✔ every generated file reference matches its sha256 and dimensions (28.7034ms)
+✔ all mesh and animation files decode and stay inside the DCM1/DCA1 contract (423.0054ms)
+✔ decoder rejects malformed DCM1/DCA1 input (2.6303ms)
+✔ neutral fallback skin is a generated 64x64 RGBA texture (1.2832ms)
+✔ animation frame sampling honours loop and pingpong (0.3307ms)
+✔ lighting helper is unlit for emissive quads and two-light shaded otherwise (0.247ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.0569
+```
+
+Headless Chrome category check after the fix (`All`/`Capes`/`Wings`/`Head`/`Auras` visible tiles: 44/20/5/13/6) and screenshot run:
+
+```json
+{
+  "ctRect": [41, 143, 678, 38],
+  "tabs": [
+    ["All", 44, ["capes", "capes", "capes"]],
+    ["Capes", 20, ["capes", "capes", "capes"]],
+    ["Wings", 5, ["wings", "wings", "wings"]],
+    ["Head", 13, ["head", "head", "head"]],
+    ["Auras", 6, ["auras", "auras", "auras"]]
+  ],
+  "asideRect": [653, 81, 426, 578],
+  "tileWidths": [183, 183, 183],
+  "tiles": 44,
+  "equipped": 4,
+  "glCanvas": [376, 430],
+  "errors": []
+}
+```
+
+### Status
+DONE.

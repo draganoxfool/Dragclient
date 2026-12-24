@@ -689,7 +689,7 @@
       } else {
         top = -9 - headroom;
         bottom = 25;
-        span = types.has('WINGS') ? 54 : types.has('AURA') ? 26 : 30;
+        span = types.has('WINGS') ? 58 : types.has('AURA') ? 34 : 20;
         elev = 8;
         yawDeg = angle / DEG;
         center = (top + bottom) / 2;
@@ -767,7 +767,7 @@
       const halfW = vw.span / 2 + 1.5;
       const fov = 30 * DEG;
       const tanHalf = Math.tan(fov / 2);
-      const dist = Math.max(halfH / tanHalf, halfW / (tanHalf * aspect)) * 1.06 + 8;
+      const dist = Math.max(halfH / tanHalf, halfW / (tanHalf * aspect)) * 1.04 + 6;
       const elevRad = vw.elev * DEG;
       const eye = [0, Math.sin(elevRad) * dist, Math.cos(elevRad) * dist];
       lookAt(view, eye, [0, 0, 0], [0, 1, 0]);
