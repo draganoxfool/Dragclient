@@ -16,8 +16,8 @@
 
 Get the newest installer from the [releases page](https://github.com/draganoxfool/Dragclient/releases/latest).
 
-- `Drag.Client_2.26.1_x64-setup.exe` installs the launcher (Tauri build, about 5 MB).
-- The 2.26.x launcher replaces the Electron launcher. To move from 1.x, install 2.26.1 by hand once. Microsoft accounts sign in again once; offline accounts, profiles and settings stay.
+- `Drag.Client_<version>_x64-setup.exe` installs the launcher (Tauri build, about 5 MB).
+- The 2.26.x launcher replaces the Electron launcher. To move from 1.x, install 2.26.2 by hand once. Microsoft accounts sign in again once; offline accounts, profiles and settings stay.
 - Releases up to 1.26.11 also had `Drag-Client-<version>-portable.exe` and a `Drag-Client-Setup-<version>.exe` file. Version 2.26 has no portable exe yet.
 
 Drag Client is free software under GPL-3.0. The matching source for each release is this repository at the same tag; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
