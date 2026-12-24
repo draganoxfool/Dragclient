@@ -89,23 +89,6 @@
     optifine: ART.bolt,
   };
 
-  const CAPE_PATH = 'M6 3h44l5 55c-18 6-36 6-54 0z';
-
-  // Small original previews for the local cosmetics. currentColor follows the accent.
-  const COSMETIC_ART = {
-    cape_aurora: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="' + CAPE_PATH + '" fill="currentColor" opacity=".28"/><path d="M12 16c8 5 24 5 32 0M10 28c9 6 27 6 36 0M9 41c10 6 28 6 38 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-    cape_galaxy: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="' + CAPE_PATH + '" fill="currentColor" opacity=".22"/><circle cx="18" cy="20" r="6" fill="currentColor" opacity=".5"/><circle cx="38" cy="38" r="9" fill="currentColor" opacity=".3"/><circle cx="16" cy="44" r="1.6" fill="currentColor"/><circle cx="30" cy="14" r="1.4" fill="currentColor"/><circle cx="42" cy="23" r="1.8" fill="currentColor"/><circle cx="24" cy="34" r="1.4" fill="currentColor"/></svg>',
-    hat_crown: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 44h44l-4-30-12 11L28 8 22 25 10 14z" fill="currentColor"/><path d="M8 48h40v7H8z" fill="currentColor" opacity=".7"/><circle cx="28" cy="34" r="3" fill="currentColor" opacity=".35"/></svg>',
-    hat_horns: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M8 54c-4-12-2-26 8-38 2 9 4 14 8 18-6 4-9 10-9 20zM48 54c4-12 2-26-8-38-2 9-4 14-8 18 6 4 9 10 9 20z" fill="currentColor"/><path d="M16 52h24v8H16z" fill="currentColor" opacity=".25"/></svg>',
-    wings_angel: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M26 56C12 50 4 38 4 22c8 3 14 8 18 15 2-9 4-16 4-22 1 6 3 13 5 22 4-7 10-12 18-15 0 16-8 28-22 34z" fill="currentColor"/><path d="M28 24v32" stroke="currentColor" stroke-width="2" opacity=".4"/></svg>',
-    // Mock-only ids used by the selftest.
-    'obsidian-cape': '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 3h44l5 55c-18 6-36 6-54 0z" fill="currentColor"/></svg>',
-    'ghost-cape': '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M6 3h44l5 55c-18 6-36 6-54 0z" fill="none" stroke="currentColor" stroke-width="3" opacity=".6"/></svg>',
-    hood: '<svg viewBox="0 0 56 64" aria-hidden="true"><path d="M8 56c0-20 8-34 20-34s20 14 20 34z" fill="currentColor" opacity=".7"/><path d="M20 56c0-10 3-17 8-17s8 7 8 17z" fill="currentColor"/></svg>',
-  };
-  COSMETIC_ART.crown = COSMETIC_ART.hat_crown;
-  COSMETIC_ART.wings = COSMETIC_ART.wings_angel;
-
   function luminance(hex) {
     const value = hex.replace('#', '');
     const full = value.length === 3 ? value.split('').map((c) => c + c).join('') : value;
@@ -278,26 +261,114 @@
 
   /* ---------- cosmetics ---------- */
 
+  let cosmeticsObserver = null;
+  const thumbnailQueue = [];
+  let thumbnailBusy = false;
+
+  function cosmeticGroup(cosmetic) {
+    if (cosmetic.group) return cosmetic.group;
+    const type = String(cosmetic.type || '').toUpperCase();
+    if (type === 'CAPE') return 'capes';
+    if (type === 'WINGS') return 'wings';
+    if (type === 'AURA') return 'auras';
+    return 'head';
+  }
+
+  async function pumpThumbnails() {
+    if (thumbnailBusy) return;
+    thumbnailBusy = true;
+    while (thumbnailQueue.length) {
+      const job = thumbnailQueue.shift();
+      try {
+        const renderer = window.CosmeticFigure && window.CosmeticFigure.renderThumbnail;
+        const ok = renderer ? await renderer(job.canvas, job.cosmetic, { width: 128, height: 128, time: 0.65 }) : false;
+        if (!ok) job.canvas.hidden = true;
+      } catch (_) {
+        job.canvas.hidden = true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    thumbnailBusy = false;
+  }
+
+  function enqueueThumbnail(canvas, cosmetic) {
+    thumbnailQueue.push({ canvas, cosmetic });
+    pumpThumbnails();
+  }
+
+  function cosmeticPreview(cosmetic) {
+    const box = document.createElement('i');
+    box.className = 'pv';
+    const face = cosmetic.cape && cosmetic.cape.face;
+    if (face && face.path) {
+      const img = new Image();
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      box.appendChild(img);
+      return { box, fill() { if (!img.getAttribute('src')) img.src = 'cosmetics/' + face.path; } };
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    box.appendChild(canvas);
+    return { box, fill() { enqueueThumbnail(canvas, cosmetic); } };
+  }
+
   function renderCosmetics() {
     const tiles = $('#cosTiles');
     tiles.textContent = '';
-    cosmetics.forEach((cosmetic, index) => {
+    if (cosmeticsObserver) cosmeticsObserver.disconnect();
+    cosmeticsObserver = ('IntersectionObserver' in window)
+      ? new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const tile = entry.target;
+          if (tile._fillPreview) {
+            const fill = tile._fillPreview;
+            tile._fillPreview = null;
+            fill();
+          }
+          cosmeticsObserver.unobserve(tile);
+        }
+      }, { root: tiles, rootMargin: '120px' })
+      : null;
+
+    cosmetics.forEach((cosmetic) => {
       const tile = document.createElement('button');
-      tile.className = index === 0 ? 'tile wide' : 'tile';
-      tile.dataset.c = cosmetic.category;
+      tile.className = 'tile';
+      tile.dataset.c = cosmeticGroup(cosmetic);
       tile.dataset.id = cosmetic.id;
       tile.setAttribute('aria-pressed', String(Boolean(cosmetic.equipped)));
 
-      const glyph = document.createElement('i');
-      glyph.className = 'pv';
-      glyph.innerHTML = COSMETIC_ART[cosmetic.id] || COSMETIC_ART.cape_aurora;
+      const preview = cosmeticPreview(cosmetic);
+
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      const rarity = document.createElement('em');
+      rarity.className = 'chip rarity';
+      rarity.textContent = cosmetic.rarityName || cosmetic.rarity || '';
+      rarity.style.setProperty('--chip', cosmetic.rarityColor || '#AAB2C4');
+      chips.appendChild(rarity);
+      if (cosmetic.season && cosmetic.season.name) {
+        const season = document.createElement('em');
+        season.className = 'chip season';
+        season.textContent = cosmetic.season.name;
+        season.style.setProperty('--chip', cosmetic.season.color || '#AAB2C4');
+        if (cosmetic.season.chip) season.title = cosmetic.season.chip;
+        chips.appendChild(season);
+      }
 
       const name = document.createElement('b');
       name.textContent = cosmetic.name;
       const note = document.createElement('span');
-      note.textContent = cosmetic.note || cosmetic.category;
+      note.textContent = cosmetic.description || cosmetic.category || '';
+      note.title = note.textContent;
 
-      tile.append(glyph, name, note);
+      tile.append(preview.box, chips, name, note);
+      tile._fillPreview = preview.fill;
+      if (cosmeticsObserver) cosmeticsObserver.observe(tile);
+      else preview.fill();
       tile.addEventListener('click', async () => {
         const next = tile.getAttribute('aria-pressed') !== 'true';
         cosmetic.equipped = next;
@@ -327,6 +398,10 @@
   function applyCosmeticFilter() {
     $$('#cosTiles .tile').forEach((tile) => {
       tile.hidden = !(cosmeticFilter === 'all' || tile.dataset.c === cosmeticFilter);
+      if (!tile.hidden && cosmeticsObserver && tile._fillPreview) {
+        cosmeticsObserver.unobserve(tile);
+        cosmeticsObserver.observe(tile);
+      }
     });
   }
 

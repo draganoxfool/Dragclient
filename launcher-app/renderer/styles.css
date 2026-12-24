@@ -167,26 +167,32 @@ h1,h2{font-family:var(--display);letter-spacing:-.02em}
 #mods .r.ext small.ext-state[data-error=true]{color:#FF6B6B}
 
 /* cosmetics */
-.cos{grid-template-columns:1fr 320px;gap:40px}
+.cos{grid-template-columns:minmax(0,1fr) 320px;gap:40px}
+.cos .col{min-width:0}
 .sub-tabs{display:flex;gap:22px;margin:14px 0 4px;overflow-x:auto}
 .sub-tabs button{position:relative;padding:8px 0;font-weight:500;color:var(--t2);transition:color .16s var(--ease)}
 .sub-tabs button:hover,.sub-tabs button[aria-selected=true]{color:var(--t1)}
 .sub-tabs button::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .2s var(--ease)}
 .sub-tabs button[aria-selected=true]::after{transform:scaleX(1)}
 .r[hidden],.tile[hidden]{display:none}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;overflow:auto;min-height:0;padding:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;overflow:auto;min-height:0;padding:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .tiles::-webkit-scrollbar{width:8px}
 .tiles::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
-.tile{position:relative;height:150px;border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;background:var(--glass);border:1px solid var(--edge);transition:background .16s var(--ease)}
+.tile{position:relative;min-width:0;height:164px;border-radius:18px;padding:14px 78px 14px 14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;background:var(--glass);border:1px solid var(--edge);transition:background .16s var(--ease)}
 .tile.wide{grid-column:span 2}
 .tile:hover{background:var(--glass2)}
 .tile[aria-pressed=true]{border-color:var(--accent)}
-.tile .pv{position:absolute;top:14px;right:14px;width:56px;height:64px;color:var(--t2);transition:color .16s var(--ease),transform .2s var(--ease)}
+.tile .pv{position:absolute;top:12px;right:10px;width:64px;height:68px;color:var(--t2);display:flex;align-items:center;justify-content:center;transition:color .16s var(--ease),transform .2s var(--ease)}
 .tile .pv svg{width:100%;height:100%;display:block;overflow:visible}
+.tile .pv img{max-width:100%;max-height:100%;display:block;image-rendering:pixelated}
+.tile .pv canvas{width:64px;height:64px;display:block}
 .tile:hover .pv{color:var(--t1)}
 .tile[aria-pressed=true] .pv{color:var(--accent);transform:translateY(-3px)}
 .tile[aria-pressed=true]::after{content:"Worn";position:absolute;top:16px;left:16px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--accent);padding:3px 8px;border-radius:999px}
-.tile b{font-weight:600}.tile span{color:var(--t3);font-size:13px}
+.tile b{font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile span{color:var(--t3);font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tile .chip{font-style:normal;font-size:10px;line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid var(--edge);color:var(--chip,var(--t2));background:rgba(255,255,255,.04)}
 .prev{padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
 .figure3d{width:220px;height:280px;max-width:100%;touch-action:none;cursor:grab;display:block}
 .figure3d.grabbing{cursor:grabbing}

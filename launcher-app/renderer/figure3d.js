@@ -875,7 +875,7 @@
     canvas.addEventListener('pointercancel', stop);
 
     if (reducePref) still = true;
-    refreshSkin();
+    if (!opts.neutralOnly) refreshSkin();
 
     const api = {
       setWorn(items) {
@@ -965,7 +965,7 @@
     off.height = height;
     off.style.width = width + 'px';
     off.style.height = height + 'px';
-    const fig = create(off, { preserveDrawingBuffer: true });
+    const fig = create(off, { preserveDrawingBuffer: true, neutralOnly: true });
     if (!fig) return false;
     const type = String(item.type || '').toUpperCase();
     const head = type === 'HAT' || type === 'HALO' || type === 'BANDANA';

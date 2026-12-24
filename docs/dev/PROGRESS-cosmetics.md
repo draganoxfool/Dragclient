@@ -649,3 +649,73 @@ DONE.
 
 ### Status
 DONE (screenshot has not been taken yet; Windows/WebView2 visual check remains for S7).
+
+## S7 - Real catalog UI, tabs and lazy thumbnails
+
+### What changed
+- `launcher-app/renderer/index.html`: cosmetics tabs are now All, Capes, Wings, Head, Auras (D6), with data filters `all`, `capes`, `wings`, `head`, `auras`.
+- `launcher-app/renderer/app.js`:
+  - Removed the fake SVG `COSMETIC_ART` catalog.
+  - `renderCosmetics()` builds one tile per catalog item (all 44). Tiles are grouped using the catalog `group` field (`capes`, `wings`, `head`, `auras`); filtering uses that group so Head includes HAT, HALO and BANDANA.
+  - Each tile shows the generated rarity chip (`rarityName` in `rarityColor`) and, for seasonal items, the season name chip (`season.name` in `season.color` with the season window in the title). No locked states are shown.
+  - Previews are lazy through an `IntersectionObserver` rooted on the scrollable tile grid. Capes use their generated `<id>.face.png`; mesh items get real 3D mannequin thumbnails from `CosmeticFigure.renderThumbnail(canvas, item, { width: 128, height: 128 })` through a sequential queue so only one extra WebGL context is active at a time.
+  - Unhiding a tab re-observes pending tiles so thumbnails load when a filter becomes visible.
+- `launcher-app/renderer/styles.css`: tile preview/chip layout and `minmax(0, 1fr)` grid constraints so long names truncate cleanly and the 320px preview stage stays in its column. Look outside the cosmetics view is unchanged.
+- `launcher-app/renderer/figure3d.js`: `renderThumbnail` passes `neutralOnly: true` so catalog thumbnails always use the neutral mannequin (matching `CosmeticsScreen.drawModelThumb`), never the player's own skin.
+- `docs/screenshots/launcher-cosmetics.png`: refreshed with a real renderer screenshot showing the full 44-item catalog, chips, real generated previews and the 3D stage with equipped cape, wings, crown and aura.
+
+### Checks
+`node --check launcher-app/renderer/app.js; node --test launcher-app/tools/cosmetics.test.js`
+
+```text
+✔ catalog has the full 44-item set with the expected group mapping (1.3184ms)
+✔ every generated file reference matches its sha256 and dimensions (30.0561ms)
+✔ all mesh and animation files decode and stay inside the DCM1/DCA1 contract (282.8033ms)
+✔ decoder rejects malformed DCM1/DCA1 input (1.5521ms)
+✔ neutral fallback skin is a generated 64x64 RGBA texture (1.1861ms)
+✔ animation frame sampling honours loop and pingpong (0.3654ms)
+✔ lighting helper is unlit for emissive quads and two-light shaded otherwise (0.191ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 445.1051
+```
+
+Browser screenshot run (local static server + headless Chrome 1120x700, SwiftShader WebGL, mock API, clicked Cosmetics then equipped `cape_aurora`, `wings_angel`, `hat_crown`, `aura_leaves`):
+
+```json
+{
+  "eq": [true, true, true, true],
+  "diag": {
+    "viewOn": true,
+    "tabs": ["All", "Capes", "Wings", "Head", "Auras"],
+    "asideRect": [759, 81, 320, 578],
+    "tileWidths": [215, 215, 215],
+    "tiles": 44,
+    "equipped": 4,
+    "equippedNames": ["Falling Leaves", "Aurora Borealis", "Angel Wings", "Royal Crown"],
+    "visibleTiles": 44,
+    "canvases": 24,
+    "imgs": 9,
+    "chips": 50,
+    "seasons": 6,
+    "glCanvas": [220, 280],
+    "figDisplay": "block",
+    "dollHidden": true
+  },
+  "errors": []
+}
+```
+
+The screenshot at `docs/screenshots/launcher-cosmetics.png` shows the neutral generated skin mannequin wearing the equipped items, the 3D preview stage inside its 320px column, lazy cape face images and rendered mesh thumbnails, rarity/season chips, and the Worn badges.
+
+### Notes
+- The first screenshot run caught a layout bug: `white-space: nowrap` made the tile grid overflow its column and pushed the preview aside off-screen. Fixed with `minmax(0, 1fr)` tracks, `min-width: 0` and a narrower text column beside the preview, then re-verified with the screenshot above.
+- The visual check ran in Chrome with mock data (WebGL via SwiftShader). A final pass inside the packaged Tauri/WebView2 app with a signed-in Microsoft skin is still recommended but no longer blocks the UI work.
+
+### Status
+DONE.
