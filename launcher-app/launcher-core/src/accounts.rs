@@ -24,6 +24,10 @@ pub struct PublicAccount {
     pub name: String,
     pub uuid: String,
     pub active: bool,
+    #[serde(rename = "skinUrl", default, skip_serializing_if = "Option::is_none")]
+    pub skin_url: Option<String>,
+    #[serde(rename = "skinVariant", default, skip_serializing_if = "Option::is_none")]
+    pub skin_variant: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -43,6 +47,10 @@ pub struct AccountRecord {
     pub expires_at: Option<i64>,
     #[serde(rename = "appId", default, skip_serializing_if = "Option::is_none")]
     pub app_id: Option<String>,
+    #[serde(rename = "skinUrl", default, skip_serializing_if = "Option::is_none")]
+    pub skin_url: Option<String>,
+    #[serde(rename = "skinVariant", default, skip_serializing_if = "Option::is_none")]
+    pub skin_variant: Option<String>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -71,6 +79,8 @@ pub struct NewTokens {
 pub struct MicrosoftProfile {
     pub name: String,
     pub uuid: String,
+    pub skin_url: Option<String>,
+    pub skin_variant: Option<String>,
 }
 
 fn public_account(record: &AccountRecord, selected_id: Option<&str>) -> PublicAccount {
@@ -80,6 +90,8 @@ fn public_account(record: &AccountRecord, selected_id: Option<&str>) -> PublicAc
         name: record.name.clone(),
         uuid: record.uuid.clone(),
         active: Some(record.id.as_str()) == selected_id,
+        skin_url: record.skin_url.clone(),
+        skin_variant: record.skin_variant.clone(),
     }
 }
 
@@ -179,6 +191,8 @@ impl AccountStore {
                 enc: Some(false),
                 expires_at: None,
                 app_id: None,
+                skin_url: None,
+                skin_variant: None,
                 extra: Map::new(),
             });
         }
@@ -274,6 +288,8 @@ impl AccountStore {
             enc: Some(true),
             expires_at: Some(tokens.expires_at),
             app_id: app_id.filter(|a| !a.is_empty()).map(|a| a.to_string()),
+            skin_url: profile.skin_url.clone(),
+            skin_variant: profile.skin_variant.clone(),
             extra: Map::new(),
         };
         if let Some(index) = self.records.iter().position(|r| r.id == id) {
@@ -311,6 +327,21 @@ impl AccountStore {
                 record.app_id = Some(app_id.to_string());
             }
         }
+        self.save()?;
+        Ok(true)
+    }
+
+    /// Records the active skin metadata read from the Minecraft profile. Tokens and
+    /// any unknown fields from newer mod versions are kept as they are.
+    pub fn set_skin(&mut self, id: &str, skin_url: Option<String>, skin_variant: Option<String>) -> CoreResult<bool> {
+        let Some(record) = self.records.iter_mut().find(|r| r.id == id) else {
+            return Ok(false);
+        };
+        if record.skin_url == skin_url && record.skin_variant == skin_variant {
+            return Ok(true);
+        }
+        record.skin_url = skin_url;
+        record.skin_variant = skin_variant;
         self.save()?;
         Ok(true)
     }

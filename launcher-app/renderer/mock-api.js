@@ -42,6 +42,7 @@
     javaPath: null,
     modJarPath: null,
     autoUpdate: true,
+    showMySkin: true,
   };
 
   let status = { state: 'idle', text: 'Minecraft 1.8.9. Up to date.' };
@@ -338,6 +339,9 @@
     },
 
     cosmetics: {
+      async skin() {
+        return null;
+      },
       async list() {
         await loadCosmetics();
         return clone(cosmetics);

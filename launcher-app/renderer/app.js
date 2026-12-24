@@ -135,6 +135,7 @@
     if (figure) figure.setReduceMotion(settings.reduceMotion);
     $('#bgm').setAttribute('aria-checked', String(Boolean(settings.bgMotion)));
     $('#rm').setAttribute('aria-checked', String(Boolean(settings.reduceMotion)));
+    $('#showSkin').setAttribute('aria-checked', String(settings.showMySkin !== false));
     $('#au').setAttribute('aria-checked', String(Boolean(settings.autoUpdate)));
     if (!$('#auStatus').dataset.state) {
       $('#auStatus').textContent = settings.autoUpdate ? 'On' : 'Off';
@@ -1002,6 +1003,11 @@
       const next = $('#rm').getAttribute('aria-checked') !== 'true';
       $('#rm').setAttribute('aria-checked', String(next));
       saveSettings({ reduceMotion: next });
+    });
+    $('#showSkin').addEventListener('click', () => {
+      const next = $('#showSkin').getAttribute('aria-checked') !== 'true';
+      $('#showSkin').setAttribute('aria-checked', String(next));
+      saveSettings({ showMySkin: next });
     });
     $('#au').addEventListener('click', async () => {
       const next = $('#au').getAttribute('aria-checked') !== 'true';

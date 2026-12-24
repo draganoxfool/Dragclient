@@ -71,6 +71,9 @@ impl Paths {
     pub fn accounts(&self) -> PathBuf {
         self.join(&["accounts.json"])
     }
+    pub fn skin_cache(&self) -> PathBuf {
+        self.join(&["skin-cache"])
+    }
     pub fn runtime(&self) -> PathBuf {
         self.join(&["runtime"])
     }

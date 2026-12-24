@@ -136,6 +136,7 @@
     cosmetics: {
       list: () => invoke('drag_cosmetics_list'),
       equip: (id, equipped) => invoke('drag_cosmetics_equip', { id, equipped }),
+      skin: () => invoke('drag_account_skin'),
     },
     updates: {
       check: () => invoke('drag_update_check'),

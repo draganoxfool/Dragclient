@@ -12,6 +12,7 @@ pub mod launch;
 pub mod mods;
 pub mod paths;
 pub mod releases;
+pub mod skin;
 pub mod util;
 pub mod versions;
 pub mod zip;

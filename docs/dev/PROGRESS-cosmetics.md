@@ -472,3 +472,137 @@ catalog version 1 items 44 first cape_autumn last aura_orbit
 
 ### Status
 DONE.
+
+## S5 - Player skin in the preview
+
+### Changes
+- `launcher-app/launcher-core/src/accounts.rs`: Microsoft accounts now record the active skin URL and variant (`skinUrl`, `skinVariant`) from the Minecraft profile. `PublicAccount` exposes those two optional fields (never tokens), and `AccountStore::set_skin` updates them atomically while preserving all other fields.
+- `launcher-app/launcher-core/src/auth.rs`: after reading `/minecraft/profile`, the active entry from the `skins` array is stored with its URL and `SLIM`/`CLASSIC` variant.
+- Added `launcher-app/launcher-core/src/skin.rs`:
+  - `validate_skin_url`: only HTTPS URLs on `textures.minecraft.net`, no credentials, ports, fragments or empty path. `normalize_profile_url` upgrades the exact legacy `http://textures.minecraft.net/...` profile URL form to HTTPS before validating; all other HTTP/non-Mojang hosts are rejected.
+  - `validate_png`: checks the PNG signature, every chunk CRC, IHDR (first chunk, 13 bytes), 8-bit RGBA, non-interlaced/Adam7, 64 x 32 or 64 x 64 dimensions, `IEND`, and a 512 KiB size cap.
+  - `profile_skin`: extracts the ACTIVE skin (fallback: first valid skin) as `(https url, slim|classic)`.
+  - Cache in `%APPDATA%\.dragclient\skin-cache\<sha256(url)>.png` (new `Paths::skin_cache`), validated on every read; downloads via the shared HTTP client with a 20 s timeout, 2 attempts and a `textures.minecraft.net` URL; cached atomically. `skin_for` returns `{ available, accountId, name, uuid, url, variant, width, height, dataUrl }` with the PNG as a data URL.
+  - `account_skin`: offline accounts return `None` without any network or cache access; Microsoft accounts use their stored skin URL or fetch `/minecraft/profile` with their decrypted token if none is stored, then return the cached/downloaded payload.
+- `launcher-app/launcher-core/src/lib.rs` exports `skin`; `paths.rs` adds `skin_cache()`.
+- `launcher-app/src-tauri/src/lib.rs`: settings gain `showMySkin` (default `true`, `clean_settings` reads it); new async command `drag_account_skin` returns `null` when the setting is off or no skin is available, logs and returns `null` on failure so the preview falls back to the neutral figure; command registered in `generate_handler!`.
+- `launcher-app/renderer/api.js` exposes `window.drag.cosmetics.skin()` mapped to `drag_account_skin`; `mock-api.js` returns `null` and has `showMySkin: true`.
+- `launcher-app/renderer/index.html` adds the Settings toggle "Show my skin in previews" (`#showSkin`, default on); `app.js` applies/saves `showMySkin`.
+- `PRIVACY.md` documents the local skin cache and that the own skin is downloaded from `textures.minecraft.net` only for preview when the setting is on, with the off switch using the neutral skin without downloading.
+- Tests in `launcher-app/launcher-core/tests/core_tests.rs`: URL/profile/Png validation, base64, updated Microsoft profile round trip, and offline accounts making no network/cache calls.
+
+### Checks
+
+`$env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"; cargo test --manifest-path launcher-app/launcher-core/Cargo.toml`
+
+```
+   Compiling launcher-core v2.26.2 (D:\Python\Drag\launcher-app\launcher-core)
+warning: unused import: `UNKNOWN`
+ --> src\java.rs:6:58
+  |
+6 | use crate::errors::{CoreError, CoreResult, JAVA_MISSING, UNKNOWN};
+  |                                                          ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `start` is never read
+   --> src\http.rs:337:13
+    |
+337 |             start = 0;
+    |             ^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `launcher-core` (lib) generated 2 warnings (2 duplicates)
+warning: variable does not need to be mutable
+   --> tests\core_tests.rs:159:9
+    |
+159 |     let mut plain = AccountStore::load(&paths, None);
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `launcher-core` (lib test) generated 2 warnings (run `cargo fix --lib -p launcher-core --tests` to apply 1 suggestion)
+warning: `launcher-core` (test "core_tests") generated 1 warning (run `cargo fix --test "core_tests" -p launcher-core` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.11s
+     Running unittests src\lib.rs (D:\Python\Drag\launcher-app\launcher-core\target\debug\build\launcher-core\a04ac551822dcdad\out\launcher_core-a04ac551822dcdad.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\core_tests.rs (D:\Python\Drag\launcher-app\launcher-core\target\debug\build\launcher-core\f9a7aa9b67f38c1d\out\core_tests-f9a7aa9b67f38c1d.exe)
+
+running 16 tests
+test auth_messages_and_constants ... ok
+test fabric_loader_version_rules ... ok
+test releases_versions_compare ... ok
+test value_to_strings_reads_string_arrays ... ok
+test util_helpers ... ok
+test skin_url_profile_validation_and_png_checks ... ok
+test releases_assets_and_checksums ... ok
+test launch_command_substitutes_variables_and_redacts ... ok
+test launch_rules_and_event_format ... ok
+test skin_offline_account_has_no_remote_skin ... ok
+test accounts_migrate_msa_type_and_recover_selection ... ok
+test external_mods_catalog_list_and_download_url ... ok
+test zip_extracts_and_blocks_zip_slip ... ok
+test cosmetics_catalog_list_and_equip_preserve_loadout ... ok
+test mods_list_toggle_and_profile_repair ... ok
+test accounts_offline_and_microsoft_round_trip ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests launcher_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+`node --check launcher-app/renderer/app.js; node --check launcher-app/renderer/mock-api.js; node --check launcher-app/renderer/api.js`
+
+```
+(no output, exit code 0)
+```
+
+`$env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"; cargo check --manifest-path launcher-app/src-tauri/Cargo.toml`
+
+```
+    Locking 1 package to highest compatible version
+    Updating launcher-core v2.26.1 (D:\Python\Drag\launcher-app\launcher-core) -> v2.26.2
+   Compiling drag-client-launcher v2.26.2 (D:\Python\Drag\launcher-app\src-tauri)
+    Checking launcher-core v2.26.2 (D:\Python\Drag\launcher-app\launcher-core)
+warning: unused import: `UNKNOWN`
+ --> D:\Python\Drag\launcher-app\launcher-core\src\java.rs:6:58
+  |
+6 | use crate::errors::{CoreError, CoreResult, JAVA_MISSING, UNKNOWN};
+  |                                                          ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `start` is never read
+   --> D:\Python\Drag\launcher-app\launcher-core\src\http.rs:337:13
+    |
+337 |             start = 0;
+    |             ^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `launcher-core` (lib) generated 2 warnings (run `cargo fix --lib -p launcher-core` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 01s
+```
+
+### Notes
+- The two Cargo lock files only updated the already-bumped package versions from `2.26.1` to `2.26.2` (matching the committed `Cargo.toml` files) when Cargo ran.
+- The player skin is fetched by the backend only; the renderer CSP still allows no remote connections.
+- Nothing PENDING for S5.
+
+### Status
+DONE.

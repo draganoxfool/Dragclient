@@ -174,6 +174,10 @@ pub async fn login_to_minecraft(ms_token: &str, ms_response: &Value) -> CoreResu
     }
 
     let uuid = util::dash_uuid(profile_id);
+    let (skin_url, skin_variant) = match crate::skin::profile_skin(&profile) {
+        Some((url, variant)) => (Some(url), Some(variant)),
+        None => (None, None),
+    };
     let expires_in = minecraft
         .get("expires_in")
         .and_then(|v| v.as_i64())
@@ -183,6 +187,8 @@ pub async fn login_to_minecraft(ms_token: &str, ms_response: &Value) -> CoreResu
         account: MicrosoftProfile {
             name: profile_name.to_string(),
             uuid: uuid.clone(),
+            skin_url,
+            skin_variant,
         },
         tokens: NewTokens {
             access_token,

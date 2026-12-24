@@ -9,6 +9,7 @@ use launcher_core::errors::UNKNOWN;
 use launcher_core::launch::{build_command, format_event, redact_args, substitute, BuildContext, LaunchAccount};
 use launcher_core::paths::Paths;
 use launcher_core::releases;
+use launcher_core::skin;
 use launcher_core::util;
 use launcher_core::{auth, external_mods, fabric, mods, versions, zip};
 use serde_json::{json, Value};
@@ -125,6 +126,8 @@ fn accounts_offline_and_microsoft_round_trip() {
     let profile = launcher_core::accounts::MicrosoftProfile {
         name: "Alex".to_string(),
         uuid: "6f1a2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b".to_string(),
+        skin_url: Some("https://textures.minecraft.net/texture/abc".to_string()),
+        skin_variant: Some("slim".to_string()),
     };
     let tokens = launcher_core::accounts::NewTokens {
         access_token: "secret-access".to_string(),
@@ -133,6 +136,8 @@ fn accounts_offline_and_microsoft_round_trip() {
     };
     let ms = store.upsert_microsoft(&profile, &tokens, Some("app-id")).unwrap();
     assert_eq!(ms.id, "msa-6f1a2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b");
+    assert_eq!(ms.skin_url.as_deref(), Some("https://textures.minecraft.net/texture/abc"));
+    assert_eq!(ms.skin_variant.as_deref(), Some("slim"));
     assert_eq!(store.list().len(), 2);
 
     let saved = std::fs::read_to_string(paths.accounts()).unwrap();
@@ -155,6 +160,105 @@ fn accounts_offline_and_microsoft_round_trip() {
     let err = plain.get_for_launch(&ms.id).unwrap_err();
     assert_eq!(err.code, "AUTH_EXPIRED");
     assert!(plain.records.len() == 1);
+}
+
+#[test]
+fn skin_url_profile_validation_and_png_checks() {
+    assert_eq!(
+        skin::validate_skin_url("https://textures.minecraft.net/texture/abc").unwrap(),
+        "https://textures.minecraft.net/texture/abc"
+    );
+    for bad in [
+        "http://textures.minecraft.net/texture/abc",
+        "https://textures.minecraft.net.evil/texture/abc",
+        "https://evil.example/texture/abc",
+        "https://user@textures.minecraft.net/texture/abc",
+        "https://textures.minecraft.net/",
+        "not a url",
+    ] {
+        assert!(skin::validate_skin_url(bad).is_err(), "should reject {bad}");
+    }
+    assert_eq!(
+        skin::normalize_profile_url("http://textures.minecraft.net/texture/abc").as_deref(),
+        Some("https://textures.minecraft.net/texture/abc")
+    );
+    assert!(skin::normalize_profile_url("http://evil.example/texture/abc").is_none());
+
+    let profile = json!({
+        "id": "6f1a2b3c4d5e4f608a9b0c1d2e3f4a5b",
+        "name": "Alex",
+        "skins": [
+            { "id": "old", "state": "INACTIVE", "url": "http://textures.minecraft.net/texture/old", "variant": "CLASSIC" },
+            { "id": "new", "state": "ACTIVE", "url": "http://textures.minecraft.net/texture/new", "variant": "SLIM" }
+        ]
+    });
+    assert_eq!(
+        skin::profile_skin(&profile),
+        Some((
+            "https://textures.minecraft.net/texture/new".to_string(),
+            "slim".to_string()
+        ))
+    );
+    assert_eq!(
+        skin::profile_skin(&json!({
+            "skins": [{ "state": "ACTIVE", "url": "https://evil.example/skin.png", "variant": "SLIM" }]
+        })),
+        None
+    );
+
+    fn chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        out.extend_from_slice(kind);
+        out.extend_from_slice(data);
+        let mut crc = 0xFFFF_FFFFu32;
+        for &byte in kind.iter().chain(data.iter()) {
+            crc ^= byte as u32;
+            for _ in 0..8 {
+                crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+            }
+        }
+        out.extend_from_slice(&(!crc).to_be_bytes());
+        out
+    }
+    fn png(width: u32, height: u32) -> Vec<u8> {
+        let mut out = vec![137, 80, 78, 71, 13, 10, 26, 10];
+        let mut ihdr = Vec::new();
+        ihdr.extend_from_slice(&width.to_be_bytes());
+        ihdr.extend_from_slice(&height.to_be_bytes());
+        ihdr.extend_from_slice(&[8, 6, 0, 0, 0]);
+        out.extend(chunk(b"IHDR", &ihdr));
+        out.extend(chunk(b"IEND", &[]));
+        out
+    }
+
+    let valid = png(64, 64);
+    assert_eq!(skin::validate_png(&valid).unwrap(), skin::SkinPng { width: 64, height: 64 });
+    assert_eq!(skin::validate_png(&png(64, 32)).unwrap(), skin::SkinPng { width: 64, height: 32 });
+    assert!(skin::validate_png(&png(64, 48)).is_err());
+    assert!(skin::validate_png(&png(32, 32)).is_err());
+    let mut corrupt = valid.clone();
+    corrupt[20] ^= 0xFF;
+    assert!(skin::validate_png(&corrupt).is_err());
+    assert!(skin::validate_png(b"not a png").is_err());
+    assert_eq!(skin::base64_encode(b"Drag Client"), "RHJhZyBDbGllbnQ=");
+    assert_eq!(skin::base64_encode(b"a"), "YQ==");
+    assert_eq!(skin::base64_encode(b"ab"), "YWI=");
+}
+
+#[test]
+fn skin_offline_account_has_no_remote_skin() {
+    let dir = temp_dir("skin-offline");
+    let paths = Paths::new(&dir);
+    let mut store = AccountStore::load(&paths, None);
+    store.add_offline("Steve").unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let result = runtime.block_on(skin::account_skin(&paths, &mut store, None)).unwrap();
+    assert!(result.is_none());
+    assert!(!paths.skin_cache().exists(), "offline accounts must not create a cache");
 }
 
 #[test]

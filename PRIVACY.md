@@ -10,9 +10,13 @@ crash reports, and it never uploads your settings, cosmetics or account tokens.
 - The game directory `%APPDATA%\.dragclient\instances\1.8.9\`, including
   `mods\`, `dragclient\cosmetics.json`, `dragclient\waypoints.json` and
   `dragclient\profiles\`.
+- Your own account's skin, validated and cached in `%APPDATA%\.dragclient\skin-cache\`
+  only when "Show my skin in previews" is on.
 
 Cosmetics and waypoints are local. Other players do not receive them, and Drag
-Client does not fetch other players' cosmetics.
+Client does not fetch other players' cosmetics. Your own skin is downloaded from
+`textures.minecraft.net` for the launcher preview only; turn off "Show my skin in
+previews" to use the neutral preview skin without downloading it.
 
 ## Network use
 

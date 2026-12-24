@@ -17,7 +17,7 @@ use launcher_core::errors::{CoreError, AUTH_DECLINED};
 use launcher_core::events::{LogFn, ProgressFn, StatusEvent, StatusFn};
 use launcher_core::http;
 use launcher_core::mods as mods_lib;
-use launcher_core::{cosmetics, external_mods, releases, util, Core, PlayOptions, VERSION};
+use launcher_core::{cosmetics, external_mods, releases, skin, util, Core, PlayOptions, VERSION};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -59,6 +59,7 @@ struct Settings {
     java_path: Option<String>,
     mod_jar_path: Option<String>,
     auto_update: bool,
+    show_my_skin: bool,
 }
 
 impl Default for Settings {
@@ -73,6 +74,7 @@ impl Default for Settings {
             java_path: None,
             mod_jar_path: None,
             auto_update: false,
+            show_my_skin: true,
         }
     }
 }
@@ -118,6 +120,9 @@ fn clean_settings(raw: &Value) -> Settings {
     }
     if let Some(value) = map.get("autoUpdate").and_then(|v| v.as_bool()) {
         next.auto_update = value;
+    }
+    if let Some(value) = map.get("showMySkin").and_then(|v| v.as_bool()) {
+        next.show_my_skin = value;
     }
     next
 }
@@ -988,6 +993,22 @@ fn drag_cosmetics_equip(state: State<'_, AppState>, id: String, equipped: bool) 
 }
 
 #[tauri::command]
+async fn drag_account_skin(state: State<'_, AppState>) -> Result<Value, String> {
+    if !lock(&state.settings).show_my_skin {
+        return Ok(Value::Null);
+    }
+    let mut store = state.core.store();
+    match skin::account_skin(&state.core.paths, &mut store, None).await {
+        Ok(Some(payload)) => Ok(payload),
+        Ok(None) => Ok(Value::Null),
+        Err(error) => {
+            (state.core.log)(format!("[skin] preview skin unavailable: {}", error.message));
+            Ok(Value::Null)
+        }
+    }
+}
+
+#[tauri::command]
 fn drag_folder(state: State<'_, AppState>) -> String {
     state.data_dir.to_string_lossy().into_owned()
 }
@@ -1251,6 +1272,7 @@ pub fn run() {
             drag_mods_external_safe_mode_set,
             drag_cosmetics_list,
             drag_cosmetics_equip,
+            drag_account_skin,
             drag_folder,
             drag_update_check,
             drag_update_install,
