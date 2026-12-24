@@ -17,7 +17,13 @@ npm install
 npm run dev    # tauri dev: opens the launcher with devtools
 npm run build  # copies the mod jar and builds the NSIS installer
 npm test       # cargo test for launcher-core
+node --test tools/cosmetics.test.js   # cosmetic preview asset/format tests
 ```
+
+Cosmetic preview assets are generated from the Java definitions in `core/` and
+committed under `renderer/cosmetics/`. Rebuild or verify them from the repo root
+with `./gradlew :core:exportCosmetics` and
+`./gradlew :core:exportCosmetics --args=--check`.
 
 ## Layout
 
@@ -27,11 +33,15 @@ launcher-core/       Rust port of the old Node core: install, launch, accounts, 
                      mods, optional mods, cosmetics, updates helpers, with cargo tests
 data/                modules.json (generated) and external-mods.json (optional mod catalogue)
 tools/               generate-modules.js: rebuilds data/modules.json from the Java sources
+                     cosmetics.test.js: Node tests for the generated preview assets/format
 renderer/index.html  markup (strict CSP in a meta tag)
 renderer/styles.css  the visual system, fonts included with @font-face
 renderer/app.js      UI logic and event wiring
 renderer/api.js      maps window.drag and window.dragBridge to Tauri commands and events
 renderer/mock-api.js fake window.drag data for browser-only previews
+renderer/cosmetic-format.js  pure DCM1/DCA1 decoder + generated neutral skin
+renderer/figure3d.js WebGL player/cosmetic preview (ports PlayerFigure geometry)
+renderer/cosmetics/  generated catalog, meshes, animations, cape strips/faces
 renderer/assets/     Unbounded + Hanken Grotesk (SIL OFL) and their licenses
 scripts/prepare-mod.js  copies the built 1.8.9 jar to build/dragclient.jar
 scripts/sync-version.js bumps every version file from the git tag
@@ -45,6 +55,7 @@ Everything lives in `%APPDATA%\.dragclient` (same as the old launcher):
 ```
 launcher.json          launcher settings
 accounts.json          account list (Microsoft tokens encrypted with the Windows key store)
+skin-cache\            your skin for the launcher preview, only when previews use it
 instances\1.8.9\
   mods\                Drag Client jar and optional mods
   dragclient\          client.json, profiles\*.json, cosmetics.json

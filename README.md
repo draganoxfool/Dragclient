@@ -49,7 +49,7 @@ White, Silver, Crimson, Ember, Lime, Ice and Violet. True black glass, white acc
 
 ### Cosmetics
 
-Capes, hats, wings and more. The launcher shows a 3D preview you can drag to turn. Only you see them, and the loadout stays in a local file.
+44 built-in cosmetics: capes, wings, head items (hats, halos, bandanas) and auras. The launcher catalog has All/Capes/Wings/Head/Auras tabs, rarity and season chips, real generated thumbnails and a 3D preview you can drag to turn. The preview uses your own skin when available (turn off **Show my skin in previews** in Settings for the neutral generated skin), and every preview file is generated from the Java cosmetic definitions in `core/`. Only you see them, and the loadout stays in a local file.
 
 ### Profiles
 
@@ -127,8 +127,15 @@ Module data is generated from the Java sources:
 ```bash
 node launcher-app/tools/generate-modules.js
 node launcher-app/tools/generate-modules.js --check
+./gradlew :core:exportCosmetics
+./gradlew :core:exportCosmetics --args=--check
+node --test launcher-app/tools/cosmetics.test.js
 cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
 ```
+
+Cosmetic preview files under `launcher-app/renderer/cosmetics/` are generated
+from the Java definitions; do not edit them by hand. See
+[docs/cosmetics.md](docs/cosmetics.md).
 
 ## Known issues
 

@@ -719,3 +719,93 @@ The screenshot at `docs/screenshots/launcher-cosmetics.png` shows the neutral ge
 
 ### Status
 DONE.
+
+## S8 - Documentation, CI checks and final report
+
+### What changed
+- `docs/cosmetics.md`: documented that the Java catalogue/exporter is the single source of truth, the committed generated files under `launcher-app/renderer/cosmetics/` (mesh/animation binary layout, cape strip/face, catalog hashes, 44 items = 20 capes + 24 meshes, 86 files under 6 MB), the launcher tabs/tiles/thumbnails/3D stage, default-colour-only previews, D5 lighting/alpha ordering, own-skin setting + generated neutral fallback, loadout preservation, and regeneration/check commands.
+- `launcher-app/README.md`: added the cosmetic preview files/modules/tests to the layout, the `node --test tools/cosmetics.test.js` command, exporter commands, and `skin-cache\`.
+- `README.md`: described the real 44-item catalog, tabs, chips, 3D preview, skin setting and generated preview pipeline; added exporter/check/test commands to Build from source.
+- `CHANGELOG.md`: added an `Unreleased` section covering the real cosmetics preview, exporter/CI checks, own-skin preview toggle and catalog/loadout preservation.
+- `docs/smoke-test.md`: added a manual cosmetics checklist item (tabs, chips, lazy thumbnails, drag rotation, own skin toggle vs neutral fallback).
+- `.github/workflows/ci.yml` and `.github/workflows/release.yml`: added `node --test launcher-app/tools/cosmetics.test.js`; release now also runs `./gradlew :core:exportCosmetics --args=--check`.
+- Refreshed `docs/screenshots/launcher-cosmetics.png` in S7.
+
+### Final checks
+`$env:JAVA_HOME="D:\Python\Drag\.tools\jdk21"; .\gradlew.bat :core:exportCosmetics --args=--check --console=plain`
+
+```text
+> Task :core:exportCosmetics
+Cosmetics export matches committed files (86 file(s))
+
+BUILD SUCCESSFUL in 11s
+3 actionable tasks: 1 executed, 2 up-to-date
+```
+
+`node --check launcher-app\renderer\cosmetic-format.js; node --check launcher-app\renderer\figure3d.js; node --check launcher-app\renderer\app.js; node --check launcher-app\renderer\mock-api.js; node --check launcher-app\renderer\api.js; node --test launcher-app\tools\cosmetics.test.js`
+
+```text
+✔ catalog has the full 44-item set with the expected group mapping (1.9782ms)
+✔ every generated file reference matches its sha256 and dimensions (31.9537ms)
+✔ all mesh and animation files decode and stay inside the DCM1/DCA1 contract (331.2825ms)
+✔ decoder rejects malformed DCM1/DCA1 input (1.7152ms)
+✔ neutral fallback skin is a generated 64x64 RGBA texture (1.2334ms)
+✔ animation frame sampling honours loop and pingpong (0.2902ms)
+✔ lighting helper is unlit for emissive quads and two-light shaded otherwise (0.3252ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 501.923
+```
+
+`cargo test --manifest-path launcher-app/launcher-core/Cargo.toml`
+
+```text
+running 16 tests
+test auth_messages_and_constants ... ok
+test fabric_loader_version_rules ... ok
+test util_helpers ... ok
+test external_mods_catalog_list_and_download_url ... ok
+test releases_versions_compare ... ok
+test value_to_strings_reads_string_arrays ... ok
+test accounts_migrate_msa_type_and_recover_selection ... ok
+test cosmetics_catalog_list_and_equip_preserve_loadout ... ok
+test mods_list_toggle_and_profile_repair ... ok
+test releases_assets_and_checksums ... ok
+test accounts_offline_and_microsoft_round_trip ... ok
+test launch_rules_and_event_format ... ok
+test launch_command_substitutes_variables_and_redacts ... ok
+test skin_url_profile_validation_and_png_checks ... ok
+test zip_extracts_and_blocks_zip_slip ... ok
+test skin_offline_account_has_no_remote_skin ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+```
+
+The Cargo warnings shown are the pre-existing `java.rs` unused `UNKNOWN`, `http.rs` `start` assignment and old `accounts` test `mut plain`; none are from cosmetics code.
+
+### Remaining manual check
+`PENDING - needs Windows run`: a visual pass inside the packaged Tauri/WebView2 launcher with a signed-in Microsoft account to confirm the real account skin loads through the backend cache and that **Settings -> Show my skin in previews** switches between the real skin and the neutral generated skin. The renderer was verified in headless Chrome with the mock API and WebGL (SwiftShader); exact steps:
+1. `cd launcher-app`, `npm install`, `npm run dev`.
+2. Sign in with a Microsoft account, open Cosmetics, confirm the 3D stage shows that account's skin.
+3. Turn off Settings -> Show my skin in previews; reopen Cosmetics and confirm the neutral generated skin appears with no `textures.minecraft.net` request in devtools/network logs.
+
+### Final summary
+All steps S1-S8 are complete and committed locally on `feat/launcher-real-cosmetics` (not pushed):
+- `1c06be5` S1 exporter skeleton and recording renderer
+- `312b732` S2 export cosmetic meshes and animations
+- `e410fde` S3 export capes and catalog
+- `7fa6024` S4 full launcher catalog
+- `1897892` S5 player skin preview backend
+- `09a2391` S6 real 3D preview figure
+- `906d52f` S7 real catalog UI and thumbnails
+- S8 docs/CI/final report (this commit)
+
+Unrelated untracked files (`knownbugs.md`, `drag_icon.png`, `drag_logo.png`, `package.json`, `package-lock.json`) were left untouched. `skills-lock.json` was not touched.
+
+### Status
+DONE (one optional Windows/WebView2 manual visual check marked PENDING above).

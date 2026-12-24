@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Launcher: real cosmetics preview. The fake SVG catalog and WebGL mannequin are
+  replaced by the full 44-item catalog generated from the Java definitions in
+  `core/` (20 capes + 24 mesh cosmetics), with All/Capes/Wings/Head/Auras tabs,
+  rarity and season chips, generated cape face images, lazy 3D thumbnails and a
+  drag-to-turn 3D figure wearing your equipped cosmetics.
+- Launcher: preview meshes/animations/capes are exported deterministically by
+  `./gradlew :core:exportCosmetics`, stay under 6 MB, and are verified by
+  `--check` plus Node tests in CI.
+- Launcher: the 3D preview shows your own Microsoft account skin when available,
+  with a new **Settings -> Show my skin in previews** toggle (on by default). The
+  skin is cached locally by the Rust backend and a neutral 64 x 64 skin generated
+  in JavaScript is used when unavailable or off.
+- Launcher: the Cosmetics tab now lists the full local catalog and preserves
+  existing `colors`, `chroma` and unknown loadout keys when equipping.
+
 ## 2.26.2
 
 - Launcher: update check now finds the Tauri installer (`Drag.Client_<version>_x64-setup.exe`), not only the old Electron name. Before this, "Update" and "Reinstall launcher" said the release has no installer.

@@ -30,6 +30,8 @@ jobs:
         run: node launcher-app/tools/generate-modules.js --check
       - name: Check generated cosmetic previews
         run: ./gradlew :core:exportCosmetics --args=--check
+      - name: Test cosmetic preview decoder and assets
+        run: node --test launcher-app/tools/cosmetics.test.js
       - name: Check version consistency
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: node launcher-app/scripts/sync-version.js --check

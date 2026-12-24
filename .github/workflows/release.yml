@@ -41,6 +41,10 @@ jobs:
         run: cargo test --manifest-path launcher-app/launcher-core/Cargo.toml
       - name: Check generated module data
         run: node launcher-app/tools/generate-modules.js --check
+      - name: Check generated cosmetic previews
+        run: ./gradlew :core:exportCosmetics --args=--check
+      - name: Test cosmetic preview decoder and assets
+        run: node --test launcher-app/tools/cosmetics.test.js
       - name: Prepare launcher resources
         run: node launcher-app/scripts/prepare-mod.js
       - name: Install launcher packages

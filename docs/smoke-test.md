@@ -16,6 +16,12 @@ release. Automated tests cannot replace a real launch.
 - [ ] Settings → Check now reports the current version. Installed build only:
       turn on automatic updates and confirm it reports Off/latest without
       downloading when already current.
+- [ ] Cosmetics tab shows 44 tiles, All/Capes/Wings/Head/Auras tabs filter them,
+      rarity/season chips render, thumbnails load as tiles scroll, and dragging
+      the 3D stage turns the figure wearing the equipped items.
+- [ ] With **Show my skin in previews** on, a signed-in Microsoft account's skin
+      appears in the 3D stage; turning it off switches to the neutral generated
+      skin and does not download a skin.
 - [ ] Window controls work: drag on the top bar, minimize, maximize, close, UI scale.
 - [ ] Tray icon: click opens the window; Quit closes the launcher. A second launch focuses the first window.
 - [ ] While Minecraft runs the window hides to the tray and comes back on exit.
