@@ -133,6 +133,7 @@
     win.classList.toggle('calm', !settings.bgMotion);
     document.documentElement.classList.toggle('rm', Boolean(settings.reduceMotion));
     if (figure) figure.setReduceMotion(settings.reduceMotion);
+    if (figure && figure.setShowMySkin) figure.setShowMySkin(settings.showMySkin !== false);
     $('#bgm').setAttribute('aria-checked', String(Boolean(settings.bgMotion)));
     $('#rm').setAttribute('aria-checked', String(Boolean(settings.reduceMotion)));
     $('#showSkin').setAttribute('aria-checked', String(settings.showMySkin !== false));
@@ -383,6 +384,7 @@
       row.addEventListener('click', async () => {
         await window.drag.accounts.setActive(account.id);
         accounts = await window.drag.accounts.list();
+        if (figure && figure.refreshSkin) figure.refreshSkin();
         renderAccounts();
         renderChip();
       });

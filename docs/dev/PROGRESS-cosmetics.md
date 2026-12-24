@@ -606,3 +606,46 @@ warning: `launcher-core` (lib) generated 2 warnings (run `cargo fix --lib -p lau
 
 ### Status
 DONE.
+
+## S6 - Real 3D preview rewrite
+
+### What changed
+- Added `launcher-app/renderer/cosmetic-format.js`: a pure DCM1/DCA1 decoder (gzip through `DecompressionStream`, little-endian header/frame parsing, coordinate/flag/truncation validation) and a JS-generated 64x64 neutral fallback skin. No DOM or WebGL code in this module.
+- Rewrote `launcher-app/renderer/figure3d.js` as a real WebGL renderer:
+  - Ported `PlayerFigure.java` geometry: body/head/limbs (`skinBox` + outer layers, slim arms, classic 64x64 and legacy 64x32 UVs), idle arm sway, and the vanilla-layout cape with animated 88x68 frame crop UVs.
+  - Loads generated meshes/animations from `cosmetics/meshes/` and cape strips from `cosmetics/capes/` through the catalog, caches decoded data + cape bitmaps, plays loop and pingpong animations at the exported fps, and only uses exported default ARGB colours (D3; `setAccent` is a compatibility no-op).
+  - D5 lighting: emissive quads are unlit; other quads use two directional lights with normals computed in JS (exported quad normals plus skin/cape face normals). Quads with alpha < 255 (including skin/cape outer layers) are drawn after opaque geometry, sorted back-to-front, with depth writes disabled.
+  - Shows the player's own skin through `window.drag.cosmetics.skin()` when settings `showMySkin` is enabled, and falls back to the generated neutral 64x64 skin for offline/signed-out/error/no-skin states. No Mojang textures are bundled.
+  - Drag-to-rotate, reduce-motion handling, `renderThumbnail(canvas, item, options)` for the catalog, and the existing figure API (`setWorn`, `setAccent`, `setReduceMotion`, `setActive`, `dispose`).
+- `launcher-app/renderer/index.html` loads `cosmetic-format.js` before `figure3d.js`.
+- `launcher-app/renderer/app.js` pushes `showMySkin` changes into the figure and refreshes the skin when the active account changes.
+- Added `launcher-app/tools/cosmetics.test.js` Node tests covering catalog shape, every generated sha256/dimension, decoding every mesh/animation, malformed-input rejection, the neutral skin, animation frame selection and lighting.
+
+### Checks
+`node --check launcher-app/renderer/cosmetic-format.js; node --check launcher-app/renderer/figure3d.js; node --check launcher-app/renderer/app.js; node --test launcher-app/tools/cosmetics.test.js` (after fixing a frame-size validation bug caught by the malformed-input test):
+
+```text
+✔ catalog has the full 44-item set with the expected group mapping (1.6231ms)
+✔ every generated file reference matches its sha256 and dimensions (24.789ms)
+✔ all mesh and animation files decode and stay inside the DCM1/DCA1 contract (271.5657ms)
+✔ decoder rejects malformed DCM1/DCA1 input (1.8859ms)
+✔ neutral fallback skin is a generated 64x64 RGBA texture (1.1199ms)
+✔ animation frame sampling honours loop and pingpong (0.2879ms)
+✔ lighting helper is unlit for emissive quads and two-light shaded otherwise (0.1984ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.8245
+```
+
+### Notes
+- The pure decoder's initially untested truncation check used 8 bytes per vertex instead of 10; the malformed-input test exposed it and it is fixed in the committed version.
+- The renderer API remains compatible with the current `app.js` wiring; the real catalog tiles/tabs/thumbnails are S7.
+- In-engine visual verification/screenshot still needs a Windows/WebView2 run; the Node tests verify the binary contract and sampling logic but cannot exercise a GPU context here.
+
+### Status
+DONE (screenshot has not been taken yet; Windows/WebView2 visual check remains for S7).
