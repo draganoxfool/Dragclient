@@ -380,3 +380,95 @@ BUILD SUCCESSFUL in 4s
 
 ### Status
 DONE.
+
+## S4 - Launcher catalog
+
+### Changes
+- `launcher-app/launcher-core/src/cosmetics.rs`:
+  - Embeds `launcher-app/renderer/cosmetics/catalog.json` with `include_str!("../../renderer/cosmetics/catalog.json")`, parses it once into a `OnceLock<Value>`, and validates `version == 1` plus non-empty items with `id` and `type`.
+  - `list(paths)` returns every catalog item unchanged (including all metadata and file paths/hashes) with an added `equipped` boolean computed from `/loadout/equipped/<type>`.
+  - `equip(paths, id, equipped)` looks the item up in the embedded catalog, uses its `type` (`CAPE`, `WINGS`, `HAT`, `HALO`, `BANDANA`, `AURA`) as the slot, and only inserts/removes that one entry in `/loadout/equipped`. All other keys in `cosmetics.json` (`colors`, `chroma`, other loadout keys, unknown top-level/slot keys) are left untouched; writes stay atomic.
+- `launcher-app/renderer/mock-api.js`: removed the hardcoded 5-item mock list; the browser preview fetches `cosmetics/catalog.json` (the same generated catalog), returns async `list()`, and `equip(id, equipped)` enforces one item per slot and returns the updated catalog items.
+- Updated `cosmetics_catalog_list_and_equip_preserve_loadout` in `launcher-app/launcher-core/tests/core_tests.rs`: checks 44 items from the embedded catalog, cape asset metadata, one-per-slot replacement, and preservation of `colors`, `chroma`, unknown loadout keys, `showOwn` and unknown top-level keys.
+
+### Checks
+
+`$env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"; cargo test --manifest-path launcher-app/launcher-core/Cargo.toml`
+
+```
+   Compiling launcher-core v2.26.2 (D:\Python\Drag\launcher-app\launcher-core)
+warning: unused import: `UNKNOWN`
+ --> src\java.rs:6:58
+  |
+6 | use crate::errors::{CoreError, CoreResult, JAVA_MISSING, UNKNOWN};
+  |                                                          ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]` on by default)
+
+warning: value assigned to `start` is never read
+   --> src\http.rs:337:13
+    |
+337 |             start = 0;
+    |             ^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]` on by default)
+
+warning: `launcher-core` (lib) generated 2 warnings (1 duplicate) (run `cargo fix --lib -p launcher-core` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> tests\core_tests.rs:154:9
+    |
+154 |     let mut plain = AccountStore::load(&paths, None);
+    |         ----^^^^^
+    |         |
+    = help: remove this `mut`
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]` on by default)
+
+warning: `launcher-core` (lib test) generated 2 warnings (1 duplicate)
+warning: `launcher-core` (test "core_tests") generated 1 warning (run `cargo fix --test "core_tests" -p launcher-core` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.13s
+     Running unittests src\lib.rs (D:\Python\Drag\launcher-app\launcher-core\target\debug\build\launcher-core\a04ac551822dcdad\out\launcher_core-a04ac551822dcdad.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\core_tests.rs (D:\Python\Drag\launcher-app\launcher-core\target\debug\build\launcher-core\f9a7aa9b67f38c1d\out\core_tests-f9a7aa9b67f38c1d.exe)
+
+running 14 tests
+test fabric_loader_version_rules ... ok
+test auth_messages_and_constants ... ok
+test releases_versions_compare ... ok
+test value_to_strings_reads_arrays ... ok
+test util_helpers ... ok
+test releases_assets_and_checksums ... ok
+test launch_command_substitutes_variables_and_redacts ... ok
+test external_mods_catalog_list_and_download_url ... ok
+test accounts_migrate_msa_type_and_recover_selection ... ok
+test zip_extracts_and_blocks_zip_slip ... ok
+test launch_rules_and_event_format ... ok
+test accounts_offline_and_microsoft_round_trip ... ok
+test mods_list_toggle_and_profile_repair ... ok
+test cosmetics_catalog_list_and_equip_preserve_loadout ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests launcher_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+`node --check launcher-app/renderer/mock-api.js` and a catalog sanity read:
+
+```
+catalog version 1 items 44 first cape_autumn last aura_orbit
+```
+
+### Notes
+- The warnings shown are pre-existing in `java.rs`, `http.rs` and the old `accounts` test, not from the cosmetics work.
+- Nothing PENDING for S4.
+
+### Status
+DONE.

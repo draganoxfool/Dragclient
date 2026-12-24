@@ -70,13 +70,29 @@
   ];
   let safeMode = false;
 
-  const cosmetics = [
-    { id: 'obsidian-cape', name: 'Obsidian cape', category: 'capes', equipped: true, note: 'Matte black' },
-    { id: 'crown', name: 'Crown', category: 'hats', equipped: false, note: 'Hat' },
-    { id: 'hood', name: 'Hood', category: 'hats', equipped: false, note: 'Hat' },
-    { id: 'wings', name: 'Wings', category: 'wings', equipped: true, note: 'Back' },
-    { id: 'ghost-cape', name: 'Ghost cape', category: 'capes', equipped: false, note: 'Translucent' },
-  ];
+  // Browser preview: read the same generated catalog.json the real launcher embeds.
+  let cosmetics = [];
+  let cosmeticsLoaded = null;
+  const equippedBySlot = new Map();
+
+  function loadCosmetics() {
+    if (cosmeticsLoaded) return cosmeticsLoaded;
+    cosmeticsLoaded = fetch('cosmetics/catalog.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`The cosmetic catalog could not be loaded (HTTP ${response.status}).`);
+        return response.json();
+      })
+      .then((catalog) => {
+        const items = Array.isArray(catalog.items) ? catalog.items : [];
+        cosmetics = items.map((item) => ({
+          ...item,
+          equipped: equippedBySlot.get(item.type) === item.id,
+        }));
+        return cosmetics;
+      });
+    return cosmeticsLoaded;
+  }
+  loadCosmetics().catch(() => {});
 
   function setup() {
     return {
@@ -322,10 +338,20 @@
     },
 
     cosmetics: {
-      list: () => clone(cosmetics),
+      async list() {
+        await loadCosmetics();
+        return clone(cosmetics);
+      },
       async equip(id, equipped) {
+        await loadCosmetics();
         const cosmetic = cosmetics.find((entry) => entry.id === id);
-        if (cosmetic) cosmetic.equipped = Boolean(equipped);
+        if (cosmetic) {
+          if (equipped) equippedBySlot.set(cosmetic.type, id);
+          else if (equippedBySlot.get(cosmetic.type) === id) equippedBySlot.delete(cosmetic.type);
+          for (const entry of cosmetics) {
+            entry.equipped = equippedBySlot.get(entry.type) === entry.id;
+          }
+        }
         return clone(cosmetics);
       },
     },

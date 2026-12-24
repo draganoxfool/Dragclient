@@ -225,18 +225,74 @@ fn mods_list_toggle_and_profile_repair() {
 }
 
 #[test]
-fn cosmetics_equip_is_local_and_offline() {
+fn cosmetics_catalog_list_and_equip_preserve_loadout() {
     let dir = temp_dir("cosmetics");
     let paths = Paths::new(&dir);
+
+    let catalog = cosmetics::catalog().unwrap();
+    assert_eq!(catalog["version"], 1);
+    let items = catalog["items"].as_array().unwrap();
+    assert_eq!(items.len(), 44);
+    assert!(items.iter().all(|item| {
+        item["id"].is_string()
+            && item["name"].is_string()
+            && item["type"].is_string()
+            && item["rarity"].is_string()
+            && item["mesh"].is_object()
+            || item["cape"]["strip"]["path"].is_string()
+    }));
+
+    // A loadout written by the mod may contain colours, chroma and keys this
+    // launcher version does not know about; equip must keep all of them.
+    let file = paths.client_data().join("cosmetics.json");
+    util::mkdirp(file.parent().unwrap());
+    util::write_json_atomic(
+        &file,
+        &json!({
+            "loadout": {
+                "equipped": { "CAPE": "cape_aurora", "HAT": "hat_crown", "FUTURE": "keep-me" },
+                "colors": { "cape_aurora": "FF112233" },
+                "chroma": { "hat_crown": true },
+                "unknownLoadout": { "a": 1 }
+            },
+            "showOwn": false,
+            "customTop": [1, 2, 3]
+        }),
+    )
+    .unwrap();
+
     let list = cosmetics::list(&paths);
-    assert_eq!(list.len(), 5);
-    assert!(list.iter().all(|c| c["equipped"] == false));
-    let next = cosmetics::equip(&paths, "cape_aurora", true).unwrap();
-    assert!(next.iter().any(|c| c["id"] == "cape_aurora" && c["equipped"] == true));
+    assert_eq!(list.len(), 44);
+    let aurora = list.iter().find(|c| c["id"] == "cape_aurora").unwrap();
+    assert_eq!(aurora["name"], "Aurora Borealis");
+    assert_eq!(aurora["equipped"], true);
+    assert_eq!(aurora["cape"]["strip"]["path"], "capes/cape_aurora.png");
+    assert_eq!(aurora["cape"]["strip"]["width"], 88);
+    assert!(list.iter().find(|c| c["id"] == "hat_crown").unwrap()["equipped"] == true);
+    assert!(list
+        .iter()
+        .filter(|c| c["id"] != "cape_aurora" && c["type"] == "CAPE")
+        .all(|c| c["equipped"] == false));
+
     let next = cosmetics::equip(&paths, "cape_galaxy", true).unwrap();
+    assert!(next.iter().any(|c| c["id"] == "cape_galaxy" && c["equipped"] == true));
     let aurora = next.iter().find(|c| c["id"] == "cape_aurora").unwrap();
     assert_eq!(aurora["equipped"], false, "one cape at a time");
+    assert!(next.iter().find(|c| c["id"] == "hat_crown").unwrap()["equipped"] == true);
+
+    let next = cosmetics::equip(&paths, "hat_crown", false).unwrap();
+    assert!(next.iter().find(|c| c["id"] == "hat_crown").unwrap()["equipped"] == false);
+    assert!(next.iter().find(|c| c["id"] == "cape_galaxy").unwrap()["equipped"] == true);
     assert!(cosmetics::equip(&paths, "missing", true).is_err());
+
+    let saved = util::read_json(&file).unwrap();
+    assert_eq!(saved["loadout"]["equipped"]["CAPE"], "cape_galaxy");
+    assert_eq!(saved["loadout"]["equipped"]["FUTURE"], "keep-me");
+    assert_eq!(saved["loadout"]["colors"]["cape_aurora"], "FF112233");
+    assert_eq!(saved["loadout"]["chroma"]["hat_crown"], true);
+    assert_eq!(saved["loadout"]["unknownLoadout"]["a"], 1);
+    assert_eq!(saved["showOwn"], false);
+    assert_eq!(saved["customTop"], json!([1, 2, 3]));
 }
 
 #[test]
