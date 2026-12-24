@@ -59,6 +59,24 @@ fn releases_assets_and_checksums() {
     });
     let setup = releases::installer_asset(&release).unwrap();
     assert_eq!(setup["name"], "Drag-Client-Setup-2.26.0.exe");
+    let tauri = json!({
+        "tag_name": "v2.26.1",
+        "assets": [
+            { "name": "dragclient-1.8.9-2.26.1.jar", "browser_download_url": "https://x/jar" },
+            { "name": "Drag.Client_2.26.1_x64-setup.exe", "browser_download_url": "https://x/setup" },
+            { "name": "SHA256SUMS.txt", "browser_download_url": "https://x/sums" }
+        ]
+    });
+    assert_eq!(
+        releases::installer_asset(&tauri).unwrap()["name"],
+        "Drag.Client_2.26.1_x64-setup.exe"
+    );
+    let portable_only = json!({
+        "assets": [
+            { "name": "Drag-Client-2.26.0-portable.exe", "browser_download_url": "https://x/portable" }
+        ]
+    });
+    assert!(releases::installer_asset(&portable_only).is_none());
     let sums = releases::parse_checksums(
         "ABCDEF0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789  Drag-Client-Setup-2.26.0.exe\n\
          ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff *release/Drag-Client-2.26.0-portable.exe\n\

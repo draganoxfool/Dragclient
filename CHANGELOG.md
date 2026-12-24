@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.26.2
+
+- Launcher: update check now finds the Tauri installer (`Drag.Client_<version>_x64-setup.exe`), not only the old Electron name. Before this, "Update" and "Reinstall launcher" said the release has no installer.
+
 ## 2.26.1
 
 - Launcher: fix the bundled Drag Client jar path. The 2.26.0 installer placed it in `_up_/build/dragclient.jar`, so Play said "The bundled Drag Client jar is missing." The jar and icon now sit next to the launcher exe.

@@ -115,7 +115,14 @@ fn asset_named<'a>(release: &'a Value, predicate: impl Fn(&str) -> bool) -> Opti
 pub fn installer_asset(release: &Value) -> Option<&Value> {
     asset_named(release, |name| {
         let lower = name.to_lowercase();
-        lower.starts_with("drag-client-setup-") && lower.ends_with(".exe")
+        if !lower.ends_with(".exe") || lower.contains("portable") {
+            return false;
+        }
+        // Electron 1.x names: Drag-Client-Setup-<ver>.exe
+        // Tauri 2.x names: Drag.Client_<ver>_x64-setup.exe
+        (lower.starts_with("drag-client-setup-") && lower.contains("setup"))
+            || ((lower.starts_with("drag.client_") || lower.starts_with("drag client_"))
+                && lower.contains("setup"))
     })
 }
 
